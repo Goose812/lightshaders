@@ -1,0 +1,620 @@
+/* Lightshaders – node graph editor (graph.js). Everything is scoped under .ge so nothing leaks.
+   Phase 12, "Ruler, squared" (docs/product/ui-style.md): the canvas is a --surface well with a --line grid, nodes are
+   outlined --bg cards with 4 px corners, a selected node gets a 1.5 px red border; menus, the palette and the
+   details panel follow the light/dark theme. Buttons, segmented controls, cards and menus take controls.css's
+   classes (graph.js adds them); this file places them and styles what is the editor's own: nodes, pins, wires,
+   inline value editors, the palette and the Code node's editor.
+
+   Data types and node categories keep their own hues (pins, wires, title bars): they say what a value is. They
+   are mixed with --text by --ge-hue so they keep 3:1 against the light background (full strength in dark mode). */
+
+.ge {
+  --ge-panel-w: 312px;     /* drives the panel width and the panel toggle's offset */
+  --ge-hue: 62%;           /* share of a type or category hue in its ink (the rest --text): 3:1 on --bg in light mode */
+  --ge-syn: 52%;           /* the same for the Code node's syntax colours (text: 4.5:1) */
+
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: var(--fs-13);
+  line-height: 1.3;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  container-type: inline-size;
+}
+:root[data-theme="dark"] .ge { --ge-hue: 100%; --ge-syn: 100%; }
+.ge:focus { outline: none; }
+.ge *, .ge *::before, .ge *::after { box-sizing: border-box; }
+.ge [hidden] { display: none !important; }
+.ge button { cursor: pointer; }
+.ge :focus { outline: none; }
+.ge :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ge .ge-ic {
+  width: 18px; height: 18px; flex: none; display: block;
+  fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* ------------------------------------------------------------ canvas + grid */
+.ge-canvas {
+  position: relative; flex: 1; min-width: 0; overflow: hidden;
+  touch-action: none; cursor: default;
+  --ge-gx: 0px; --ge-gy: 0px; --ge-minor: 16px; --ge-major: 128px; --ge-minor-a: 0.045;
+  --ge-minor-c: color-mix(in srgb, var(--line) calc(var(--ge-minor-a) * 1400%), transparent);
+  background-color: var(--surface);
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px),
+    linear-gradient(to right, var(--ge-minor-c) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ge-minor-c) 1px, transparent 1px);
+  background-size: var(--ge-major) var(--ge-major), var(--ge-major) var(--ge-major), var(--ge-minor) var(--ge-minor), var(--ge-minor) var(--ge-minor);
+  background-position: var(--ge-gx) var(--ge-gy);
+}
+.ge-canvas.is-space { cursor: grab; }
+.ge-canvas.is-panning, .ge-canvas.is-panning * { cursor: grabbing !important; }
+.ge-canvas.is-dragging .ge-node.is-sel { cursor: grabbing; }
+.ge-canvas.is-spawn, .ge-canvas.is-spawn .ge-comment-head { cursor: copy; }
+.ge-world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+.ge-nodes { position: absolute; left: 0; top: 0; }
+
+/* ------------------------------------------------------------ wires: the data type's hue */
+.ge-wires { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+.ge-wires-top { z-index: 3; }
+.ge-link, .ge-wire-temp { --w-ink: color-mix(in srgb, var(--w, var(--dim)) var(--ge-hue), var(--text)); }
+.ge-wire {
+  fill: none; stroke: var(--w-ink); stroke-width: 1.75; opacity: 0.85;
+  vector-effect: non-scaling-stroke; transition: opacity var(--dur), stroke-width var(--dur);
+}
+.ge-hit { fill: none; stroke: transparent; stroke-width: 14; vector-effect: non-scaling-stroke; pointer-events: stroke; cursor: pointer; }
+.ge-link:hover .ge-wire, .ge-link.is-hot .ge-wire { opacity: 1; stroke-width: 2.5; }
+.ge-wire-ol { fill: none; stroke: var(--accent); stroke-width: 5; vector-effect: non-scaling-stroke; display: none; }
+.ge-link.is-sel .ge-wire-ol { display: block; }
+.ge-link.is-sel .ge-wire { stroke-width: 2.5; opacity: 1; }
+.ge-link.is-bad .ge-wire { stroke: var(--accent); stroke-dasharray: 7 6; opacity: 1; }
+.ge-wire-temp { opacity: 0.9; stroke-dasharray: 5 5; stroke-width: 2; }
+.ge-wire-temp.is-ok { stroke-dasharray: none; stroke-width: 2.5; opacity: 1; }
+.ge-wire-temp.is-bad { stroke: var(--accent); stroke-dasharray: 3 6; }
+
+/* ------------------------------------------------------------ nodes: outlined cards */
+.ge-node {
+  --cat-ink: color-mix(in srgb, var(--cat, var(--dim)) var(--ge-hue), var(--text));
+  position: absolute; min-width: 172px; max-width: 300px;
+  background: var(--bg); border: 1px solid var(--line-strong); border-radius: var(--r);
+  cursor: grab;
+  transition: border-color var(--dur);
+}
+.ge-node.is-output { --cat-ink: var(--accent); }                 /* the node that reaches the lights */
+.ge-node:hover { border-color: var(--dim); }
+.ge-node.is-sel { border-color: var(--accent); outline: 1px solid var(--accent); outline-offset: -2px; z-index: 2; }   /* a 2 px red edge (1 px border + 1 px outline inside it), no layout shift */
+.ge-node.has-error { border-color: var(--accent); border-style: dashed; }
+.ge-node.is-sel.has-error { border-style: solid; }
+
+/* the title bar: the category as a 2 px top line and a light tint of it */
+.ge-head {
+  display: flex; align-items: center; gap: 6px;
+  min-height: 28px; padding: 3px 5px 3px 10px;
+  background: color-mix(in srgb, var(--cat-ink) 8%, var(--bg));
+  border-top: 2px solid var(--cat-ink);
+  border-bottom: 1px solid var(--line);
+  border-radius: var(--r-toggle) var(--r-toggle) 0 0;           /* 3 px: inside the node's 4 px corner */
+  transition: background var(--dur), color var(--dur);
+}
+.ge-title {
+  flex: 1; min-width: 0; font-family: var(--font-head); font-weight: 600; font-size: var(--fs-14); line-height: 1.1;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ge-node.is-output .ge-title { font-size: var(--fs-15); }
+.ge-state { width: 15px; height: 15px; color: var(--dim); }
+.ge-pv-toggle {
+  width: 22px; height: 22px; padding: 0; border: 0; border-radius: var(--r-s); background: transparent; color: var(--dim);
+  display: grid; place-items: center; transition: color var(--dur), transform var(--dur) var(--ease);
+}
+.ge-pv-toggle:hover { color: var(--text); background: var(--surface-2); }
+.ge-pv-toggle .ge-ic { width: 15px; height: 15px; }
+.ge-node.pv-off .ge-pv-toggle { transform: rotate(-90deg); }
+
+/* the node's preview: light, so on the dark stage in both modes */
+.ge-pv { height: 14px; background: var(--stage); border-bottom: 1px solid var(--line); }
+.ge-node.is-output .ge-pv { height: 18px; }
+.ge-node.pv-off .ge-pv { display: none; }
+.ge-strip { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.ge-strip.is-graph { image-rendering: auto; }
+.ge-strip.is-empty {
+  background: repeating-linear-gradient(-45deg, transparent 0 4px, var(--stage-tube) 4px 5px);
+}
+
+.ge-pins { display: grid; grid-template-columns: 1fr auto; column-gap: 16px; padding: 5px 0 6px; }
+.ge-pins.no-ins { grid-template-columns: 0 1fr; }
+.ge-ins, .ge-outs { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ge-outs { align-items: flex-end; }
+.ge-in, .ge-out { display: flex; align-items: center; gap: 7px; min-height: 20px; font-size: var(--fs-12); white-space: nowrap; }
+.ge-label { color: var(--dim); font-weight: 500; line-height: 1; }
+.ge-in.is-linked .ge-label, .ge-out .ge-label { color: var(--text); }
+.ge-inline { margin-left: 2px; display: inline-flex; align-items: center; }
+.ge-in.is-linked .ge-inline { display: none; }
+.ge-default { color: var(--dim); font-family: var(--font-mono); font-size: var(--fs-12); font-variant-numeric: tabular-nums; }
+.ge-default.is-coords { font-family: var(--font-text); }
+
+/* pins: a small square in the data type's hue, filled when wired */
+.ge-pin {
+  --pin-ink: color-mix(in srgb, var(--pin, var(--dim)) var(--ge-hue), var(--text));
+  position: relative; flex: none; width: 11px; height: 11px;
+  border: 2px solid var(--pin-ink); border-radius: var(--r-s); background: var(--bg);
+  cursor: crosshair;
+  transition: transform var(--dur) var(--ease), opacity var(--dur), background var(--dur);
+}
+.ge-pin::before { content: ""; position: absolute; inset: -8px; }
+.ge-in .ge-pin { margin-left: -6px; }
+.ge-out .ge-pin { margin-right: -6px; }
+.ge-pin.is-linked { background: var(--pin-ink); }
+.ge-pin:hover { transform: scale(1.3); }
+.ge.is-wiring .ge-pin.is-no { opacity: 0.18; }
+.ge.is-wiring .ge-pin.is-yes { outline: 2px solid color-mix(in srgb, var(--pin-ink) 35%, transparent); outline-offset: 1px; }
+.ge .ge-pin.is-target { transform: scale(1.45); background: var(--pin-ink); outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (pointer: coarse) { .ge-pin::before { inset: -13px; } }
+
+.ge-params {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 3px 12px;
+  padding: 5px 10px 6px; border-top: 1px solid var(--line);
+}
+.ge-plabel { color: var(--dim); font-size: var(--fs-12); white-space: nowrap; }
+.ge-pval { justify-self: end; display: inline-flex; }
+.ge-pbool { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: 8px; }
+.ge-note { margin: 0; padding: 0 10px 8px; color: var(--dim); font-size: var(--fs-12); }
+.ge-err {
+  margin: 0; padding: 5px 10px 7px; color: var(--accent); font-weight: 600; font-size: var(--fs-13); line-height: 1.35; white-space: normal;
+  border-top: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+/* ------------------------------------------------------------ inline editors (on the nodes and in the panel) */
+.ge-num {
+  display: inline-block; min-width: 36px; padding: 0 4px 1px;
+  border-bottom: 1px solid var(--line-strong);
+  font-family: var(--font-mono); font-size: var(--fs-12); font-variant-numeric: tabular-nums lining-nums; text-align: right; line-height: 1.4;
+  color: var(--text); cursor: ew-resize; white-space: nowrap;
+  transition: background var(--dur), border-color var(--dur);
+}
+.ge-num:hover { border-bottom-color: var(--text); background: var(--surface-2); }
+.ge-num:focus-visible { border-bottom-color: var(--accent); background: var(--surface-2); outline: none; }
+.ge-num.is-scrub { background: var(--surface-2); border-bottom-color: var(--accent); }
+.ge-num-edit {
+  width: 56px; padding: 0 4px; margin: 0; border: 1px solid var(--accent); border-radius: var(--r-s);
+  background: var(--bg); color: var(--text); font-family: var(--font-mono); font-size: var(--fs-12); line-height: 1.35; font-variant-numeric: tabular-nums;
+  -webkit-user-select: text; user-select: text; outline: none;
+}
+.ge-vec { display: inline-flex; align-items: baseline; gap: 2px; }
+.ge-vec .ge-num { min-width: 28px; padding: 0 2px 1px; }
+.ge-axis { font-family: var(--font-mono); font-size: 11px; color: var(--dim); margin-left: 3px; }
+.ge-vec .ge-axis:first-child { margin-left: 0; }
+.ge-select {
+  appearance: none; -webkit-appearance: none; border-radius: 0; max-width: 100%;
+  border: 0; border-bottom: 1px solid var(--line-strong); color: var(--text);
+  padding: 0 16px 1px 3px; font-size: var(--fs-12); line-height: 1.4; cursor: pointer;
+  background-color: transparent;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 8px) 55%, calc(100% - 5px) 55%; background-size: 3px 3px, 3px 3px; background-repeat: no-repeat;
+}
+.ge-select:hover { border-bottom-color: var(--text); }
+.ge-select:focus-visible { border-bottom-color: var(--accent); outline: none; background-color: var(--surface-2); }
+.ge-select option { background: var(--bg); color: var(--text); }
+/* tick boxes (role="switch"): a 16 px square, red with a tick when on */
+.ge-check {
+  width: 16px; height: 16px; padding: 0; display: grid; place-items: center; flex: none;
+  border: 1px solid var(--line-strong); border-radius: var(--r-s); background: var(--bg); color: var(--on-accent);
+  transition: background var(--dur), border-color var(--dur);
+}
+.ge-check .ge-ic { width: 12px; height: 12px; stroke-width: 2.5; opacity: 0; }
+.ge-check:hover { border-color: var(--dim); }
+.ge-check[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+.ge-check[aria-checked="true"] .ge-ic { opacity: 1; }
+.ge-check:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ge-check[aria-checked="true"]:focus-visible { outline-color: var(--text); }
+.ge-color { position: relative; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.ge-color input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+.ge-color-sw { width: 34px; height: 16px; border-radius: var(--r-s); outline: 1px solid var(--line-strong); outline-offset: -1px; }
+.ge-color:hover .ge-color-sw { outline-color: var(--text); }
+.ge-color-hex { font-family: var(--font-mono); font-size: var(--fs-12); color: var(--dim); font-variant-numeric: tabular-nums; }
+.ge-text {
+  width: 110px; border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0; background: transparent; color: var(--text);
+  font-size: var(--fs-12); padding: 0 3px 1px; -webkit-user-select: text; user-select: text;
+}
+.ge-text::placeholder { color: var(--dim); opacity: 1; }
+.ge-text:hover { border-bottom-color: var(--text); }
+.ge-text:focus { border-bottom-color: var(--accent); }
+
+/* ------------------------------------------------------------ overlays on the canvas */
+.ge-toolbar { position: absolute; left: 12px; top: 12px; z-index: 6; display: flex; gap: 6px; align-items: center; }
+.ge-tb-gap { width: 6px; }
+.ge-tb .ge-ic { width: 18px; height: 18px; }
+.ge-tb-panel { position: absolute; right: 12px; top: 12px; z-index: 6; }
+/* the panel toggle shows a view, not an on state: the chosen-segment tone, not red */
+.ge .ge-tb-panel[aria-pressed="true"] { background: var(--surface-2); border-color: var(--line-strong); color: var(--text); }
+.ge .ge-tb-panel[aria-pressed="true"]:hover { border-color: var(--dim); }
+
+.ge-hint {
+  position: absolute; left: 14px; bottom: 10px; margin: 0; z-index: 4; pointer-events: none;
+  font-size: var(--fs-13); color: var(--dim);
+}
+.ge-zoom {
+  position: absolute; right: 12px; bottom: 8px; z-index: 4;
+  background: transparent; border: 0; border-radius: var(--r-s); padding: 4px 4px; color: var(--dim);
+  font-family: var(--font-mono); font-size: var(--fs-12); font-variant-numeric: tabular-nums;
+}
+.ge-zoom:hover { color: var(--text); background: var(--surface-2); }
+@media (pointer: coarse) { .ge .ge-zoom { min-width: var(--tap); min-height: var(--tap); padding: 4px 8px; } }
+.ge-box { position: absolute; z-index: 5; pointer-events: none; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
+/* the wiring tip: a tooltip (inverted); a red line on its left when the wire doesn't fit */
+.ge-tip {
+  position: absolute; z-index: 8; pointer-events: none; max-width: 260px;
+  padding: 4px 8px; border-radius: var(--r-s); border-left: 2px solid var(--accent);
+  background: var(--text); color: var(--bg); font-size: var(--fs-13); line-height: 1.35;
+}
+.ge-tip.is-ok { border-left-color: var(--text); }
+.ge-toast {
+  position: absolute; left: 50%; bottom: 44px; z-index: 9; pointer-events: none;
+  padding: 8px 14px; border-radius: var(--r); background: var(--text); color: var(--bg);
+  font-size: var(--fs-13); font-weight: 500; white-space: nowrap;
+  opacity: 0; transform: translate(-50%, 6px);
+  transition: opacity 0.2s, transform 0.2s var(--ease);
+}
+.ge-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+.ge-empty {
+  position: absolute; left: 50%; top: 22%; z-index: 1; transform: translate(-50%, -100%);   /* graph.js puts it above Output */
+  text-align: center; pointer-events: none; width: min(420px, 80%);
+}
+.ge-empty-title { margin: 0 0 6px; font-family: var(--font-head); font-size: var(--fs-22); font-weight: 600; line-height: 1.15; }
+.ge-empty-body { margin: 0; color: var(--dim); font-size: var(--fs-14); }
+
+/* ------------------------------------------------------------ palette (Add node): a menu with a search field */
+.ge-palette {
+  position: absolute; z-index: 20; width: 340px; max-height: 460px;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--menu-drop);
+  transform-origin: 0 0;
+  animation: ge-pop 0.15s var(--ease);
+}
+@keyframes ge-pop { from { opacity: 0; transform: translateY(-4px); } }
+.ge-pal-search {
+  flex: none; width: 100%; margin: 0; border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0;
+  background: transparent; color: var(--text); padding: 10px 12px;
+  font-family: var(--font-text); font-size: var(--fs-15); font-weight: 500;
+  -webkit-user-select: text; user-select: text;
+}
+.ge-pal-search::placeholder { color: var(--dim); font-weight: 400; opacity: 1; }
+.ge-pal-search:focus-visible { outline: none; border-bottom: 2px solid var(--accent); padding-bottom: 9px; }   /* 2 px focus line, no shift */
+.ge-pal-note { flex: none; margin: 0; padding: 6px 12px; border-bottom: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: var(--fs-13); }
+.ge-pal-list { flex: 1 1 auto; min-height: 0; list-style: none; margin: 0; padding: 4px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.ge-pal-cat {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 8px 4px; color: var(--dim);
+  font-family: var(--font-mono); font-size: var(--fs-12); font-weight: 500; letter-spacing: var(--track-caps); text-transform: uppercase;
+}
+.ge-pal-sq { --cat-ink: color-mix(in srgb, var(--cat, var(--dim)) var(--ge-hue), var(--text)); width: 8px; height: 8px; flex: none; border-radius: var(--r-s); background: var(--cat-ink); display: inline-block; }
+.ge-pal-item {
+  display: flex; align-items: center; gap: 10px;
+  min-height: var(--row-h); padding: 4px 8px 4px 26px; border-radius: var(--r-s);
+  font-weight: 500; font-size: var(--fs-13); line-height: 1.2; cursor: pointer;
+}
+.ge-pal-item:hover { background: var(--surface); }
+.ge-pal-meta { margin-left: auto; font-family: var(--font-mono); font-weight: 400; font-size: var(--fs-12); color: var(--dim); white-space: nowrap; }
+.ge-pal-item.is-active { background: var(--surface-2); color: var(--text); }
+.ge-pal-none { padding: 12px; color: var(--dim); }
+.ge-pal-desc {
+  flex: none; margin: 0; padding: 8px 12px 10px; border-top: 1px solid var(--line);
+  color: var(--dim); font-size: var(--fs-13); line-height: 1.35; min-height: 3.2em;
+}
+
+/* ------------------------------------------------------------ details panel */
+.ge-panel {
+  flex: none; width: var(--ge-panel-w); height: 100%;
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: var(--sp-4) var(--sp-5) var(--sp-6); background: var(--bg); border-left: 1px solid var(--line);
+  scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+}
+.ge-panel-off .ge-panel { display: none; }
+.ge-eyebrow {
+  display: flex; align-items: center; gap: 8px; margin: 0;
+  font-family: var(--font-mono); font-size: var(--fs-12); font-weight: 500; letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--dim);
+}
+.ge-h { margin: 8px 0 6px; font-family: var(--font-head); font-size: var(--fs-22); font-weight: 600; letter-spacing: -0.01em; line-height: 1.15; overflow-wrap: anywhere; }
+.ge-sub { margin: 0; color: var(--dim); font-size: var(--fs-13); line-height: 1.45; }
+.ge-flag { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; color: var(--text); font-size: var(--fs-13); }
+.ge-flag .ge-ic { width: 16px; height: 16px; color: var(--dim); }
+/* error text (with controls.css .err: red, 600, a mark in front) */
+.ge-panel-err { margin: 12px 0 0; padding: 0; color: var(--accent); font-weight: 600; font-size: var(--fs-13); line-height: 1.4; }
+.ge-sec { margin-top: var(--sp-6); padding-top: var(--sp-3); border-top: 1px solid var(--line); }
+.ge-sec-title {
+  margin: 0 0 8px; font-family: var(--font-mono); font-size: var(--fs-12); font-weight: 500;
+  letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--dim);
+}
+.ge-field {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px;
+  min-height: 36px; padding: 5px 0; border-bottom: 1px solid var(--line);
+}
+.ge-field:last-child { border-bottom: 0; }
+.ge-field-label { font-weight: 500; font-size: var(--fs-13); display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.ge-field-ctl { justify-self: end; display: inline-flex; align-items: center; max-width: 100%; min-width: 0; }
+.ge-field-note { grid-column: 1 / -1; color: var(--dim); font-size: var(--fs-13); }
+.ge-field.is-overridden .ge-field-ctl { opacity: 0.45; }
+/* in the panel the editors are outlined fields (32 px, as .input): --bg, --line-strong, focus = accent border + ring.
+   The scrubbers inside the node cards stay compact underlines. */
+.ge-panel .ge-num, .ge-panel .ge-select, .ge-panel .ge-text {
+  min-height: 32px; border: 1px solid var(--line-strong); border-radius: var(--r); background-color: var(--bg);
+  font-size: var(--fs-13); line-height: 30px;
+}
+.ge-panel .ge-num { display: inline-block; min-width: 60px; padding: 0 8px; }
+.ge-panel .ge-vec { gap: 4px; align-items: center; }
+.ge-panel .ge-vec .ge-num { min-width: 44px; padding: 0 6px; }
+.ge-panel .ge-select { padding: 0 24px 0 8px; background-position: calc(100% - 13px) 55%, calc(100% - 10px) 55%; }
+.ge-panel .ge-text { padding: 0 8px; width: 140px; }
+.ge-panel .ge-num:hover, .ge-panel .ge-select:hover, .ge-panel .ge-text:hover { border-color: var(--dim); background-color: var(--bg); }
+.ge-panel .ge-num:focus-visible, .ge-panel .ge-num.is-scrub, .ge-panel .ge-select:focus-visible, .ge-panel .ge-text:focus {
+  border-color: var(--accent); outline: 3px solid var(--ring); outline-offset: 0; background-color: var(--bg);
+}
+.ge-panel .ge-num-edit { min-height: 32px; width: 72px; padding: 0 8px; border-radius: var(--r); font-size: var(--fs-13); outline: 3px solid var(--ring); outline-offset: 0; }
+.ge-panel .ge-field { min-height: 44px; }
+.ge-select.ge-src { max-width: 170px; text-overflow: ellipsis; }
+.ge-type {
+  --pin-ink: color-mix(in srgb, var(--pin, var(--dim)) var(--ge-hue), var(--text));
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 400; color: var(--dim);
+}
+.ge-type::before { content: ""; width: 8px; height: 8px; border-radius: var(--r-s); background: var(--pin-ink); }
+.ge-strip-big { height: 22px; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--stage); }
+.ge-link-btn { margin-top: 6px; padding: 4px 0; font-size: var(--fs-13); }
+.ge-small { margin: 10px 0 0; color: var(--dim); font-size: var(--fs-13); line-height: 1.45; }
+.ge-stats { margin: var(--sp-6) 0 0; padding-top: var(--sp-3); border-top: 1px solid var(--line); font-family: var(--font-mono); font-size: var(--fs-13); font-variant-numeric: tabular-nums; }
+.ge-id { margin-top: 18px; font-family: var(--font-mono); }
+
+/* Space (2D / 3D): .card items; the chosen one gets the current card's 1.5 px red border */
+.ge-cards { display: grid; gap: 8px; }
+.ge .ge-card { gap: 4px; }
+.ge .ge-card[aria-checked="true"] { border-color: var(--accent); outline: 1px solid var(--accent); outline-offset: -2px; }   /* as controls.css's current .card */
+.ge-card-title { font-family: var(--font-head); font-weight: 600; font-size: var(--fs-15); line-height: 1.2; }
+.ge-card-help { color: var(--dim); font-size: var(--fs-13); line-height: 1.35; }
+
+/* Origin: a .seg the panel's width */
+.ge .ge-seg { display: flex; width: 100%; margin: 0; }
+.ge .ge-seg > button { flex: 1; }
+
+.ge-actions { display: flex; gap: 8px; margin-top: var(--sp-6); }
+.ge-actions .ge-btn { flex: 1; }
+.ge-list { list-style: none; margin: 16px 0 0; padding: 0; }
+.ge-list li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); font-weight: 500; font-size: var(--fs-13); }
+.ge-keys { display: grid; grid-template-columns: auto minmax(0, auto); justify-content: start; gap: 4px 14px; margin: 0; font-size: var(--fs-13); white-space: nowrap; }
+.ge-keys dt { color: var(--text); font-family: var(--font-mono); font-weight: 500; white-space: nowrap; }
+.ge-keys dd { margin: 0; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ge-hotkeys { grid-template-columns: auto auto auto auto; column-gap: 10px; }
+.ge-hotkeys dd { margin-right: 10px; }
+
+/* narrow editors (tablet portrait): the panel floats over the canvas */
+@container (max-width: 760px) {
+  .ge-canvas, .ge-panel { --ge-panel-w: min(300px, calc(100cqw - 64px)); }
+  .ge-panel { position: absolute; right: 0; top: 0; bottom: 0; z-index: 12; }
+  .ge-tb-panel { right: 12px; }
+  .ge:not(.ge-panel-off) .ge-tb-panel { right: calc(var(--ge-panel-w) + 12px); }
+  .ge-hint { display: none; }
+}
+/* not enough room beside the toolbar: the toggle drops below it, still at the panel's edge */
+@container (max-width: 680px) { .ge:not(.ge-panel-off) .ge-tb-panel { top: 60px; } }
+/* phones: the panel is a bottom sheet over the canvas; the toggle stays top right */
+@container (max-width: 480px) {
+  .ge-panel {
+    left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 55%; max-height: 55vh;
+    border-left: 0; border-top: 1px solid var(--line);
+    padding: 14px 16px 24px;
+  }
+  .ge:not(.ge-panel-off) .ge-tb-panel { right: 12px; top: 12px; }
+  .ge-tb-add span { display: none; }
+  .ge .ge-tb-add { padding: 0; width: var(--tap); }
+  .ge-h { font-size: var(--fs-18); }
+  .ge-zoom { bottom: auto; top: 62px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ge *, .ge *::before, .ge *::after { transition: none !important; animation: none !important; }
+}
+
+/* unwired colour inputs show their default as a swatch; graph name/description in the panel */
+.ge-default-sw { width: 22px; height: 11px; border-radius: var(--r-s); outline: 1px solid var(--line-strong); outline-offset: -1px; }
+.ge-sub em, .ge-pal-desc em { font-style: normal; font-weight: 600; color: var(--text); }
+.ge-sub-2 { margin-top: 8px; color: var(--dim); font-size: var(--fs-13); }
+/* pin rows in the details panel: label + type wrap, the source picker takes the rest */
+.ge-field-pin { grid-template-columns: minmax(0, 1fr) minmax(0, 58%); }
+.ge-field-pin .ge-field-label { flex-wrap: wrap; column-gap: 8px; row-gap: 0; }
+.ge-field-pin .ge-field-ctl { width: 100%; justify-content: flex-end; }
+.ge-select.ge-src { width: 100%; max-width: none; }
+@container (min-width: 761px) and (max-width: 1000px) { .ge-canvas, .ge-panel { --ge-panel-w: 272px; } .ge-panel { padding-left: 16px; padding-right: 16px; } .ge-h { font-size: var(--fs-18); } }
+
+/* ------------------------------------------------------------ round 2 */
+/* variadic nodes: "Add pin +" row at the bottom (Unreal) */
+.ge-addpin {
+  display: flex; align-items: center; gap: 6px; width: 100%;
+  margin: 0; padding: 3px 10px 5px; border: 0; border-top: 1px solid var(--line-strong); background: transparent;
+  color: var(--dim); font-size: var(--fs-12); font-weight: 500; text-align: left;
+}
+.ge-addpin .ge-ic { width: 12px; height: 12px; stroke-width: 2; }
+.ge-addpin:hover { color: var(--text); background: var(--surface); }
+.ge-pinbtns { display: flex; gap: 16px; padding-top: 2px; }
+.ge-link-btn:disabled { opacity: 0.45; cursor: default; }
+
+/* compact nodes (Reroute): a small square with one pin in and one out */
+.ge-node.is-compact {
+  min-width: 0; width: 42px; height: 16px; display: flex; align-items: center; justify-content: space-between;
+  background: transparent; border: 0; border-radius: 0; overflow: visible;
+}
+.ge-node.is-compact .ge-dot { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: var(--r-s); background: var(--bg); border: 1px solid var(--line-strong); }
+.ge-node.is-compact:hover .ge-dot { border-color: var(--text); }
+.ge-node.is-compact .ge-pin { margin: 0; position: relative; z-index: 1; }
+.ge-node.is-compact .ge-pin::before { inset: -7px -3px; }   /* leave the middle free to grab the dot */
+.ge-node.is-compact { cursor: grab; }
+.ge-node.is-compact.is-sel { outline: 1px solid var(--accent); outline-offset: 0; background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.ge-node.is-compact.has-error { outline: 1px dashed var(--accent); }
+.ge-node.is-compact .ge-err { position: absolute; left: 0; top: 20px; width: 200px; border: 0; padding: 0; }
+
+/* zoomed out (< 50 %): the details, the preview strip and the ports go; a title about 12 px on screen stands in,
+   kept inside the node's width (an ellipsis when it doesn't fit) so a framed graph stays readable */
+.ge-canvas.ge-far .ge-node:not(.is-compact) .ge-label,
+.ge-canvas.ge-far .ge-node:not(.is-compact) .ge-inline,
+.ge-canvas.ge-far .ge-node:not(.is-compact) .ge-params,
+.ge-canvas.ge-far .ge-node:not(.is-compact) .ge-note,
+.ge-canvas.ge-far .ge-node:not(.is-compact) .ge-addpin,
+.ge-canvas.ge-far .ge-node:not(.is-compact) .ge-title,
+.ge-canvas.ge-far .ge-node:not(.is-compact) .ge-pv,
+.ge-canvas.ge-far .ge-node:not(.is-compact) .ge-pin,
+.ge-canvas.ge-far .ge-node:not(.is-compact) .ge-pv-toggle,
+.ge-canvas.ge-far .ge-node:not(.is-compact) .ge-state { visibility: hidden; }
+.ge-canvas.ge-far .ge-node:not(.is-compact)::after {
+  content: attr(data-title);
+  position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%);
+  padding: 0 calc(4px / var(--ge-z, 1)); pointer-events: none;
+  /* up to two lines, then an ellipsis */
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+  white-space: normal; overflow: hidden; overflow-wrap: normal; text-overflow: ellipsis; text-align: center;   /* words never split: a long one ends in an ellipsis */
+  font-family: var(--font-head); font-weight: 600; line-height: 1.2;
+  font-size: calc(12px / var(--ge-z, 1)); color: var(--text);
+}
+.ge-canvas.ge-far .ge-wire { stroke-width: 2.5; }
+
+/* comment boxes: under the wires and nodes; only the title bar and the corner take the pointer.
+   Their colour is the user's (graph data), tinted into the background */
+.ge-comments { position: absolute; left: 0; top: 0; }
+.ge-comment {
+  position: absolute; pointer-events: none; border-radius: var(--r);
+  border: 1px solid color-mix(in srgb, var(--cc) 70%, transparent);
+  background: color-mix(in srgb, var(--cc) 9%, transparent);
+}
+.ge-comment-head {
+  pointer-events: auto; cursor: grab;
+  display: flex; align-items: center; min-height: 34px; padding: 4px 10px 5px;
+  background: color-mix(in srgb, var(--cc) 30%, var(--bg));
+  border-bottom: 1px solid color-mix(in srgb, var(--cc) 60%, transparent);
+  border-radius: var(--r-toggle) var(--r-toggle) 0 0;
+}
+.ge-comment-title { font-family: var(--font-head); font-weight: 600; font-size: var(--fs-18); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ge-comment-edit {
+  width: 100%; margin: 0; padding: 0 4px; border: 1px solid var(--accent); border-radius: var(--r-s); background: var(--bg); color: var(--text);
+  font-family: var(--font-head); font-weight: 600; font-size: var(--fs-18); line-height: 1.2; -webkit-user-select: text; user-select: text; outline: none;
+}
+.ge-comment-resize {
+  pointer-events: auto; position: absolute; right: -1px; bottom: -1px; width: 16px; height: 16px; cursor: nwse-resize;
+  background: linear-gradient(135deg, transparent 0 55%, color-mix(in srgb, var(--cc) 50%, var(--text)) 55% 62%, transparent 62% 72%, color-mix(in srgb, var(--cc) 50%, var(--text)) 72% 79%, transparent 79%);
+}
+.ge-comment.is-sel { border-color: var(--accent); outline: 1px solid var(--accent); outline-offset: -2px; }
+.ge-canvas.ge-far .ge-comment-title { font-size: min(calc(18px / var(--ge-z, 1)), 60px); }
+.ge-canvas.ge-far .ge-comment-head { min-height: min(calc(34px / var(--ge-z, 1)), 100px); }
+
+/* right-click menu: controls.css's .menu (graph.js adds menu, menu-item, menu-key, menu-sep) placed on the canvas */
+.ge-menu { position: absolute; z-index: 22; min-width: 210px; max-width: 300px; animation: ge-pop 0.15s var(--ease); transform-origin: 0 0; }
+.ge-menu-title {
+  margin: 0 0 var(--sp-1); padding: 4px var(--sp-2) 6px; border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono); font-size: var(--fs-12); font-weight: 500; letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--dim);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ge .ge-menu-item:disabled { opacity: 0.45; cursor: default; background: none; }
+.ge-menu-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ge-menu-key { border: 0; padding: 0; }
+hr.ge-menu-sep { border: 0; }
+.ge-menu-sw { display: flex; gap: 6px; padding: 6px var(--sp-2); }
+.ge-sw { width: 22px; height: 22px; padding: 0; border: 1px solid var(--line-strong); border-radius: var(--r-s); background: var(--cc); }
+.ge-sw:hover { border-color: var(--text); }
+.ge-sw[aria-checked="true"] { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
+.ge-panel-sw { padding: 2px 0; gap: 8px; }
+.ge-panel-sw .ge-sw { width: 30px; height: 30px; }
+.ge-text-wide { width: 100%; font-size: var(--fs-14); padding: 4px 3px; }
+
+/* palette: hotkey badges, collapsible groups */
+.ge-kbd {
+  display: inline-block; min-width: 18px; padding: 0 4px; border: 1px solid var(--line); border-radius: var(--r-s);
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500; font-style: normal; line-height: 16px; text-align: center; color: var(--dim);
+}
+.ge-pal-item .ge-kbd { margin-left: auto; }
+.ge-pal-item .ge-pal-meta + .ge-kbd { margin-left: 0; }
+.ge-pal-item.is-active .ge-kbd { border-color: var(--line-strong); color: var(--text); }
+.ge-pal-cat { padding: 0; }
+.ge-pal-cat-btn {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 8px 4px; border: 0; background: transparent;
+  color: var(--dim); font-family: var(--font-mono); font-size: var(--fs-12); font-weight: 500; letter-spacing: var(--track-caps); text-transform: uppercase; text-align: left;
+}
+.ge-pal-cat-btn:hover { color: var(--text); }
+.ge-pal-chev { width: 11px !important; height: 11px !important; stroke-width: 2.25; transition: transform var(--dur); }
+.ge-pal-cat.is-off .ge-pal-chev { transform: rotate(-90deg); }
+.ge-pal-count { margin-left: auto; color: var(--dim); letter-spacing: 0; font-weight: 400; font-variant-numeric: tabular-nums; }
+.ge-pal-cat.is-recent .ge-pal-cat-btn { color: var(--text); }
+
+/* previews: float line graph + its range */
+.ge-pv { border-top: 1px solid var(--line); }
+.ge-range { margin: 6px 0 0; color: var(--dim); font-family: var(--font-mono); font-size: var(--fs-12); font-variant-numeric: tabular-nums; }
+.ge-range:empty { display: none; }
+.ge-strip-big.is-graph { height: 44px; }
+
+/* phase 4 (and 11: the Hand node's gesture): the group and control pickers stay short and keep clear of their label ("Control  Accent", not "ControlAccent") */
+.ge-select.ge-group, .ge-select.ge-control, .ge-select.ge-gesture { max-width: 170px; min-width: 0; text-overflow: ellipsis; text-align-last: right; margin-left: 8px; }
+.ge-panel .ge-select.ge-group, .ge-panel .ge-select.ge-control, .ge-panel .ge-select.ge-gesture { max-width: 220px; }
+/* a ref the project doesn't have reads from its start ("Missing: …"), cut at the end on a narrow node */
+.ge-select.ge-group.is-missing, .ge-select.ge-control.is-missing, .ge-select.ge-gesture.is-missing { text-align-last: left; }
+
+/* videos and images: thumbnail, picker, upload */
+.ge-media { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.ge-media .ge-select { max-width: 150px; min-width: 0; text-overflow: ellipsis; }
+.ge-media-thumb { width: 32px; height: 20px; object-fit: cover; flex: none; border: 1px solid var(--line); border-radius: var(--r-s); pointer-events: none; }
+.ge-media-btn { width: 20px; height: 20px; padding: 0; flex: none; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: var(--r-s); background: var(--bg); color: var(--text); cursor: pointer; }
+.ge-media-btn[hidden] { display: none; }
+.ge-media-btn:hover { border-color: var(--dim); }
+.ge-media-btn:focus-visible { border-color: var(--accent); outline: 3px solid var(--ring); outline-offset: 0; }
+.ge-media-btn .ge-ic { width: 12px; height: 12px; }
+.ge-media-send { color: var(--dim); font-family: var(--font-mono); font-size: var(--fs-12); font-variant-numeric: tabular-nums; }
+.ge-media.is-big { flex-wrap: wrap; justify-content: flex-end; }
+.ge-media.is-big .ge-field-note { flex-basis: 100%; text-align: right; }
+.ge-media.is-big .ge-media-thumb { width: 44px; height: 30px; }
+.ge-media.is-big .ge-select { max-width: 96px; }
+.ge-media.is-big .ge-media-btn { width: 30px; height: 30px; }
+
+/* the Code node (hlsl.js): the first lines on the node, the editor in the panel */
+.ge-code-peek {
+  margin: 0; padding: 7px 10px 6px; border-top: 1px solid var(--line); width: 250px; box-sizing: border-box; overflow: hidden;
+  font: 11px/15px var(--font-mono); color: var(--dim); white-space: pre;
+}
+.ge-canvas.ge-far .ge-code-peek { visibility: hidden; }
+.ge-code-top { display: flex; justify-content: space-between; align-items: baseline; }
+.ge-code-wide { margin: 0; }
+.hl-box {
+  --hl-size: 13px; --hl-line: 20px; --hl-lines: 1;
+  position: relative; display: flex; overflow: hidden; resize: vertical;
+  height: clamp(200px, calc(var(--hl-lines) * var(--hl-line) + 44px), 52vh); min-height: 120px;
+  border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--bg);
+  font: var(--hl-size)/var(--hl-line) var(--font-mono);
+}
+.hl-box:focus-within { border-color: var(--accent); outline: 3px solid var(--ring); outline-offset: 0; }
+.hl-nums { flex: none; min-width: 34px; padding: 8px 8px 8px 6px; text-align: right; color: var(--dim); background: var(--surface); user-select: none; }
+.hl-nums .is-bad { color: var(--accent); font-weight: 500; }
+.hl-view { position: relative; flex: 1; min-width: 0; overflow: hidden; border-left: 1px solid var(--line); }
+.hl-pre, .ge .hl-text { margin: 0; padding: 8px 10px; border: 0; font: inherit; letter-spacing: 0; tab-size: 4; white-space: pre; text-align: left; }
+.hl-pre { position: absolute; left: 0; top: 0; min-width: 100%; box-sizing: border-box; pointer-events: none; color: var(--text); }
+.ge .hl-text {
+  position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; resize: none; overflow: auto;
+  background: transparent; color: transparent; caret-color: var(--accent); outline: none; border-radius: 0;
+  scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+}
+.ge .hl-text::selection { background: color-mix(in srgb, var(--accent) 25%, transparent); color: transparent; }
+.hl-mark { position: absolute; left: 0; right: 0; top: calc(8px + var(--hl-at, 0) * var(--hl-line)); height: var(--hl-line); background: color-mix(in srgb, var(--accent) 14%, transparent); border-left: 2px solid var(--accent); }
+.hl-mark[hidden] { display: none; }
+/* syntax colours: categories, like the data types; mixed with --text by --ge-syn for 4.5:1 on --bg in light mode */
+.hl-c { color: var(--dim); }
+.hl-n { color: color-mix(in srgb, #f0a35e var(--ge-syn), var(--text)); }   /* colour-ok: syntax hue (numbers) */
+.hl-t { color: color-mix(in srgb, #4fd1c5 var(--ge-syn), var(--text)); }   /* colour-ok: syntax hue (types) */
+.hl-k { color: color-mix(in srgb, #ff7ab8 var(--ge-syn), var(--text)); }   /* colour-ok: syntax hue (keywords) */
+.hl-f { color: color-mix(in srgb, #8fb8ff var(--ge-syn), var(--text)); }   /* colour-ok: syntax hue (functions) */
+.hl-v { color: color-mix(in srgb, #e3b341 var(--ge-syn), var(--text)); }   /* colour-ok: syntax hue (the pins' names) */
+.ge-code-help { margin-top: 10px; }
+.ge-code-help summary { color: var(--text); font-size: var(--fs-13); cursor: pointer; text-decoration: underline; text-decoration-color: var(--dim); text-underline-offset: 3px; }
+@media (pointer: coarse) { .hl-box { --hl-size: 16px; --hl-line: 24px; } }                        /* (iOS zooms in on smaller text) */
+@container (min-width: 761px) { .ge-code-is-wide .ge-canvas, .ge-code-is-wide .ge-panel { --ge-panel-w: clamp(400px, 46cqw, 720px); } }
+@container (max-width: 760px) { .ge-code-wide { display: none; } }
+@container (max-width: 480px) { .ge-panel:has(.ge-code.is-typing) { height: 88%; max-height: 88vh; } }

@@ -1,0 +1,28 @@
+/* The same colours, type sizes and square corners as the site (web/tokens.css). */
+:root { --bg: #FFFFFF; --surface: #F6F6F7; --text: #0B0B0C; --dim: #5A5D66; --accent: #E0182D; --on-accent: #FFFFFF; --line: #E2E3E6; --line-strong: #85888F; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0B0B0C; --surface: #161618; --text: #F3F3F4; --dim: #A0A2AA; --accent: #FF4D57; --on-accent: #0B0B0C; --line: #2C2D31; --line-strong: #6B6E76; }
+}
+@font-face { font-family: Inter; src: url(inter.woff2) format("woff2"); font-weight: 400 700; }
+@font-face { font-family: "Space Grotesk"; src: url(space-grotesk.woff2) format("woff2"); font-weight: 400 700; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--text); font: 15px/1.5 Inter, "Segoe UI", system-ui, sans-serif; }
+main { width: min(560px, 100vw - 48px); padding: 24px 0; }
+img { display: block; margin-left: -7px; }       /* (the mark's own margin) */
+h1 { margin: 20px 0 12px; font: 500 24px/1.25 "Space Grotesk", system-ui, sans-serif; }
+h1:focus { outline: none; }
+#buttons { margin: 0; }
+#more { margin-top: 16px; }
+p { margin: 0 0 16px; color: var(--dim); }
+[hidden] { display: none !important; }
+#bar { height: 2px; margin: 0 0 16px; background: var(--line); overflow: hidden; }
+#bar::before { content: ""; display: block; width: 30%; height: 100%; background: var(--accent); animation: go 1.6s ease-in-out infinite alternate; }
+@keyframes go { from { margin-left: 0; } to { margin-left: 70%; } }
+@media (prefers-reduced-motion: reduce) { #bar::before { animation: none; width: 100%; opacity: .5; } }
+.btn { display: inline-block; height: 36px; padding: 0 16px; line-height: 34px; border: 1px solid var(--accent); border-radius: 4px; background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; }
+.btn.quiet { border-color: var(--line-strong); background: var(--bg); color: var(--text); margin-left: 8px; }
+.btn:focus-visible, summary:focus-visible, pre:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn:not(.quiet):focus-visible { outline-color: var(--text); }
+@media (max-height: 340px) { img { display: none; } h1 { margin-top: 0; } }
+summary { cursor: pointer; color: var(--dim); }
+pre { max-height: 40vh; overflow: auto; margin: 12px 0 0; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; color: var(--text); font: 12px/1.5 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }

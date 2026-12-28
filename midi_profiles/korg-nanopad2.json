@@ -1,0 +1,26 @@
+{
+ "format": "roomlights.midi-profile", "version": 1,
+ "id": "korg-nanopad2", "name": "nanoPAD2", "maker": "Korg",
+ "verified": false,
+ "factory": {"en": "Scene 1 of the factory settings.", "sv": "Scen 1 i fabriksinställningarna."},
+ "note": {
+  "en": "Korg's documents describe what each pad can send but list no factory numbers. The pads are drawn with the commonly reported scene 1 notes (bottom row 36, 38 … 50, top row 37, 39 … 51); the X-Y pad's numbers aren't known: touch it and bind it from \"Other messages from this device\" below the picture. The pads' lights can't be set over MIDI.",
+  "sv": "Korgs dokument beskriver vad varje pad kan skicka men anger inga fabriksnummer. Paddarna är ritade med tonerna för scen 1 som brukar anges (nedre raden 36, 38 … 50, övre raden 37, 39 … 51); X-Y-paddens nummer är okända: rör den och koppla den från \"Andra meddelanden från enheten\" under bilden. Paddarnas lampor kan inte ställas över MIDI."
+ },
+ "sources": [
+  {"title": "nanoPAD2 Parameter Guide (pad and X-Y pad settings)", "url": "https://cdn.korg.com/us/support/download/files/777365a633e9a081137334135d762e78.pdf", "pages": "7-10"},
+  {"title": "nanoPAD2 Owner's Manual (port names, layout)", "url": "https://cdn.korg.com/us/support/download/files/221c8c97134f35a1e1407711f2f4ff2e.pdf", "pages": "3"}
+ ],
+ "ports": [
+  {"id": "main", "match": ["^nanoPAD2$", "^nanoPAD2 [0-9]+ PAD$", "^nanoPAD2 [0-9]+ CTRL$"], "out": [["PAD$", "CTRL"]], "label": "nanoPAD2"}
+ ],
+ "size": [260, 90],
+ "lights": {},
+ "labels": [{"text": "nanoPAD2", "x": 8, "y": 10}],
+ "controls": [
+  {"kind": "pad", "type": "cc", "channel": null, "number": null, "label": "X-Y pad", "x": 8, "y": 18, "w": 60, "h": 64},
+  {"kind": "button", "type": null, "x": 76, "y": 6, "w": 20, "h": 7, "dx": 25, "count": 6, "labels": ["Hold", "Gate Arp", "Touch Scale", "Key/Range", "Scale/Tap", "Scene"]},
+  {"kind": "pad", "type": "note", "channel": 1, "x": 76, "y": 20, "w": 20, "h": 28, "dx": 22, "numbers": [37, 39, 41, 43, 45, 47, 49, 51], "label": "Pad {i} (top)"},
+  {"kind": "pad", "type": "note", "channel": 1, "x": 76, "y": 54, "w": 20, "h": 28, "dx": 22, "numbers": [36, 38, 40, 42, 44, 46, 48, 50], "label": "Pad {i} (bottom)"}
+ ]
+}

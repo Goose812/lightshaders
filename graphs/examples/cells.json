@@ -1,0 +1,268 @@
+{
+ "version": 1,
+ "name": "Stained Glass",
+ "description": "Slowly morphing cells, each one an album colour, with dark seams between them (world space, 3D voronoi).",
+ "nodes": [
+  {
+   "id": "time",
+   "type": "time",
+   "x": 40,
+   "y": 40,
+   "params": {}
+  },
+  {
+   "id": "coords",
+   "type": "coordinates",
+   "x": 40,
+   "y": 196,
+   "params": {}
+  },
+  {
+   "id": "xy",
+   "type": "mask",
+   "x": 290,
+   "y": 40,
+   "params": {}
+  },
+  {
+   "id": "tz",
+   "type": "multiply",
+   "x": 290,
+   "y": 220,
+   "params": {
+    "b": 0.12
+   }
+  },
+  {
+   "id": "p3",
+   "type": "append",
+   "x": 540,
+   "y": 40,
+   "params": {}
+  },
+  {
+   "id": "vor",
+   "type": "voronoi",
+   "x": 790,
+   "y": 40,
+   "params": {
+    "dims": "3D",
+    "scale": 0.7,
+    "jitter": 0.9
+   }
+  },
+  {
+   "id": "idx",
+   "type": "multiply",
+   "x": 1290,
+   "y": 40,
+   "params": {
+    "b": 5
+   }
+  },
+  {
+   "id": "col2",
+   "type": "album_colour",
+   "x": 1540,
+   "y": 40,
+   "params": {}
+  },
+  {
+   "id": "seam",
+   "type": "smoothstep",
+   "x": 1040,
+   "y": 40,
+   "params": {
+    "min": 0.02,
+    "max": 0.22
+   }
+  },
+  {
+   "id": "core",
+   "type": "remap",
+   "x": 1040,
+   "y": 196,
+   "params": {
+    "in_min": 0,
+    "in_max": 0.7,
+    "out_min": 1.0,
+    "out_max": 0.1,
+    "clamp": true
+   }
+  },
+  {
+   "id": "bright0",
+   "type": "multiply",
+   "x": 1290,
+   "y": 172,
+   "params": {}
+  },
+  {
+   "id": "bright",
+   "type": "remap",
+   "x": 1540,
+   "y": 172,
+   "params": {
+    "out_min": 0.04,
+    "out_max": 0.9
+   }
+  },
+  {
+   "id": "out",
+   "type": "output",
+   "x": 1790,
+   "y": 40,
+   "params": {
+    "space": "world",
+    "origin": "room-centre",
+    "origin_xyz": [
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "coords",
+    "coords"
+   ],
+   "to": [
+    "xy",
+    "vector"
+   ]
+  },
+  {
+   "from": [
+    "time",
+    "time"
+   ],
+   "to": [
+    "tz",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "xy",
+    "result"
+   ],
+   "to": [
+    "p3",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "tz",
+    "result"
+   ],
+   "to": [
+    "p3",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "p3",
+    "result"
+   ],
+   "to": [
+    "vor",
+    "position"
+   ]
+  },
+  {
+   "from": [
+    "vor",
+    "cell"
+   ],
+   "to": [
+    "idx",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "idx",
+    "result"
+   ],
+   "to": [
+    "col2",
+    "index"
+   ]
+  },
+  {
+   "from": [
+    "vor",
+    "edge"
+   ],
+   "to": [
+    "seam",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "vor",
+    "distance"
+   ],
+   "to": [
+    "core",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "seam",
+    "result"
+   ],
+   "to": [
+    "bright0",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "core",
+    "result"
+   ],
+   "to": [
+    "bright0",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "bright0",
+    "result"
+   ],
+   "to": [
+    "bright",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "col2",
+    "color"
+   ],
+   "to": [
+    "out",
+    "color"
+   ]
+  },
+  {
+   "from": [
+    "bright",
+    "result"
+   ],
+   "to": [
+    "out",
+    "brightness"
+   ]
+  }
+ ]
+}

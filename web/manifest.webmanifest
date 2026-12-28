@@ -1,0 +1,36 @@
+{
+  "id": "/",
+  "name": "Lightshaders",
+  "short_name": "Lightshaders",
+  "description": "Light effects for LED strips, DMX fixtures and projectors, with projects and shows. A window onto the Lightshaders server, which keeps running the lights when it is closed.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b0b0c",
+  "theme_color": "#0b0b0c",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "brand/lightshaders-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ],
+  "file_handlers": [
+    {
+      "action": "/",
+      "name": "Lightshaders project",
+      "accept": {"application/x-roomlights-project": [".roomlights"]},
+      "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"}],
+      "launch_type": "single-client"
+    },
+    {
+      "action": "/",
+      "name": "Lightshaders effect",
+      "accept": {"application/x-roomlights-ledshader": [".ledshader"]},
+      "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"}],
+      "launch_type": "single-client"
+    }
+  ],
+  "launch_handler": {"client_mode": ["focus-existing", "auto"]}
+}

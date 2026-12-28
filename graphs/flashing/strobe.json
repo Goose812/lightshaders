@@ -1,0 +1,38 @@
+{
+ "version": 1,
+ "name": "Strobe",
+ "description": "White flashes 8 times a second over the whole room: a square wave (duty 25 %, no softness) on the Output's brightness. It flashes, so it is meant for projects with Calm off; with Calm on, graph time runs at 0.6 and the slew limit turns it into a soft flicker.",
+ "nodes": [
+  {
+   "id": "rate",
+   "type": "wave",
+   "x": 40,
+   "y": 40,
+   "params": {
+    "shape": "square",
+    "frequency": 8.0,
+    "duty": 0.25,
+    "softness": 0.0
+   }
+  },
+  {
+   "id": "out",
+   "type": "output",
+   "x": 340,
+   "y": 40,
+   "params": {}
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "rate",
+    "result"
+   ],
+   "to": [
+    "out",
+    "brightness"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,258 @@
+/* Lightshaders – Setup › Projection (phase 13): web/projection-editor.js, the workspace laid out like MadMapper, and
+   Live's Projection panel. Phase 12 style, "Ruler, squared" (docs/product/ui-style.md): colours, type and sizes from
+   tokens.css, the controls from controls.css; this file places them. The views are stages (dark in both themes: they
+   show light). */
+
+.pj { container-type: inline-size; }
+.pj-status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); margin: var(--sp-3) 0; }
+.pj-status .hint { margin: 0; }
+.pj [aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+.pj-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-4); margin: 0 0 var(--sp-2); }
+.pj-head > .sub-title { margin: 0; }
+.pj-warn { color: var(--accent); font-weight: 600; }
+.pj-warn:not(:empty)::before { content: "! "; }
+
+/* ------------------------------------------------------------ the bar */
+.pj-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3) var(--sp-6); margin: 0 0 var(--sp-3); }
+.pj-bar-l, .pj-bar-r { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); min-width: 0; }
+.pj-bar-r { gap: var(--sp-2) var(--sp-3); }
+.pj-maps { display: inline-flex; align-items: center; gap: var(--sp-1); min-width: 0; max-width: 100%; }
+.pj-tabs { max-width: min(60vw, 720px); overflow-x: auto; scrollbar-width: thin; }
+.seg.pj-tabs > button { flex: 0 0 auto; white-space: nowrap; max-width: 16em; overflow: hidden; text-overflow: ellipsis; display: inline-block; line-height: calc(var(--tap) - 2px); }   /* (over the phone rule of controls.css: one line per tab) */
+.pj-testpick { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.pj-testsel { width: auto; min-height: var(--control-h-s); font-size: var(--fs-13); }
+.pj-hist { display: inline-flex; gap: 6px; }
+.pj-save { margin-left: var(--sp-1); }
+.pj-save-err, .pj-lost, .pj-intro { margin: 0 0 var(--sp-3); }
+.pj-intro { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-4); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); border-radius: var(--r); }
+.pj-intro[hidden] { display: none; }
+.pj-chk-title { margin: 0; }
+.pj-chk { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); }
+.pj-chk > li { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-13); color: var(--dim); }
+.pj-chk > li.is-done { color: var(--text); }
+.pj-chk > li.is-done .icon { color: var(--accent); }
+.pj-chk-box { width: 12px; height: 12px; border: 1px solid var(--dim); border-radius: var(--r-s); box-sizing: border-box; flex: none; }
+.pj-chk-next { margin: 0; flex: 1 1 280px; font-size: var(--fs-12); }
+.pj-test-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-4); margin: 0 0 var(--sp-3); max-width: none; }
+.pj-test-text { flex: 1 1 320px; }
+.pj-phone { display: none; }
+.pj-check { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); color: var(--dim); font-weight: 500; font-size: var(--fs-13); cursor: pointer; }
+
+/* ------------------------------------------------------------ the workspace
+   narrow: views, then list | inspector, feeds, scenes. From 860 px: a side panel (list over inspector, its own scroll,
+   held in view) | views, feeds in one row, scenes. From 1400 px the scenes get a column of their own. */
+.pj-work {
+  display: grid; gap: var(--sp-5) var(--sp-5); align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "views" "side" "feeds" "scenes";
+}
+.pj-side { grid-area: side; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
+.pj-left, .pj-insp { min-width: 0; }
+.pj-views { grid-area: views; min-width: 0; }
+.pj-scenes { grid-area: scenes; min-width: 0; container-type: inline-size; }
+@container (max-width: 360px) {   /* a narrow scenes column: the meta (mapping, fade, Showing) on a second line */
+  .pj-scene-list .pj-scene-btn { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; }
+  .pj-scene-list .pj-scene-name, .pj-scene-list .pj-scene-meta { max-width: 100%; flex: none; }
+}
+.pj-feeds { grid-area: feeds; min-width: 0; padding-top: var(--sp-4); border-top: 1px solid var(--line); }
+@container (min-width: 860px) {
+  /* (a last 1fr row takes what the tall side panel adds, so no gap opens under the views) */
+  .pj-work { grid-template-columns: 272px minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; grid-template-areas: "side views" "side feeds" "side scenes" "side ."; gap: var(--sp-4) var(--sp-5); }
+  .pj-side {
+    display: block; position: sticky; top: var(--sp-3); max-height: calc(100vh - 2 * var(--sp-3)); overflow-y: auto; overscroll-behavior: contain;
+    padding-right: var(--sp-2); scrollbar-width: thin;
+  }
+  .pj-insp { margin-top: var(--sp-4); padding-top: var(--sp-4); border-top: 1px solid var(--line); }
+  .pj-feed-list.is-row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(200px, 220px); overflow-x: auto; padding-bottom: var(--sp-1); scrollbar-width: thin; }
+}
+@container (min-width: 1400px) {
+  .pj-work { grid-template-columns: 280px minmax(0, 1fr) 300px; grid-template-rows: auto auto 1fr; grid-template-areas: "side views scenes" "side feeds scenes" "side . scenes"; }
+  .pj-scenes { padding-top: 0; border-top: 0; }
+}
+@container (min-width: 1700px) {
+  .pj-work { grid-template-columns: 300px minmax(0, 1fr) 340px; }
+}
+
+/* ------------------------------------------------------------ the views */
+.pj-views-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--sp-4); align-items: start; }
+.pj-view { min-width: 0; }
+.pj-view-head { display: flex; align-items: center; gap: var(--sp-2); margin: 0 0 var(--sp-2); min-width: 0; }
+.pj-view-title { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pj-big { flex: none; }
+.pj-views-row.is-big { grid-template-columns: minmax(0, 1fr); }
+.pj-view[hidden] { display: none; }
+.pj-stage-box { width: 100%; display: flex; justify-content: center; }
+.pj-stage {
+  position: relative; width: 100%; height: 240px; background: var(--stage); border: 1px solid var(--line); border-radius: var(--r);
+  overflow: hidden; touch-action: none; user-select: none;
+}
+.pj-stage.is-off { opacity: 0.6; }
+.pj-frame { position: absolute; }
+.pj-canvas { display: block; width: 100%; height: 100%; }
+.pj-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pj-svg:focus-visible { outline: 2px solid var(--stage-accent); outline-offset: -3px; }
+.pj-edge { fill: none; stroke: var(--stage-dim); stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-dasharray: 4 3; pointer-events: none; }
+.pj-svg-label { fill: var(--stage-text); font-family: var(--font-text); pointer-events: none; }
+.pj-svg-label.is-faint { fill: var(--stage-dim); }
+.pj-svg-label.is-sel { fill: var(--stage-text); font-weight: 600; }   /* (red stays for the outline and the handles) */
+.pj-label-bg { fill: var(--stage); stroke: none; pointer-events: none; }
+.pj-surf { fill: transparent; stroke: var(--stage-dim); stroke-width: 1px; vector-effect: non-scaling-stroke; cursor: pointer; }
+.pj-surf.is-hidden { stroke-dasharray: 2 3; }
+.pj-surf.is-faint { stroke-dasharray: 2 3; pointer-events: none; }
+.pj-surf:hover { stroke: var(--stage-text); }
+.pj-surf.is-sel { stroke: var(--stage-accent); stroke-width: 2px; cursor: move; }
+.pj-region { fill: transparent; stroke: var(--stage-text); stroke-width: 1px; vector-effect: non-scaling-stroke; cursor: pointer; }
+.pj-region.is-faint { stroke: var(--stage-dim); stroke-dasharray: 6 4; pointer-events: none; }
+.pj-region.is-sel { stroke: var(--stage-accent); stroke-width: 2px; cursor: move; }
+.pj-overlap { fill: var(--stage-grid); pointer-events: none; }
+.pj-gridline { fill: none; stroke: var(--stage-beam); stroke-width: 1px; vector-effect: non-scaling-stroke; pointer-events: none; }
+.pj-blendline { fill: none; stroke: var(--stage-text); stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-dasharray: 5 4; pointer-events: none; }
+.pj-mask-line { fill: var(--stage-grid); stroke: var(--stage-text); stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-dasharray: 2 2; pointer-events: stroke; }
+.pj-mask-line.is-inv { fill: none; }
+.pj-shade { fill: var(--scrim); pointer-events: none; }
+.pj-guide { stroke: var(--stage-accent); stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-dasharray: 3 3; pointer-events: none; }
+.pj-h { fill: var(--stage); stroke: var(--stage-text); stroke-width: 1.5px; vector-effect: non-scaling-stroke; cursor: grab; outline: none; }
+.pj-h-corner { stroke: var(--stage-accent); }
+.pj-h-point { stroke: var(--stage-text); }
+.pj-h-mask { fill: var(--stage-text); stroke: var(--stage); }
+.pj-h-blend { fill: var(--stage-dim); stroke: var(--stage-text); }
+.pj-h:hover { fill: var(--stage-dim); }
+.pj-h:focus-visible, .pj-h.is-focus { fill: var(--stage-accent); stroke: var(--stage-text); }
+.pj-h:active { cursor: grabbing; }
+.pj-readout { margin: var(--sp-2) 0 0; color: var(--dim); font-family: var(--font-mono); font-size: var(--fs-12); font-variant-numeric: tabular-nums; }
+.pj-view-note { margin: var(--sp-2) 0 0; font-size: var(--fs-13); }
+.pj-keys { margin: var(--sp-3) 0 0; font-size: var(--fs-12); }
+
+/* ------------------------------------------------------------ lists */
+.pj-left > .sub-title, .pj-insp > .sub-title { margin: 0 0 var(--sp-2); }
+.pj-mapping { margin: 0 0 var(--sp-5); padding-bottom: var(--sp-4); border-bottom: 1px solid var(--line); }
+.pj-mapping .pj-row-acts { margin-top: var(--sp-2); }
+.pj-add { margin-top: var(--sp-3); }
+.pj-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.pj-row { border-bottom: 1px solid var(--line); border-left: 2px solid transparent; }
+.pj-row.is-sel { border-left-color: var(--accent); background: var(--surface); }
+.pj-row-line { display: flex; align-items: center; gap: var(--sp-2); padding: 0 0 0 var(--sp-2); }
+.pj-row-main {
+  flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-height: var(--tap);
+  padding: 6px var(--sp-2); background: none; border: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+.pj-row > .pj-row-main { width: 100%; padding-left: var(--sp-3); }
+.pj-row-main:hover .pj-row-name { text-decoration: underline; text-underline-offset: 3px; }
+.pj-row-main:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.pj-row-name { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; font-weight: 600; font-size: var(--fs-14); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pj-row-meta { max-width: 100%; color: var(--dim); font-size: var(--fs-12); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pj-now:empty { display: none; }
+.pj-row-btns { display: inline-flex; gap: var(--sp-1); padding-right: var(--sp-2); }
+.pj-left .pj-row-name { white-space: normal; overflow-wrap: anywhere; }
+@media (hover: hover) {   /* the reorder and duplicate buttons on the selected row, and on hover or focus */
+  .pj-left .pj-row:not(.is-sel):not(:hover):not(:focus-within) .pj-row-btns { display: none; }
+}
+.pj-now[hidden] { display: none; }
+.pj-row.is-hidden .pj-row-name { color: var(--dim); font-weight: 500; }
+.pj-row-body { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-1) var(--sp-3) var(--sp-3); }
+.pj-row-acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+.pj-win-state { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); font-size: var(--fs-12); }
+.pj-win-state.is-on { color: var(--text); }
+.pj-dot { /* a status dot: a window is open */ width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--dim); box-sizing: border-box; flex: none; }
+.pj-win-state.is-on .pj-dot { background: var(--accent); border-color: var(--accent); }
+.pj-win-err { margin: 0; padding: 0 var(--sp-3) var(--sp-2); font-size: var(--fs-12); }
+.pj-wins { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--fs-12); }
+.pj-win { display: flex; flex-wrap: wrap; gap: 2px var(--sp-2); }
+.pj-win .pj-win-err { flex-basis: 100%; padding: 0; }
+
+/* ------------------------------------------------------------ the inspector */
+.pj-insp .mini-title { margin: var(--sp-4) 0 var(--sp-2); }
+.pj-insp-sep { margin-top: var(--sp-6) !important; padding-top: var(--sp-4); border-top: 1px solid var(--line); }
+.pj-insp > .field, .pj-insp .field-row { margin-bottom: var(--sp-2); }
+.pj-insp .hint { margin: var(--sp-1) 0 var(--sp-2); font-size: var(--fs-12); }
+.pj-insp-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-2) var(--sp-3); }
+.pj-op { display: inline-flex; align-items: center; gap: var(--sp-2); flex: 1 1 160px; color: var(--dim); font-size: var(--fs-13); font-weight: 500; }
+.pj-op input[type="range"] { flex: 1 1 auto; }
+.pj-op output { min-width: 44px; text-align: right; color: var(--text); }
+.pj-f-small { width: 104px; flex: none; }
+.pj-blend { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.pj-masks { list-style: none; margin: 0 0 var(--sp-2); padding: 0; border-top: 1px solid var(--line); }
+.pj-mask { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); padding: var(--sp-1) 0; border-bottom: 1px solid var(--line); }
+.pj-insp-end { margin-top: var(--sp-5); padding-top: var(--sp-3); border-top: 1px solid var(--line); }
+
+/* ------------------------------------------------------------ scenes (the editor and Live) */
+.pj-scenes { padding-top: var(--sp-4); border-top: 1px solid var(--line); }
+.pj-scene-list .pj-row-line { padding-left: 0; }
+.pj-scene-btn {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: var(--tap);
+  padding: 6px var(--sp-3); background: none; border: 0; border-radius: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+.pj-scene-btn:hover { background: var(--surface); }
+.pj-scene-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.pj-scene-btn.is-on { background: var(--surface); }
+.pj-scene-btn.is-on .pj-scene-meta { color: var(--text); font-weight: 600; display: inline-flex; flex-direction: row; align-items: center; gap: 6px; }   /* (mapping.css gives .num a column) */
+.pj-scene-btn.is-on .pj-scene-meta::before { /* a status dot: showing now */ content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+.pj-scene-name { flex: 1 1 auto; min-width: 4em; font-weight: 600; font-size: var(--fs-14); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pj-scene-meta { display: block; flex: 0 1000 auto; min-width: 0;   /* (shrinks before the name; block, not the column of mapping.css .num, so the ellipsis shows) */
+   color: var(--dim); font-size: var(--fs-12); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pj-scene-btns { list-style: none; margin: 0 0 var(--sp-3); padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-2); }
+.pj-scene-btns > li { display: flex; min-width: 0; }
+.pj-scene-btns .pj-scene-btn { width: 100%; height: 100%; flex-direction: column; align-items: flex-start; justify-content: flex-start; border: 1px solid var(--line); border-radius: var(--r); }
+.pj-scene-btns .pj-scene-name, .pj-scene-btns .pj-scene-meta { max-width: 100%; flex: none; }
+.pj-scene-btns .pj-scene-btn.is-on { border-color: var(--accent); outline: 1px solid var(--accent); outline-offset: -2px; }   /* (2 px of red, nothing moves) */
+.pj-scene-btns .pj-scene-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }   /* (after .is-on: the focus ring shows on the card that is showing too) */
+.pj-live-acts { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-2) var(--sp-3); margin-top: var(--sp-3); }
+.pj-live-acts .btn { min-height: var(--tap); }   /* (as high as the fade field beside them) */
+.pj-live-hint { margin: var(--sp-2) 0 0; font-size: var(--fs-12); }
+.pj-live-box { margin-top: var(--sp-5); padding-top: var(--sp-4); border-top: 1px solid var(--line); }
+.pj-live-box .live-notice, .pj-live-box .banner { margin: 0 0 var(--sp-3); }
+
+/* ------------------------------------------------------------ feeds */
+.pj-feed-hint { margin: 0 0 var(--sp-2); font-size: var(--fs-12); }
+.pj-feed-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--sp-2); }
+.pj-feed { display: flex; align-items: center; gap: var(--sp-1); min-width: 0; padding-right: var(--sp-1); border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); }
+.pj-feed.is-on { border-color: var(--accent); outline: 1px solid var(--accent); outline-offset: -2px; }
+.pj-feed.is-edit { background: var(--surface); }
+.pj-feed-main {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); padding: 6px var(--sp-2);
+  background: none; border: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+.pj-feed-main:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.pj-feed-text { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.pj-feed-text .pj-row-name { display: flex; min-width: 0; }
+.pj-ell { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* (an inner span: a flex box doesn't cut its own text with an ellipsis) */
+.pj-thumb { flex: none; width: 64px; height: 36px; border: 1px solid var(--line-strong); border-radius: var(--r-s); object-fit: cover; background: var(--stage); }
+.pj-thumb.is-empty { background: var(--surface-2); }
+.pj-thumb.is-missing { border-style: dashed; border-color: var(--accent); }
+.pj-thumb-color { background: var(--pj-swatch, var(--stage)); }
+.pj-thumb-pattern {
+  background-color: var(--stage);
+  background-image: linear-gradient(var(--stage-line) 1px, transparent 1px), linear-gradient(90deg, var(--stage-line) 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+.pj-thumb-camera {
+  background-color: var(--stage); border-style: dashed;
+  background-image: radial-gradient(circle at 50% 50%, var(--stage-dim) 0 5px, transparent 6px);
+}
+.pj-add-media { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-2) var(--sp-3); margin: 0 0 var(--sp-3); padding: var(--sp-3); border: 1px solid var(--line); border-radius: var(--r); }
+.pj-add-media .field { flex: 1 1 260px; margin: 0; }
+.pj-add-media .hint { margin: 0; }
+.pj-feed-edit { display: flex; flex-direction: column; gap: var(--sp-2); max-width: 560px; margin-top: var(--sp-3); padding: var(--sp-3); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.pj-feed-edit .mini-title { margin: 0; }
+.pj-upload { margin: 0 0 var(--sp-2); font-family: var(--font-mono); font-size: var(--fs-12); font-variant-numeric: tabular-nums; }
+
+/* views stacked (set by the script from the room the viewport gives them) */
+.pj-views-row.is-stacked { grid-template-columns: minmax(0, 1fr); }
+.pj-feeds-all { margin-left: var(--sp-2); }
+.pj-win-hid { font-size: var(--fs-12); }
+/* phones: the scenes, Black and the feeds first; no views, handles, warp or mask editing */
+@media (max-width: 899px) {
+  .pj-views, .pj-edit, .pj-hist { display: none; }
+  .pj-phone { display: block; margin: 0 0 var(--sp-3); }
+  .pj-work { display: flex; flex-direction: column; align-items: stretch; }
+  .pj-work > * { min-width: 0; max-width: 100%; }
+  .pj-scenes { order: 1; padding-top: 0; border-top: 0; }
+  .pj-feeds { order: 2; }
+  .pj-side { order: 3; display: block; }
+  .pj-insp { margin-top: var(--sp-5); }
+  .pj-bar { justify-content: flex-start; }
+  .pj-tabs { max-width: 100%; }
+}
+.pj-f-acts { width: auto; }
+.pj-f-acts > span { white-space: nowrap; }
+.pj-f-acts input { max-width: 7em; }

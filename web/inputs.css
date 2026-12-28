@@ -1,0 +1,562 @@
+/* Lightshaders – the Inputs tab (phase 4, web/inputs.js) and .ledshader bits (web/ledshader.js).
+   Phase 12 style, "Ruler, squared" (docs/product/ui-style.md): colours, type and sizes from tokens.css, the controls
+   from controls.css; this file places them. Red marks what is on or live (a pressed pad, a control that moves, a
+   learning row); everything that moves eases; nothing blinks. */
+
+.view-inputs .inp-noton, .view-inputs .inp-old { margin: 0 0 18px; }
+.inp-sec[hidden] { display: none; }
+.inp-intro { margin: 0; }
+.inp-bar { align-items: flex-start; }
+.inp-bar .map-save[hidden] { display: none; }
+.inp-link {                                     /* an in-text link (as .link-btn) */
+  color: var(--text); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--dim);
+}
+.inp-link:hover { text-decoration-color: var(--text); }
+
+/* buttons that can't act right now: dimmed, and they say why in their title (as in Setup; controls.css keeps their hover still) */
+.view-inputs [aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+
+/* Night: the controls' actions wait for the morning */
+.inp-night { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); margin: 0 0 18px; }
+.inp-night[hidden] { display: none; }
+.inp-night-text { flex: 1 1 260px; }
+.inp-blocked { margin: 6px 0 0; font-size: var(--fs-13); color: var(--text); border-left: 2px solid var(--line-strong); padding-left: 10px; }
+.inp-blocked[hidden] { display: none; }
+
+/* ------------------------------------------------------------ Controls: the list and the on-screen controller */
+.inp-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; }   /* (one column that may shrink: a wide select never widens the page) */
+@media (min-width: 1200px) {
+  /* the list stays a readable width on a wide screen; the controller sits beside it */
+  .inp-grid { grid-template-columns: minmax(0, 720px) minmax(340px, 420px); justify-content: start; align-items: start; gap: var(--sp-10); }
+  .inp-screen { position: sticky; top: 30px; }
+  /* the save bar ends where the controller ends, not at the far edge of a wide screen */
+  .inp-bar { max-width: 1180px; }
+}
+.inp-left .sub-title, .inp-screen .sub-title { margin-top: 0; }
+.inp-ctl-list { list-style: none; margin: 0 0 14px; padding: 0; border-top: 1px solid var(--line); }
+.inp-ctl {
+  padding: var(--sp-3) 0; border-bottom: 1px solid var(--line); border-left: 2px solid transparent;
+  transition: border-color 0.3s var(--ease), padding 0.3s var(--ease);
+}
+.inp-ctl.is-learning { border-left-color: var(--accent); padding-left: var(--sp-3); background: var(--surface); }
+.inp-ctl.is-learned { animation: inp-learned 1.4s ease-out both; }
+.inp-ctl.is-shown { outline: 2px solid var(--accent); outline-offset: 2px; }      /* the assistant's "Show": this one */
+@keyframes inp-learned {
+  from { background-color: var(--surface-2); }
+  to { background-color: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inp-ctl.is-learned { animation: none; background-color: var(--surface); }
+  .inp-ctl { transition: none; }
+}
+.inp-ctl-main { display: flex; align-items: center; gap: var(--sp-2); }
+.inp-name { flex: 1 1 140px; min-width: 0; font-weight: 500; }
+.inp-name[aria-invalid="true"] { border-color: var(--accent); }
+.inp-kind, .inp-act, .inp-fx { width: auto; max-width: 100%; }
+.inp-kind { flex: none; }
+.inp-meter { flex: none; position: relative; width: 64px; height: 2px; background: var(--surface-2); overflow: hidden; }
+.inp-meter-fill { position: absolute; inset: 0; background: var(--accent); transform: scaleX(0); transform-origin: left center; transition: transform 0.12s linear; }
+.no-live .inp-meter { opacity: 0.35; }
+.no-live .inp-meter-fill { transform: scaleX(0) !important; }
+.inp-del .ic { width: 18px; height: 18px; }
+.inp-err { margin: var(--sp-1) 0 0; font-size: var(--fs-13); }
+.inp-ctl-bind { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--sp-3); margin-top: var(--sp-2); }
+.inp-bind-btns { display: inline-flex; align-items: center; gap: var(--sp-3); margin-left: auto; white-space: nowrap; }
+.inp-bind-text { flex: 1 1 200px; min-width: 0; font-family: var(--font-mono); font-size: var(--fs-13); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.inp-bind-text.is-none { color: var(--dim); font-family: var(--font-text); }
+.inp-unbind { padding: var(--sp-1) 2px; font-size: var(--fs-13); }
+.inp-listening { margin: var(--sp-2) 0 0; font-size: var(--fs-13); color: var(--text); }
+.inp-ctl-act { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-2); }
+.inp-act { flex: 0 1 auto; }
+.inp-fx { flex: 1 1 180px; min-width: 0; }
+.inp-fx[aria-invalid="true"], .inp-mic[aria-invalid="true"] { border-color: var(--accent); }
+.inp-act-note, .inp-midi-sum { margin: 14px 0 0; }
+.inp-midi-sum[hidden], .inp-act-note[hidden] { display: none; }
+
+/* the on-screen controller: faders (slider.js's "fader" form) and pads */
+.inp-screen { border: 1px solid var(--line); border-radius: var(--r); padding: 18px 18px 14px; }
+.inp-screen > .hint { margin: 0 0 6px; }
+.inp-faders { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--sp-1); }
+.inp-fader-col { display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); min-width: 0; }
+.inp-fader-val { font-family: var(--font-mono); font-size: var(--fs-12); color: var(--dim); font-variant-numeric: tabular-nums; min-height: 1.3em; }
+input[type="range"].inp-fader { margin: 0 auto; height: 150px; }
+/* nothing bound to it (with the project on the lights open): quieter, grey instead of red; still usable for Learn */
+input[type="range"].inp-fader.is-unbound { --accent: var(--dim); }
+.inp-pad.is-unbound { color: var(--dim); }
+.inp-screen-n { font-family: var(--font-mono); font-weight: 500; font-size: var(--fs-13); }
+.inp-screen-label { display: block; max-width: 100%; min-height: 1.2em; font-family: var(--font-mono); font-size: var(--fs-12); color: var(--text); line-height: 1.2;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+.inp-pads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-2); }
+.inp-pad {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 64px; padding: 6px var(--sp-1); border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--bg); color: var(--text);
+  font: inherit; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+.inp-pad:hover { border-color: var(--dim); }
+.inp-pad[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.inp-pad[aria-pressed="true"] .inp-screen-label { color: var(--on-accent); }
+.inp-pad[aria-pressed="true"]:focus-visible { outline-color: var(--text); }   /* a pad is a button: the shared 2 px outline (controls.css); --text on the red fill */
+.inp-pad-n { font-family: var(--font-mono); font-weight: 500; font-size: var(--fs-15); }
+.inp-pad .inp-screen-label { width: 100%; }
+#inpPadHint { margin: 10px 0 0; }
+
+/* ------------------------------------------------------------ MIDI devices */
+.inp-midi-note.is-strong {
+  max-width: 70ch; padding: var(--sp-2) var(--sp-3); border-left: 2px solid var(--line-strong); background: var(--surface);
+  color: var(--text); font-weight: 500;
+}
+.inp-midi-grid { display: grid; gap: var(--sp-8); margin-top: var(--sp-2); }
+.inp-midi-grid[hidden] { display: none; }
+@media (min-width: 1200px) { .inp-midi-grid { grid-template-columns: minmax(320px, 520px) minmax(0, 1fr); gap: 48px; align-items: start; } }
+.inp-dev { flex-wrap: nowrap; }
+.inp-dev.is-offline .device-name { color: var(--dim); }
+.inp-activity {             /* a status dot: lights up while the device sends (inputs.js sets its opacity) */
+  flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); opacity: 0.12;
+  transition: opacity 0.18s ease-out;
+}
+.inp-dev.is-offline .inp-activity { background: var(--line-strong); }
+.inp-dev-toggle { margin-left: auto; flex: none; }
+.inp-recent { overflow-x: auto; }
+/* tables: as .table (controls.css) */
+.inp-table { width: 100%; border-collapse: collapse; font-size: var(--fs-13); font-variant-numeric: tabular-nums; }
+.inp-table th {
+  text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono); font-size: var(--fs-12); font-weight: 500; letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--dim);
+}
+.inp-table td { padding: 5px 10px 5px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+
+/* ------------------------------------------------------------ People */
+.inp-ppl-grid { display: grid; gap: var(--sp-8); }
+@media (min-width: 1200px) {
+  .inp-ppl-grid { grid-template-columns: minmax(320px, 440px) minmax(0, 1fr); gap: var(--sp-10); align-items: start; }
+  .inp-ppl-plan { position: sticky; top: 30px; }
+}
+.inp-sensor .sub-title, .inp-pose .sub-title, .inp-ppl-plan .sub-title { margin-top: 0; }
+.inp-pose { margin-top: var(--sp-8); padding-top: 22px; border-top: 1px solid var(--line); }
+.inp-sensor-text { margin: 0 0 6px; font-weight: 600; }
+.inp-sensor-info { margin: 6px 0 10px; }
+.inp-sensor-info[hidden] { display: none; }
+.inp-download { margin-top: 10px; text-decoration: none; }
+.inp-pose-form .field { margin-top: 10px; }
+/* a labelled number (the camera's position): the caption above, a short field */
+.field.inp-num .num-in {
+  width: 12ch; max-width: 100%; height: auto; min-height: var(--tap); padding: 0 var(--sp-3);
+  border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--bg); font-weight: 400;
+}
+.field.inp-num .num-in:hover { border-color: var(--dim); }
+.field.inp-num .num-in:focus-visible { border-color: var(--accent); outline: 3px solid var(--ring); outline-offset: 0; }
+.field.inp-num .num-in[aria-invalid="true"] { border-color: var(--accent); color: var(--text); }
+.inp-num .inp-err { font-weight: 400; }
+.inp-looks { margin: var(--sp-4) 0 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 6px var(--sp-5); }
+.inp-looks legend { margin: 0 0 6px; padding: 0; }
+.inp-radio, .inp-check { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); cursor: pointer; }
+.inp-check { margin-top: var(--sp-3); }
+.inp-pose-save { margin: var(--sp-4) 0 0; }
+.inp-pose-save[hidden] { display: none; }
+.inp-plan { height: clamp(260px, 52vh, 620px); flex: none; }
+.inp-ppl-plan .hint { margin: var(--sp-2) 0 0; }
+.inp-ppl-plan .hint[hidden] { display: none; }
+
+/* ------------------------------------------------------------ Music */
+.inp-mus { margin: 0; max-width: 640px; border-top: 1px solid var(--line); }
+.inp-mus-row { display: grid; grid-template-columns: minmax(140px, 200px) minmax(0, 1fr); gap: 6px var(--sp-5); align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.inp-mus dt { font-weight: 600; }
+.inp-mus dd { margin: 0; min-width: 0; }
+.inp-level { position: relative; display: block; height: 2px; background: var(--surface-2); overflow: hidden; }
+.inp-level-fill { position: absolute; inset: 0; background: var(--accent); transform: scaleX(0); transform-origin: left center; transition: transform 0.12s linear; }
+.inp-mus dd .hint, .inp-mus dd .form-error { margin: var(--sp-2) 0 0; }
+.inp-mus-value { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------ the import dialog (the Library's new effect: style.css) */
+.ls-unmatched { border-left: 2px solid var(--line-strong); padding-left: var(--sp-3); }
+.ns-file { font-style: normal; }
+
+/* ------------------------------------------------------------ phones and narrow windows */
+@media (max-width: 520px) {
+  #inpSubs { display: flex; flex-wrap: nowrap; width: 100%; overflow-x: auto; scrollbar-width: thin; }   /* (6 tabs: one row, sideways) */
+  /* the row fades at the edge that has more (a mask: only its alpha counts) */
+  #inpSubs.is-more { -webkit-mask-image: linear-gradient(to right, var(--text) 82%, transparent); mask-image: linear-gradient(to right, var(--text) 82%, transparent); }
+  #inpSubs.is-less { -webkit-mask-image: linear-gradient(to left, var(--text) 82%, transparent); mask-image: linear-gradient(to left, var(--text) 82%, transparent); }
+  #inpSubs.is-both {
+    -webkit-mask-image: linear-gradient(to right, transparent, var(--text) 18%, var(--text) 82%, transparent);
+    mask-image: linear-gradient(to right, transparent, var(--text) 18%, var(--text) 82%, transparent);
+  }
+  #inpSubs .seg-link { flex: none; padding-left: var(--sp-3); padding-right: var(--sp-3); justify-content: center; text-align: center; white-space: nowrap; }
+  .inp-bar .map-save, .inp-pose-save { margin-left: 0; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .inp-bar .map-save .save-state, .inp-pose-save .save-state { grid-column: 1 / -1; }
+  .inp-bar .map-save .btn, .inp-pose-save .btn { width: 100%; }
+  .inp-pose-save[hidden] { display: none; }
+  .inp-bind-btns { margin-left: 0; }
+  .inp-ctl-main { flex-wrap: wrap; }
+  .inp-name { flex: 1 1 100%; }
+  .inp-meter { flex: 1 1 auto; }
+  .inp-screen { padding: 14px 10px 12px; margin: 0 calc(var(--gutter) * -1); border-left: 0; border-right: 0; border-radius: 0; }
+  input[type="range"].inp-fader { height: 140px; }
+  .inp-pad { min-height: 58px; }
+  .inp-mus-row { grid-template-columns: 1fr; }
+  .inp-dev { flex-wrap: wrap; }
+  .inp-plan { height: 300px; }
+}
+.inp-dev-err { display: block; overflow-wrap: anywhere; color: var(--accent); font-weight: 600; }
+.inp-dev-err::before { content: "!"; display: inline-block; margin-right: 0.45em; font-family: var(--font-mono); font-weight: 600; }
+
+/* the notice beside Live, Library and Editor when another project is open: one click to run it on the lights */
+.proj-else-run, .ls-run { overflow-wrap: anywhere; text-align: left; }
+.ls-other { border-left: 2px solid var(--line-strong); padding-left: var(--sp-3); }
+.ls-unmatched .proj-dialog-text { margin: 0 0 6px; }
+
+/* a long save state wraps instead of widening the page; the default pose's note has its own line */
+.view-inputs .save-state { white-space: normal; min-width: 0; }
+.inp-pose-default { margin: 0 0 10px; }
+.inp-pose-default[hidden] { display: none; }
+
+/* ------------------------------------------------------------ Controls: pictures of the MIDI devices that are on (phase 9)
+   Drawn from the controller's profile (midi_profiles/); a control that moves gets a red edge at once and loses it
+   with a 0.6 s fade (the live feed keeps it for 1 s, a held note while held): no blinking. */
+.mp { margin-top: 34px; max-width: 1180px; }
+.mp[hidden] { display: none; }
+.mp-intro { max-width: 760px; }
+.mp-list { display: grid; gap: 28px; margin-top: 14px; }
+.mp-dev { border-top: 1px solid var(--line); padding-top: 14px; }
+.mp-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px var(--sp-3); }
+.mp-head .mini-title { margin: 0; color: var(--text); }
+.mp-badge {
+  padding: 1px 6px; border: 1px solid var(--line); border-radius: var(--r-s); color: var(--dim);
+  font-family: var(--font-mono); font-size: var(--fs-12); letter-spacing: var(--track-caps); text-transform: uppercase;
+}
+.mp-devnames { overflow-wrap: anywhere; }
+.mp-note { max-width: 760px; margin: var(--sp-2) 0 0; }
+.mp-note.is-unconfirmed { border-left: 2px solid var(--line-strong); padding-left: 10px; }
+.mp-port-note { margin: 6px 0 0; }
+.mp-src { font-size: var(--fs-13); margin: 10px 0 0; overflow-wrap: anywhere; }
+.mp-body-grid { display: grid; gap: 18px; margin-top: 14px; }
+@media (min-width: 900px) {
+  .mp-body-grid { grid-template-columns: minmax(0, 620px) minmax(260px, 340px); align-items: start; }
+}
+/* "Set up this controller": what it would change, ticked row by row */
+.mp-setup-btn { margin-left: auto; }
+.mp-setup { max-width: 760px; margin-top: 14px; padding: 14px var(--sp-4); border: 1px solid var(--line); border-radius: var(--r); }
+.mp-setup[hidden] { display: none; }
+.mp-setup-title { margin-top: 0; outline: none; }
+.mp-setup-sub { margin: var(--sp-3) 0 0; font-weight: 500; }
+.mp-setup-list { list-style: none; margin: var(--sp-1) 0 0; padding: 0; }
+.mp-setup-row { display: flex; align-items: flex-start; gap: var(--sp-2); padding: 6px 0; font-size: var(--fs-13); cursor: pointer; }
+.mp-setup-row input { flex: none; }
+.mp-setup-why { display: block; }
+.mp-setup-btns { position: sticky; bottom: 0; padding: var(--sp-2) 0; background: var(--bg); display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }
+@media (max-width: 899px) { .mp-setup-btns { bottom: calc(147px + env(safe-area-inset-bottom, 0px)); } }
+@media (max-width: 520px) { .mp-setup-btns { bottom: calc(199px + env(safe-area-inset-bottom, 0px)); } }   /* (over the dock and the tab bar) */
+/* the device's picture: its parts in the surface tones, the controls outlined */
+.mp-svg { display: block; width: 100%; height: auto; font-family: var(--font-text); user-select: none; -webkit-user-select: none; }
+.mp-body { fill: var(--surface); stroke: var(--line-strong); stroke-width: 0.6; }
+.mp-ctl { cursor: pointer; outline: none; }
+.mp-shape { fill: var(--bg); stroke: var(--line-strong); stroke-width: 0.5; transition: stroke 0.6s ease, stroke-width 0.6s ease, fill 0.6s ease; }
+.mp-slot { fill: var(--surface-2); stroke: var(--line); stroke-width: 0.4; }
+.mp-pointer { stroke: var(--dim); stroke-width: 0.8; stroke-linecap: square; }
+.mp-key .mp-shape { fill: var(--bg); }
+.mp-key.is-black .mp-shape { fill: var(--stage); stroke: var(--line-strong); }
+.mp-name {
+  fill: var(--text); font-weight: 600; pointer-events: none;
+  paint-order: stroke; stroke: var(--bg); stroke-width: 0.7px; stroke-linejoin: round;
+}
+.mp-ctl.is-bound .mp-shape { stroke: var(--dim); }
+.mp-ctl.is-unknown .mp-shape, .mp-ctl.is-none .mp-shape { stroke-dasharray: 1.4 1; }
+.mp-ctl.is-none { cursor: default; }
+.mp-ctl.is-away { opacity: 0.32; }
+.mp-ctl.is-moved .mp-shape { stroke: var(--accent); stroke-width: 1.2; fill: var(--ring); transition-duration: 0.08s; }
+.mp-ctl.is-moved .mp-pointer { stroke: var(--accent); }
+.mp-ctl.is-selected .mp-shape { stroke: var(--text); stroke-width: 1; }
+.mp-ctl:focus-visible .mp-shape { stroke: var(--accent); stroke-width: 1.3; stroke-dasharray: 2 1; }
+.mp-ctl:hover .mp-shape { stroke: var(--text); }
+
+.mp-panel { border-left: 2px solid var(--line-strong); padding: 2px 0 2px 14px; min-width: 0; }
+.mp-panel .hint { margin: 6px 0 0; }
+.mp-sub { margin: 0; font-family: var(--font-head); font-size: var(--fs-15); font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.mp-sel-msg { margin: var(--sp-1) 0 0; font-family: var(--font-mono); font-size: var(--fs-12); color: var(--dim); font-variant-numeric: tabular-nums; }
+.mp-field { display: grid; gap: var(--sp-1); margin-top: var(--sp-3); }
+.mp-field-label { font-size: var(--fs-13); color: var(--dim); }
+.mp-bind { width: 100%; }
+.mp-colours { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: var(--sp-3); }
+.mp-colours.is-compact { margin-top: 0; gap: var(--sp-2) 14px; }
+.mp-colour-field { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.mp-colours.is-compact .mp-field-label { font-size: var(--fs-13); }
+/* a pad's light colour (the pad's own LEDs) */
+.mp-colour { width: 44px; height: 32px; padding: 2px; border: 1px solid var(--line-strong); border-radius: var(--r-s); background: var(--bg); cursor: pointer; }
+.mp-colour:focus-visible { border-color: var(--accent); outline: 3px solid var(--ring); outline-offset: 0; }
+.mp-shows { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-13); color: var(--dim); }
+.mp-swatch { display: inline-block; width: 14px; height: 14px; border: 1px solid var(--line-strong); border-radius: var(--r-s); background: var(--stage); }
+.mp-default { font-size: var(--fs-13); }
+.inp-ctl-pad { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin-top: var(--sp-2); }
+.inp-pad-on { font-size: var(--fs-13); color: var(--dim); }
+
+.mp-seen-wrap:empty { display: none; }
+.mp-seen-wrap .mp-sub { margin-top: var(--sp-4); font-size: var(--fs-14); }
+.mp-seen { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+.mp-cell {
+  width: 100%; min-height: 54px; display: grid; gap: 3px; align-content: start; text-align: left; padding: 6px var(--sp-2);
+  border: 1px solid var(--line); border-radius: var(--r-s); background: var(--bg); color: var(--text); font: inherit; cursor: pointer;
+  transition: border-color 0.6s ease, background-color 0.6s ease;
+}
+.mp-cell:hover { border-color: var(--dim); }
+.mp-cell:focus-visible { border-color: var(--accent); outline: 3px solid var(--ring); outline-offset: 0; }
+.mp-cell[aria-pressed="true"] { border-color: var(--text); background: var(--surface-2); }
+.mp-cell.is-moved { border-color: var(--accent); background-color: var(--ring); transition-duration: 0.08s; }
+.mp-cell-msg { font-family: var(--font-mono); font-size: var(--fs-12); color: var(--dim); font-variant-numeric: tabular-nums; }
+.mp-cell-name { font-weight: 600; font-size: var(--fs-13); overflow-wrap: anywhere; }
+.mp-cell-name.is-none { font-weight: 400; color: var(--dim); }
+.mp-cell-bar { display: block; height: 2px; background: var(--surface-2); overflow: hidden; }
+.mp-cell-bar > span { display: block; height: 100%; background: var(--dim); transform-origin: left; transform: scaleX(0); }
+@media (prefers-reduced-motion: reduce) {
+  .mp-shape, .mp-cell { transition: none; }
+}
+
+/* the flash action's colour and level (phase 10, Calm per project) */
+.inp-flash { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.inp-flash-col { width: var(--control-h); height: var(--control-h); padding: 2px; border: 1px solid var(--line-strong); border-radius: var(--r-s); background: var(--bg); cursor: pointer; }
+.inp-flash-col:focus-visible { border-color: var(--accent); outline: 3px solid var(--ring); outline-offset: 0; }
+.inp-flash-lvl { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-13); }
+.inp-flash-lvl input { width: 72px; }
+.inp-flash-hint { margin: 6px 0 0; }
+.inp-flash-idle { margin: var(--sp-1) 0 0; font-size: var(--fs-13); color: var(--text); }
+
+/* the projection actions (phase 13): scene, the scenes stepped through, surface, feed and fade; an on-screen pad whose
+   scene or feed shows gets a red status dot */
+.inp-media { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); max-width: 100%; }
+.inp-media-sel { min-width: 0; max-width: min(100%, 18em); }
+.inp-media .inp-media-sel { flex: 0 1 auto; min-width: 0; width: auto; max-width: min(100%, 18em); }   /* (the fade stays on the same line) */
+.inp-media-sel[aria-invalid="true"] { border-color: var(--accent); }
+.inp-media-note, .inp-calm-fade { margin: 6px 0 0; }
+.inp-steps { list-style: none; margin: var(--sp-2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); }
+.inp-step { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-13); }
+.inp-pad.is-live::after {          /* status dot */
+  content: ""; position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+}
+.inp-pad.is-live[aria-pressed="true"]::after { background: var(--on-accent); }
+
+/* ------------------------------------------------------------ OSC and DMX (phase 10, network inputs: netin.py) */
+.inp-net-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; margin-top: var(--sp-2); }
+.inp-net-left, .inp-net-now { min-width: 0; }
+.inp-warn { margin: 6px 0 0; padding-left: 10px; border-left: 2px solid var(--line-strong); font-size: var(--fs-13); color: var(--text); }
+.inp-warn::before { content: "!"; display: inline-block; margin-right: 0.45em; font-family: var(--font-mono); font-weight: 600; color: var(--accent); }   /* a warning: the mark is red, the text stays --text */
+.inp-warn[hidden], .inp-unicast[hidden] { display: none; }
+.inp-unicast { margin: 10px 0 0; max-width: 90ch; }
+.inp-unheard { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.inp-unheard li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-3); margin: 0; }
+.inp-unheard .link-btn { min-height: 0; }
+.inp-unsaved { margin: var(--sp-1) 0 0; font-size: var(--fs-13); color: var(--dim); }
+.inp-osc-table { table-layout: fixed; width: 100%; }
+.inp-osc-table td { overflow: hidden; text-overflow: ellipsis; }
+.inp-osc-table th:first-child { width: 11ch; }
+.inp-osc-table th:nth-child(3) { width: 22%; }
+.inp-osc-table th:last-child { width: 13ch; }
+@media (min-width: 1200px) { .inp-net-grid { grid-template-columns: minmax(340px, 620px) minmax(0, 1fr); gap: 48px; align-items: start; } }
+.inp-net-list { margin-bottom: var(--sp-2); }
+.inp-net-row { flex-wrap: wrap; }
+.inp-net-row .device-info { flex: 1 1 200px; }
+.inp-net-row.is-offline .inp-activity { background: var(--line-strong); }
+.inp-net-row.is-error .inp-net-state { color: var(--accent); font-weight: 600; }
+.inp-net-row.is-error .inp-net-state::before { content: "!"; display: inline-block; margin-right: 0.45em; font-family: var(--font-mono); font-weight: 600; }
+.inp-net-toggle { margin-left: auto; flex: none; }
+.inp-net-counts[hidden] { display: none; }
+.inp-net-field { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) 10px; flex: 1 1 100%; padding-left: 22px; }
+.inp-net-label { font-size: var(--fs-13); color: var(--dim); min-width: 8ch; }
+.inp-net-hint { flex: 1 1 100%; margin: 0; }
+.inp-net-field .inp-err { flex: 1 1 100%; margin: 0; }
+input.inp-num { width: 9ch; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+#inpNetUnis { width: 18ch; }
+input.inp-num[aria-invalid="true"], .inp-osc-addr[aria-invalid="true"] { border-color: var(--accent); }
+.inp-desk { margin-top: var(--sp-8); }
+.inp-desk-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 18px; margin: var(--sp-3) 0; }
+.inp-desk-form .inp-net-field { flex: none; padding-left: 0; flex-direction: column; align-items: flex-start; }
+.inp-desk-table td:first-child { width: 9ch; color: var(--dim); }
+.inp-net-now .sub-title { margin-top: 0; }
+.inp-net-now .mini-title:first-of-type { margin-top: var(--sp-3); }
+.inp-net-tc { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.inp-net-sources { list-style: none; margin: 0; padding: 0; font-size: var(--fs-13); }
+.inp-net-sources li { padding: var(--sp-1) 0; border-bottom: 1px solid var(--line); }
+.inp-net-sources li.hint { border-bottom: 0; }
+.inp-addr { overflow: hidden; text-overflow: ellipsis; font-family: var(--font-mono); }
+
+/* a control's typed OSC or DMX binding, its pick slots and its last value */
+.inp-bind-form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--sp-2); margin-top: var(--sp-2); }
+.inp-osc-addr { flex: 1 1 200px; font-family: var(--font-mono); font-weight: 400; font-variant-numeric: tabular-nums; }
+.inp-bind-err { flex: 1 1 100%; }
+.inp-bind-field { display: flex; flex-direction: column; gap: 2px; }
+.inp-bind-field:has(.inp-osc-addr) { flex: 1 1 200px; }
+.inp-bind-field .inp-osc-addr { flex: none; width: 100%; }
+.inp-bind-form > .btn { align-self: flex-end; }
+.inp-bind-hint { flex: 1 1 100%; margin: 0; }
+.inp-last { margin: 6px 0 0; font-family: var(--font-mono); font-size: var(--fs-12); color: var(--dim); font-variant-numeric: tabular-nums; }
+.inp-last[hidden] { display: none; }
+.inp-wait { margin: 6px 0 0; font-size: var(--fs-13); font-weight: 600; font-variant-numeric: tabular-nums; }   /* a fader that must reach its list's level first */
+.inp-wait[hidden] { display: none; }
+.inp-pick { margin-top: var(--sp-2); }
+.inp-pick-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); }
+.inp-pick-slot { display: flex; align-items: center; gap: var(--sp-2); }
+.inp-pick-fx { flex: 1 1 180px; width: auto; min-width: 0; max-width: 100%; }
+.inp-pick-range { flex: none; width: 15ch; font-family: var(--font-mono); font-size: var(--fs-12); color: var(--dim); font-variant-numeric: tabular-nums; text-align: right; }
+.inp-pick-btns { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 6px; padding-left: calc(15ch + 8px); }
+.inp-pick-note { margin: 6px 0 0; }
+@media (max-width: 600px) {
+  .inp-net-field { padding-left: 0; }
+  .inp-pick-btns { padding-left: 0; }
+}
+
+/* ------------------------------------------------------------ Camera: hands as an input (phase 11, web/hands.js) */
+.cam-head { max-width: 1180px; }
+.cam-privacy { margin: 10px 0 18px; padding-left: 10px; border-left: 2px solid var(--line-strong); font-weight: 600; }
+.inp-cam .live-notice[hidden], .cam-away[hidden], .cam-sim[hidden], .cam-hand[hidden], .cam-teach[hidden], .cam-idle[hidden], .cam-pill[hidden],
+.cam-stage-hint[hidden], .cam-insecure[hidden], .inp-cam .hint[hidden] { display: none; }
+.cam-grid { display: grid; gap: 28px; }
+@media (min-width: 1000px) {
+  .cam-grid { grid-template-columns: minmax(360px, 640px) minmax(280px, 420px); align-items: start; gap: var(--sp-10); }
+}
+.cam-lower { margin-top: var(--sp-8); padding-top: 6px; border-top: 1px solid var(--line); }
+.cam-lower .sub-title, .cam-right .sub-title { margin-top: 0; }
+/* the picture: the video mirrored (as in a mirror), the hands drawn over it; the canvas draws in the mirrored view.
+   A stage (dark in both modes): it shows a camera picture. */
+.cam-stage {
+  position: relative; width: 100%; aspect-ratio: 4 / 3; background: var(--stage); border: 1px solid var(--line); border-radius: var(--r);
+  overflow: hidden; touch-action: none;
+}
+.cam-stage.is-sim { cursor: crosshair; }
+.cam-stage:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cam-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; transform: scaleX(-1); opacity: 0; }
+.cam-stage.is-camera .cam-video { opacity: 1; }
+.cam-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cam-stage-hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; padding: var(--sp-6);
+  text-align: center; color: var(--stage-dim); pointer-events: none; }
+.cam-insecure { margin: var(--sp-3) 0 0; }
+.cam-ctl { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px var(--sp-4); margin-top: var(--sp-3); }
+.cam-fields, .cam-sim { display: flex; flex-wrap: wrap; gap: var(--sp-2) 14px; }
+.cam-fields[hidden] { display: none; }
+.cam-sim { margin-top: 10px; }
+.cam-fields .inp-net-field, .cam-sim .inp-net-field { flex: none; padding-left: 0; flex-direction: column; align-items: flex-start; }
+.cam-btns { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.cam-status { margin: var(--sp-3) 0 0; font-variant-numeric: tabular-nums; }
+.cam-status.is-on { display: flex; align-items: baseline; gap: var(--sp-2); }
+.cam-status.is-on::before { /* a status dot: the camera is on */ content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.cam-send { margin: var(--sp-1) 0 0; font-variant-numeric: tabular-nums; }
+.cam-send[hidden] { display: none; }
+/* the values per hand */
+.cam-hand { padding: 10px 0 14px; border-top: 1px solid var(--line); }
+.cam-hand .mini-title { margin: var(--sp-1) 0 var(--sp-2); color: var(--text); }
+.cam-gesture { margin: 0 0 var(--sp-2); }
+.cam-gesture-l { color: var(--dim); font-size: var(--fs-13); }
+.cam-gesture-v { font-weight: 600; }
+.cam-hand.has-gesture .cam-gesture-v::before {   /* a status dot: a gesture is recognised */
+  content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--accent); vertical-align: 1px;
+}
+.cam-gesture-v.is-none { font-weight: 400; color: var(--dim); }
+.cam-idle .mini-title, .cam-bound-box .mini-title { margin: 14px 0 6px; color: var(--text); }
+.cam-builtins { display: flex; flex-wrap: wrap; gap: var(--sp-1) 14px; margin: 0; padding: 0; list-style: none; color: var(--dim); }
+.cam-bound-box { margin-top: var(--sp-2); padding-top: var(--sp-1); border-top: 1px solid var(--line); }
+.cam-bound { list-style: none; margin: 6px 0 0; padding: 0; }
+/* (the same columns as the value bars below: the state where their labels are, the bar under theirs) */
+.cam-bound-row { display: grid; grid-template-columns: 13ch minmax(60px, 1fr) 6ch; align-items: center; gap: 2px 10px; padding: 5px 0; }
+.cam-bound-t { grid-column: 1 / -1; font-size: var(--fs-13); }
+.cam-bound-row > .cam-bar { grid-column: 2; grid-row: 2; }
+.cam-bound-s { grid-column: 1; grid-row: 2; min-height: 1.3em; font-family: var(--font-mono); font-size: var(--fs-12); line-height: 1.2; color: var(--dim); font-variant-numeric: tabular-nums; }
+.cam-bar-row { display: grid; grid-template-columns: 13ch minmax(60px, 1fr) 6ch; align-items: center; gap: 10px; padding: 3px 0; }
+.cam-bar-l { font-size: var(--fs-13); color: var(--dim); }
+.cam-bar { position: relative; height: 2px; background: var(--surface-2); }
+.cam-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--accent); }
+.cam-bar-row.is-signed .cam-bar::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--dim); }
+.cam-bar-v { font-family: var(--font-mono); font-size: var(--fs-12); text-align: right; font-variant-numeric: tabular-nums; }
+/* trained gestures */
+.cam-tg-new { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-2); margin: var(--sp-3) 0 6px; }
+.cam-tg-field { flex: 1 1 220px; padding-left: 0; flex-direction: column; align-items: stretch; }
+.cam-tg-field .inp-name { flex: none; width: 100%; min-height: var(--tap); }
+.cam-teach { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--sp-3); margin: 10px 0; padding: 10px var(--sp-3); border-left: 2px solid var(--line-strong); background: var(--surface); }
+.cam-teach.is-rec { border-left-color: var(--accent); }
+.cam-teach-text { flex: 1 1 240px; }
+.cam-teach-bar { flex: 1 1 100%; height: 2px; background: var(--surface-2); order: 3; }
+.cam-teach-bar > span { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.1s linear; }
+.cam-tg-list { list-style: none; margin: var(--sp-2) 0 0; padding: 0; border-top: 1px solid var(--line); }
+.cam-tg-row { padding: 10px 0 10px 10px; border-bottom: 1px solid var(--line); border-left: 2px solid transparent; transition: border-color 0.2s var(--ease); }
+.cam-tg-row.is-live { border-left-color: var(--accent); }
+.cam-tg-main { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--sp-3); }
+.cam-tg-main .inp-name { flex: 1 1 160px; }
+.cam-tg-n { font-family: var(--font-mono); font-size: var(--fs-12); color: var(--dim); font-variant-numeric: tabular-nums; }
+.cam-tg-live { font-size: var(--fs-13); color: var(--text); font-weight: 600; visibility: hidden; }
+.cam-tg-live::before {   /* a status dot: the gesture is recognised now */
+  content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--accent); vertical-align: 1px;
+}
+.cam-tg-row.is-live .cam-tg-live { visibility: visible; }
+.cam-tg-btns { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 6px; }
+.cam-tg-del { color: var(--accent); }
+/* the room rectangle */
+.cam-room-auto { margin: 10px 0 2px; }
+.cam-room-hint { margin: 2px 0 10px; }
+.cam-room-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2) 14px; margin: var(--sp-3) 0 var(--sp-1); }
+.cam-room-grid[hidden] { display: none; }
+.cam-room-grid .inp-net-field { padding-left: 0; flex-direction: column; align-items: flex-start; }
+.cam-room-grid .inp-net-field:last-child { grid-column: 1 / -1; }
+/* (the state on its own line, the two buttons side by side: the same in both languages) */
+.cam-room .map-save { margin: var(--sp-3) 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cam-room .map-save .save-state { grid-column: 1 / -1; }
+.cam-room .map-save .btn { width: 100%; }
+.cam-room .map-save[hidden] { display: none; }
+.cam-away { margin: 0 0 18px; }
+/* the fake camera or simulated hand running while Inputs isn't shown */
+/* (a row of the dock, under Calm and Turn off: the sidebar's foot on a desktop, the bar above the tabs on a phone) */
+.cam-pill { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; padding: 10px 0 0 10px;
+  border-top: 1px solid var(--line); border-left: 2px solid var(--accent); font-size: var(--fs-13); line-height: 1.3; }
+.cam-pill-text { flex: 1 1 auto; min-width: 0; font-weight: 600; }
+.cam-pill .btn { flex: none; }
+body.rail .cam-pill { flex-direction: column; align-items: stretch; padding-left: 0; border-left: 0; border-top-color: var(--accent); }
+body.rail .cam-pill-text { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+body.rail .cam-pill .btn { padding: 0 2px; font-size: var(--fs-12); justify-content: center; }
+.cam-pill-long, body.rail .cam-pill-long { display: none; }
+body.rail .cam-pill-short { display: inline; }
+@media (min-width: 900px) and (max-height: 720px) {
+  /* a short window: the row is only its button (with the whole name), and the Brightness label line steps aside
+     while it shows, so the sidebar's links keep their room */
+  body:not(.rail) .sidebar .cam-pill { margin-top: 6px; padding: 6px 0 0; border-left: 0; border-top-color: var(--accent); }
+  html.cam-pill-on body:not(.rail) .sidebar .dock { padding-top: 4px; }
+  body:not(.rail) .sidebar .cam-pill-text,
+  html.cam-pill-on body:not(.rail) .sidebar .dock-label {
+    position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  body:not(.rail) .sidebar .cam-pill .btn { flex: 1 1 auto; min-height: 32px; padding-top: 4px; padding-bottom: 4px; }
+  body:not(.rail) .cam-pill-short { display: none; }
+  body:not(.rail) .cam-pill-long { display: inline; }
+}
+@media (max-width: 899px) {
+  /* the dock is fixed above the tabs: the row lines up with its contents, and the page gets the extra room */
+  .sidebar .dock > .cam-pill { max-width: 760px; margin: 10px auto 0; padding: 10px var(--gutter) 0; border-left: 0; border-top-color: var(--accent); }
+  html.cam-pill-on body { padding-bottom: calc(230px + var(--cam-pill-h, 56px) + env(safe-area-inset-bottom, 0px)); }
+  /* Editor and Docs hide the dock on a phone: there the Stop row shows on its own, and the studio is shorter by it */
+  html.cam-pill-on[data-view="editor"] .sidebar .dock, html.cam-pill-on[data-view="docs"] .sidebar .dock,
+  html.cam-pill-on[data-view="timeline"] .sidebar .dock { display: block; padding-top: 0; }
+  html.cam-pill-on[data-view="editor"] .sidebar .dock-inner, html.cam-pill-on[data-view="docs"] .sidebar .dock-inner,
+  html.cam-pill-on[data-view="timeline"] .sidebar .dock-inner { display: none; }
+  html.cam-pill-on[data-view="editor"] .sidebar .dock > .cam-pill, html.cam-pill-on[data-view="docs"] .sidebar .dock > .cam-pill,
+  html.cam-pill-on[data-view="timeline"] .sidebar .dock > .cam-pill { margin-top: 0; border-top: 0; }
+  html.cam-pill-on[data-view="editor"] body, html.cam-pill-on[data-view="docs"] body,
+  html.cam-pill-on[data-view="timeline"] body { padding-bottom: calc(69px + var(--cam-pill-h, 56px) + env(safe-area-inset-bottom, 0px)); }
+  html.cam-pill-on[data-view="timeline"] .tl-remote { padding-bottom: calc(84px + var(--cam-pill-h, 56px) + env(safe-area-inset-bottom, 0px)); }
+  html.cam-pill-on[data-view="editor"] .editor-studio:not([hidden]) { height: calc(100dvh - 260px - var(--cam-pill-h, 56px) - env(safe-area-inset-bottom, 0px)); }
+}
+.inp-hand-form .inp-num { width: 7ch; }
+@media (max-width: 600px) {
+  /* phones: the picture fills the width; its controls follow it, the values after them */
+  .cam-ctl { flex-direction: column; align-items: stretch; }
+  .cam-btns .btn { flex: 1 1 auto; }
+  .cam-bar-row, .cam-bound-row { grid-template-columns: 11ch minmax(40px, 1fr) 5.5ch; }
+  .cam-room-grid { grid-template-columns: minmax(0, 1fr); }
+  /* (the left column dissolves into the grid, so the right column can be ordered after its parts) */
+  .cam-grid:not(.cam-lower) { display: flex; flex-direction: column; gap: 0; }
+  .cam-left { display: contents; }
+  .cam-left > * { order: 1; }
+  .cam-left > .cam-stage { order: 0; }               /* the picture, then its picker, buttons and status, then the values */
+  .cam-right { order: 2; margin: 22px 0 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .cam-tg-row, .cam-teach-bar > span { transition: none; } }
+
+/* touch: every small control is at least 44 px (the round-1 convention) */
+@media (pointer: coarse) {
+  .inp-unbind, .inp-unheard .link-btn { min-height: var(--tap); }
+  .inp-unbind, .inp-unheard .link-btn { display: inline-flex; align-items: center; }
+}

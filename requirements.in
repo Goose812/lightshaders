@@ -1,0 +1,11 @@
+# What Lightshaders imports. requirements.txt has these and everything they need, each at one version with its checksums, and is
+# made from this file:  python tools/third_party.py --lock   (docs/install.md)
+fastapi
+uvicorn
+websockets
+numpy
+opencv-python
+pillow
+requests
+sounddevice
+pywinpty

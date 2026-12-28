@@ -1,0 +1,33 @@
+{
+ "format": "roomlights.midi-profile", "version": 1,
+ "id": "akai-mpk-mini-mk3", "name": "MPK mini mk3", "maker": "Akai",
+ "verified": false,
+ "factory": {"en": "Factory program 1, pad bank A.", "sv": "Fabriksprogram 1, paddbank A."},
+ "note": {
+  "en": "Akai publishes only a quickstart guide for the MPK mini mk3, without MIDI numbers, so none here is confirmed by Akai: pads notes 36-43 on channel 10, knobs CC 70-77 and keys on channel 1 are the commonly reported factory program 1. Akai's support page says the pads use channel 10 and the keys channel 1. The joystick bends pitch (not used by Lightshaders) and sends the modulation wheel up and down. Bank B and the other programs move the numbers; nothing can be lit over MIDI.",
+  "sv": "Akai publicerar bara en snabbguide för MPK mini mk3, utan MIDI-nummer, så inget här är bekräftat av Akai: paddarna tonerna 36-43 på kanal 10, vreden CC 70-77 och tangenterna på kanal 1 är det fabriksprogram 1 som brukar anges. Akais supportsida säger att paddarna använder kanal 10 och tangenterna kanal 1. Joysticken böjer tonhöjden (används inte av Lightshaders) och skickar modulationshjulet upp och ner. Bank B och de andra programmen flyttar numren; inget kan tändas över MIDI."
+ },
+ "sources": [
+  {"title": "MPK mini Quickstart Guide v1.3 (layout; no MIDI numbers)", "url": "https://cdn.inmusicbrands.com/akai/mpk3mini/MPK-mini-Quickstart-Guide-v1_3.pdf", "pages": "1"},
+  {"title": "Akai Pro MPK mini Series: How To Play Pads and Keys At The Same Time (channels)", "url": "https://support.akaipro.com/en/support/solutions/articles/69000876799-akai-pro-mpk-mini-series-how-to-play-pads-and-keys-at-the-same-time-in-any-daw", "pages": ""}
+ ],
+ "ports": [
+  {"id": "main", "match": ["^MPK mini 3$", "^MPK mini mk3$", "^MPK mini III$"], "label": "MPK mini mk3"}
+ ],
+ "size": [250, 150],
+ "lights": {},
+ "labels": [{"text": "MPK mini", "x": 8, "y": 8}],
+ "controls": [
+  {"kind": "knob", "type": null, "label": "Joystick (pitch bend and modulation)", "x": 10, "y": 14, "w": 24, "h": 24},
+  {"kind": "button", "type": null, "x": 8, "y": 44, "w": 13, "h": 7, "dx": 15, "count": 2, "labels": ["Arpeggiator", "Tap Tempo"]},
+  {"kind": "button", "type": null, "x": 8, "y": 55, "w": 13, "h": 7, "dx": 15, "count": 2, "labels": ["Octave −", "Octave +"]},
+  {"kind": "button", "type": null, "x": 8, "y": 66, "w": 13, "h": 7, "dx": 15, "count": 2, "labels": ["Full Level", "Note Repeat"]},
+  {"kind": "pad", "type": "note", "channel": 10, "x": 44, "y": 14, "w": 22, "h": 22, "dx": 25, "numbers": [40, 41, 42, 43], "labels": ["Pad 5", "Pad 6", "Pad 7", "Pad 8"]},
+  {"kind": "pad", "type": "note", "channel": 10, "x": 44, "y": 40, "w": 22, "h": 22, "dx": 25, "numbers": [36, 37, 38, 39], "labels": ["Pad 1", "Pad 2", "Pad 3", "Pad 4"]},
+  {"kind": "button", "type": null, "x": 146, "y": 14, "w": 18, "h": 7, "dy": 10, "count": 4, "labels": ["Bank A/B", "CC", "Prog Change", "Prog Select"]},
+  {"kind": "knob", "type": "cc", "channel": 1, "x": 170, "y": 12, "w": 16, "h": 16, "dx": 19, "numbers": [70, 71, 72, 73], "labels": ["K1", "K2", "K3", "K4"]},
+  {"kind": "knob", "type": "cc", "channel": 1, "x": 170, "y": 36, "w": 16, "h": 16, "dx": 19, "numbers": [74, 75, 76, 77], "labels": ["K5", "K6", "K7", "K8"]},
+  {"kind": "jack", "type": "cc", "channel": 1, "number": 64, "label": "Sustain pedal", "x": 230, "y": 66, "w": 10, "h": 10},
+  {"keys": true, "type": "note", "channel": 1, "first": 48, "count": 25, "x": 8, "y": 82, "w": 15.5, "h": 62}
+ ]
+}

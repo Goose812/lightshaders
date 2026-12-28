@@ -1,0 +1,347 @@
+{
+ "version": 1,
+ "name": "Noise Curtains",
+ "description": "Broad curtains of the album colours drift slowly across the room, like an aurora (world space, 3D noise).",
+ "nodes": [
+  {
+   "id": "time",
+   "type": "time",
+   "x": 290,
+   "y": 40,
+   "params": {}
+  },
+  {
+   "id": "coords",
+   "type": "coordinates",
+   "x": 40,
+   "y": 40,
+   "params": {}
+  },
+  {
+   "id": "xy",
+   "type": "mask",
+   "x": 290,
+   "y": 196,
+   "params": {
+    "x": true,
+    "y": true,
+    "z": false
+   }
+  },
+  {
+   "id": "pan",
+   "type": "panner",
+   "x": 540,
+   "y": 40,
+   "params": {
+    "speed": [
+     0.22,
+     0.08,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "evolve",
+   "type": "multiply",
+   "x": 540,
+   "y": 196,
+   "params": {
+    "b": 0.05
+   }
+  },
+  {
+   "id": "p3",
+   "type": "append",
+   "x": 790,
+   "y": 40,
+   "params": {}
+  },
+  {
+   "id": "noise",
+   "type": "noise",
+   "x": 1040,
+   "y": 40,
+   "params": {
+    "kind": "gradient",
+    "dims": "3D",
+    "octaves": 2,
+    "scale": 0.35,
+    "roughness": 0.5
+   }
+  },
+  {
+   "id": "hx",
+   "type": "multiply",
+   "x": 40,
+   "y": 440,
+   "params": {
+    "b": 1.2
+   }
+  },
+  {
+   "id": "hdrift",
+   "type": "multiply",
+   "x": 40,
+   "y": 572,
+   "params": {
+    "b": 0.02
+   }
+  },
+  {
+   "id": "hx2",
+   "type": "add",
+   "x": 290,
+   "y": 440,
+   "params": {}
+  },
+  {
+   "id": "col",
+   "type": "palette",
+   "x": 540,
+   "y": 440,
+   "params": {}
+  },
+  {
+   "id": "band",
+   "type": "smoothstep",
+   "x": 40,
+   "y": 704,
+   "params": {
+    "min": 0.42,
+    "max": 0.8
+   }
+  },
+  {
+   "id": "level",
+   "type": "remap",
+   "x": 290,
+   "y": 572,
+   "params": {
+    "out_min": 0.06,
+    "out_max": 1.0
+   }
+  },
+  {
+   "id": "music",
+   "type": "music",
+   "x": 40,
+   "y": 860,
+   "params": {}
+  },
+  {
+   "id": "swell",
+   "type": "lerp",
+   "x": 290,
+   "y": 800,
+   "params": {
+    "a": 0.8,
+    "b": 1.0
+   }
+  },
+  {
+   "id": "bright",
+   "type": "multiply",
+   "x": 540,
+   "y": 572,
+   "params": {}
+  },
+  {
+   "id": "out",
+   "type": "output",
+   "x": 790,
+   "y": 440,
+   "params": {
+    "space": "world",
+    "origin": "room-centre",
+    "origin_xyz": [
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "coords",
+    "coords"
+   ],
+   "to": [
+    "xy",
+    "vector"
+   ]
+  },
+  {
+   "from": [
+    "xy",
+    "result"
+   ],
+   "to": [
+    "pan",
+    "coords"
+   ]
+  },
+  {
+   "from": [
+    "time",
+    "time"
+   ],
+   "to": [
+    "evolve",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "pan",
+    "result"
+   ],
+   "to": [
+    "p3",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "evolve",
+    "result"
+   ],
+   "to": [
+    "p3",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "p3",
+    "result"
+   ],
+   "to": [
+    "noise",
+    "position"
+   ]
+  },
+  {
+   "from": [
+    "noise",
+    "result"
+   ],
+   "to": [
+    "hx",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "time",
+    "time"
+   ],
+   "to": [
+    "hdrift",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "hx",
+    "result"
+   ],
+   "to": [
+    "hx2",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "hdrift",
+    "result"
+   ],
+   "to": [
+    "hx2",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "hx2",
+    "result"
+   ],
+   "to": [
+    "col",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "noise",
+    "result"
+   ],
+   "to": [
+    "band",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "band",
+    "result"
+   ],
+   "to": [
+    "level",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "music",
+    "smooth"
+   ],
+   "to": [
+    "swell",
+    "alpha"
+   ]
+  },
+  {
+   "from": [
+    "level",
+    "result"
+   ],
+   "to": [
+    "bright",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "swell",
+    "result"
+   ],
+   "to": [
+    "bright",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "col",
+    "color"
+   ],
+   "to": [
+    "out",
+    "color"
+   ]
+  },
+  {
+   "from": [
+    "bright",
+    "result"
+   ],
+   "to": [
+    "out",
+    "brightness"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,223 @@
+{
+  "sections": [
+    {
+      "title": {"en": "Start", "sv": "Börja här"},
+      "pages": [
+        {"id": "start", "title": {"en": "What Lightshaders is", "sv": "Vad Lightshaders är"},
+         "summary": {"en": "What the system does, and five things to try.", "sv": "Vad systemet gör, och fem saker att prova."},
+         "find": {
+           "": {"en": "about help beginner mobile phone intro", "sv": "om hjälp nybörjare mobil telefon introduktion"},
+           "what-needs-the-same-network": {"en": "home vpn remote outside", "sv": "hemifrån vpn distans utanför"},
+           "open-it-as-an-app": {"en": "desktop application program window install pwa taskbar shortcut edge chrome", "sv": "skrivbordsapp program fönster installera pwa aktivitetsfältet genväg edge chrome"},
+           "the-lightshaders-program": {"en": "exe tray icon clock quit start with windows autostart update new version uninstall remove backup", "sv": "exe ikon klockan aktivitetsfältet avsluta starta med windows autostart uppdatera ny version avinstallera ta bort säkerhetskopia"},
+           "windows-of-their-own": {"en": "second screen monitor detach pop out popup", "sv": "andra skärmen lossa popup skärm"},
+           "opening-files": {"en": "double-click open file roomlights ledshader drag drop import", "sv": "dubbelklicka öppna fil roomlights ledshader dra släpp importera"}
+         }},
+        {"id": "claude", "title": {"en": "Ask your Claude for an effect", "sv": "Be din Claude om en effekt"},
+         "summary": {"en": "Connect Claude to Lightshaders and describe how the lights should look.", "sv": "Anslut Claude till Lightshaders och beskriv hur ljuset ska se ut."},
+         "find": {
+           "": {"en": "ai chatgpt mcp assistant prompt", "sv": "ai chatgpt mcp assistent prompt"},
+           "connect-your-claude": {"en": "install claude setup add connector mobile", "sv": "installera claude lägga till koppla connector mobil"},
+           "put-back": {"en": "undo restore previous", "sv": "ångra återställ föregående"}
+         }},
+        {"id": "assistant", "title": {"en": "The Assistant panel", "sv": "Assistentpanelen"},
+         "summary": {"en": "Let Claude set up groups, faders, layers and shows, see each change and undo it.", "sv": "Låt Claude göra grupper, reglage, lager och shower, se varje ändring och ångra den."},
+         "find": {
+           "": {"en": "ai claude mcp help setup", "sv": "ai claude mcp hjälp uppsättning"},
+           "connect-claude": {"en": "setup key connect", "sv": "inställningsnyckel ansluta"},
+           "live-on-the-lights": {"en": "permission allow switch refused", "sv": "behörighet tillåta strömbrytare nekas"},
+           "what-it-did": {"en": "undo log history revert", "sv": "ångra logg historik återställa"},
+           "the-terminal": {"en": "claude code console command line", "sv": "claude code konsol kommandorad"}
+         }}
+      ]
+    },
+    {
+      "title": {"en": "Every day", "sv": "Varje dag"},
+      "pages": [
+        {"id": "live", "title": {"en": "Live", "sv": "Live"},
+         "summary": {"en": "Modes, brightness, Calm, night, Music sync and own colours.", "sv": "Lägen, ljusstyrka, Lugnt, natt, musiksynk och egna färger."},
+         "find": {
+           "": {"en": "home dashboard", "sv": "startsida översikt"},
+           "music-sync": {"en": "stop music sync spotify follow songs sonos automatic", "sv": "stoppa stänga av music sync spotify följa musiken automatiskt"},
+           "my-own-colours": {"en": "own colors fixed only my palette while music plays", "sv": "bara mina färger egna fasta palett"},
+           "tap-tempo": {"en": "bpm beat rhythm speed microphone tap along half double", "sv": "bpm takt rytm hastighet mikrofon trycka i takt halva dubbla"},
+           "brightness-and-off": {"en": "dim the lights film movie turn down darker lower switch off too bright", "sv": "sänka ljuset dimma film bio mörkare stänga av för ljust starkt ljus dämpa tända lampan"},
+           "night": {"en": "evening schedule timer dark after work went dark working late", "sv": "kväll schema timer blev mörkt släcks jobba sent"},
+           "settings": {"en": "language name swedish", "sv": "språk namn engelska"}
+         }},
+        {"id": "programmer", "title": {"en": "Programmer", "sv": "Programmering"},
+         "summary": {"en": "Pick lights in the room, set level and colour, aim moving heads, and save it as a look.", "sv": "Välj lampor i rummet, ställ in nivå och färg, rikta rörliga huvuden och spara det som ett ljusläge."},
+         "find": {
+           "": {"en": "console desk preset scene", "sv": "ljusbord preset scen"},
+           "pick-lights": {"en": "select selection lasso choose", "sv": "markera urval lasso"},
+           "aim-moving-heads": {"en": "pan tilt spot follow point position", "sv": "pan tilt spot peka position"},
+           "blind-and-on-the-lights": {"en": "preview live clear", "sv": "förhandsvisa rensa"},
+           "looks": {"en": "cue scene save recall preset", "sv": "scen spara ljusbild preset"}
+         }},
+        {"id": "library", "title": {"en": "Library", "sv": "Bibliotek"},
+         "summary": {"en": "Effects, the music pool, quick effects and .ledshader files.", "sv": "Effekter, musikpoolen, snabbeffekter och .ledshader-filer."},
+         "find": {
+           "play-an-effect": {"en": "start choose change effect", "sv": "starta välja byta effekt"},
+           "the-music-pool": {"en": "genres playlist rotation jazz rock", "sv": "genre spellista rotation jazz rock"},
+           "make-a-quick-effect": {"en": "colors simple easy", "sv": "färger enkel snabb"},
+           "change-and-delete": {"en": "remove edit rename", "sv": "radera redigera byta namn"},
+           "share-as-a-file": {"en": "download export import send ledshader", "sv": "ladda ner exportera importera skicka ledshader"}
+         }}
+      ]
+    },
+    {
+      "title": {"en": "Make effects", "sv": "Gör effekter"},
+      "pages": [
+        {"id": "first-effect", "title": {"en": "Your first effect", "sv": "Din första effekt"},
+         "summary": {"en": "A node effect from an empty graph to the lights, step by step.", "sv": "En nodeffekt från tom graf till lamporna, steg för steg."},
+         "find": {
+           "": {"en": "tutorial beginner learn create new", "sv": "guide nybörjare lära skapa ny"},
+           "save-and-play": {"en": "show on the lights", "sv": "visa på lamporna"}
+         }},
+        {"id": "editor", "title": {"en": "The editor", "sv": "Editorn"},
+         "summary": {"en": "The node studio: canvas, preview, shortcuts and saving.", "sv": "Nodstudion: arbetsyta, förhandsvisning, kortkommandon och att spara."},
+         "find": {
+           "": {"en": "node studio blueprint unreal", "sv": "nodstudio blueprint unreal"},
+           "keys-and-mouse": {"en": "shortcuts keyboard hotkeys undo copy", "sv": "kortkommandon tangentbord genvägar ångra kopiera"},
+           "saving-and-drafts": {"en": "autosave lost work unsaved", "sv": "autospara förlorat osparat"},
+           "video-and-live-video": {"en": "ndi mp4 image gif camera", "sv": "ndi mp4 bild gif kamera"}
+         }},
+        {"id": "nodes", "title": {"en": "All nodes", "sv": "Alla noder"},
+         "summary": {"en": "Every node type with its pins, settings, defaults and ranges.", "sv": "Alla nodtyper med pinnar, inställningar, standardvärden och gränser."},
+         "find": {
+           "": {"en": "node list reference", "sv": "nodlista referens"}
+         }},
+        {"id": "code", "title": {"en": "Code (HLSL)", "sv": "Kod (HLSL)"},
+         "summary": {"en": "The Code node: a function in HLSL that runs for every LED.", "sv": "Code-noden: en funktion i HLSL som körs för varje lysdiod."},
+         "find": {
+           "": {"en": "shader glsl programming script", "sv": "shader glsl programmering skript"},
+           "when-there-is-an-error": {"en": "compile fail bug", "sv": "kompilera misslyckas bugg"},
+           "more-examples": {"en": "sample snippet", "sv": "mall exempelkod"}
+         }},
+        {"id": "people", "title": {"en": "People and sensors", "sv": "Personer och sensorer"},
+         "summary": {"en": "Where positions come from, and how an effect uses them.", "sv": "Var positionerna kommer ifrån, och hur en effekt använder dem."},
+         "find": {
+           "": {"en": "kinect presence motion tracking", "sv": "kinect närvaro rörelse spårning"},
+           "a-light-that-follows-someone": {"en": "spotlight walk follow me", "sv": "följa efter gå strålkastare"},
+           "connect-another-sensor": {"en": "radar own hardware position", "sv": "radar egen hårdvara position"}
+         }},
+        {"id": "calm", "title": {"en": "What works on LED lights", "sv": "Vad som fungerar på LED-lampor"},
+         "summary": {"en": "Speed, contrast and size, for lights that people sit under or dance to.", "sv": "Fart, kontrast och storlek, för ljus som folk sitter under eller dansar till."},
+         "find": {
+           "": {"en": "guidelines design tips", "sv": "riktlinjer tips design"},
+           "guidelines": {"en": "strobe blinking flash epilepsy", "sv": "strobe stroboskop blinkande blixt epilepsi"},
+           "check-it": {"en": "test before", "sv": "testa innan"}
+         }}
+      ]
+    },
+    {
+      "title": {"en": "Rooms and shows", "sv": "Rum och shower"},
+      "pages": [
+        {"id": "projects", "title": {"en": "Projects and setup", "sv": "Projekt och rummet"},
+         "summary": {"en": "Projects, controllers, mapping and groups.", "sv": "Projekt, styrenheter, placering och grupper."},
+         "find": {
+           "": {"en": "room client venue installation", "sv": "lokal kund installation"},
+           "make-a-project": {"en": "new room add lights wled", "sv": "nytt rum lägga till lampor wled"},
+           "mapping": {"en": "place position layout 3d", "sv": "placera position karta 3d"},
+           "try-the-demo-room": {"en": "practice test safely", "sv": "öva testa"},
+           "groups": {"en": "zones", "sv": "zoner"},
+           "off-limits": {"en": "audience glare dazzle blind keep dark area forbidden zone moving head", "sv": "publik blända bländning släckt område förbjuden zon rörligt huvud"}
+         }},
+        {"id": "mapping", "title": {"en": "Mapping a space", "sv": "Placera ett rum"},
+         "summary": {"en": "Where each LED hangs: drawing a new space, camera scans, and small corrections in 3D.", "sv": "Var varje lysdiod hänger: att rita ett nytt rum, kameraskanning och små rättelser i 3D."},
+         "find": {
+           "": {"en": "layout position map coordinates checklist", "sv": "layout position karta koordinater checklista"},
+           "how-a-room-is-scanned": {"en": "camera scan phone photo", "sv": "kamera skanning telefon foto"},
+           "map-a-new-space": {"en": "set up a space draw new room", "sv": "sätta upp ett rum rita nytt"},
+           "find-a-strip-with-locate": {"en": "locate identify which strip light up find", "sv": "hitta identifiera vilken slinga tänd"},
+           "correct-small-errors-in-3d": {"en": "move nudge rotate turn adjust wrong off fix tube", "sv": "flytta knuffa vrida rotera justera fel rätta rör"},
+           "a-locked-mapping": {"en": "unlock lock backup", "sv": "lås upp lås säkerhetskopia"}
+         }},
+        {"id": "inputs", "title": {"en": "Inputs", "sv": "Ingångar"},
+         "summary": {"en": "Controls, MIDI, OSC and DMX, hands in front of a camera, people and music as inputs to effects.", "sv": "Kontroller, MIDI, OSC och DMX, händer framför en kamera, personer och musik som ingångar till effekter."},
+         "find": {
+           "make-a-control": {"en": "slider knob button", "sv": "ratt skjutreglage"},
+           "midi-controllers": {"en": "keyboard akai launchpad learn", "sv": "keyboard akai launchpad"},
+           "hands-and-a-camera": {"en": "webcam gesture tracking mediapipe pinch fist", "sv": "webbkamera gest spårning nyp näve"}
+         }},
+        {"id": "timeline", "title": {"en": "Timeline", "sv": "Tidslinje"},
+         "summary": {"en": "Shows with clips on tracks, and cues to step through them.", "sv": "Shower med klipp på spår, och cues att stega igenom."},
+         "find": {
+           "": {"en": "sequence program event", "sv": "sekvens evenemang"},
+           "cues-and-go": {"en": "next step trigger", "sv": "nästa steg"},
+           "play-it-on-the-lights": {"en": "run a show start performance", "sv": "köra en show starta föreställning"}
+         }},
+        {"id": "outputs", "title": {"en": "Outputs", "sv": "Utgångar"},
+         "summary": {"en": "Pixels, DMX fixtures, OSC, TouchDesigner, MIDI, power switches and the power budget.", "sv": "Pixlar, DMX-armaturer, OSC, TouchDesigner, MIDI, strömbrytare och strömbudget."},
+         "find": {
+           "pixels-with-art-net-and-sacn": {"en": "dmx e131 universe", "sv": "dmx e131 universum"},
+           "dmx-fixtures-and-the-patch": {"en": "fixture par wash profile patch channel dimmer", "sv": "armatur par wash profil patch kanal dimmer"},
+           "universes-and-outputs": {"en": "universe dmx output art-net sacn", "sv": "universum dmx utgång art-net sacn"},
+           "the-fixture-table": {"en": "address readdress select filter", "sv": "adress adressera välja filtrera"},
+           "held-values-and-home": {"en": "pan tilt gobo prism zoom moving head", "sv": "pan tilt gobo prisma zoom rörligt huvud"},
+           "the-universe-monitor": {"en": "monitor dmx values channels", "sv": "monitor dmx värden kanaler"},
+           "fixture-profiles": {"en": "profile range shutter strobe colour wheel fine 16-bit", "sv": "profil intervall slutare strobe färghjul fin 16-bitar"},
+           "osc": {"en": "resolume qlab", "sv": "resolume qlab"},
+           "touchdesigner": {"en": "touchdesigner chop", "sv": "touchdesigner chop"},
+           "power-switches": {"en": "relay plug shelly", "sv": "relä uttag shelly"},
+           "power-budget": {"en": "watt amps current psu", "sv": "watt ampere nätaggregat"}
+         }},
+        {"id": "projection", "title": {"en": "Projection", "sv": "Projektion"},
+         "summary": {"en": "Projectors: feeds, the canvas, surfaces, warping, edge blending, mappings and scenes, projector windows and sync.", "sv": "Projektorer: källor, duken, ytor, formning, kantblandning, mappningar och scener, projektorfönster och synk."},
+         "find": {
+           "": {"en": "projector beamer projection mapping madmapper resolume video wall", "sv": "projektor projektorer projektion mappning madmapper resolume videovägg"},
+           "start-with-the-feeds": {"en": "feed video image upload pattern colour", "sv": "källa video bild ladda upp mönster färg"},
+           "projectors-and-the-canvas": {"en": "canvas region split resolution keystone", "sv": "duk område dela upplösning keystone"},
+           "the-projector-window": {"en": "fullscreen full screen second display monitor output window", "sv": "helskärm andra skärmen bildskärm utgångsfönster"},
+           "the-kiosk-command": {"en": "kiosk startup reboot msedge", "sv": "kiosk autostart omstart msedge"},
+           "surfaces": {"en": "corners perspective quad grid bezier crop mask", "sv": "hörn perspektiv fyrhörning rutnät bezier beskära mask"},
+           "edge-blending": {"en": "overlap soft edge two projectors gamma", "sv": "överlapp mjuk kant två projektorer gamma"},
+           "mappings-and-scenes": {"en": "scene recall crossfade cue", "sv": "scen ta fram övertoning cue"},
+           "test-patterns": {"en": "test pattern grid colour bars", "sv": "testbild rutnät färgstaplar"},
+           "touchdesigner-ndi-and-spout": {"en": "touchdesigner ndi spout spoutcam webcam", "sv": "touchdesigner ndi spout spoutcam webbkamera"},
+           "cameras-need-https-or-localhost": {"en": "camera webcam capture card https secure permission", "sv": "kamera webbkamera inspelningskort https säker tillstånd"},
+           "the-projection-track-on-the-timeline": {"en": "video clip show timeline", "sv": "videoklipp show tidslinje"},
+           "sync": {"en": "drift out of sync latency frame", "sv": "glider osynkat fördröjning bildruta"}
+         }}
+      ]
+    },
+    {
+      "title": {"en": "Reference", "sv": "Referens"},
+      "pages": [
+        {"id": "how-it-works", "title": {"en": "How it works", "sv": "Hur det fungerar"},
+         "summary": {"en": "The path from sound to LED.", "sv": "Vägen från ljud till lysdiod."},
+         "find": {
+           "": {"en": "architecture technical", "sv": "arkitektur teknik"},
+           "from-a-song-to-a-scene": {"en": "algorithm choose genre lyrics", "sv": "algoritm låttext"},
+           "from-a-cover-to-colours": {"en": "album art image", "sv": "omslagsbild bild"},
+           "the-last-steps-before-the-leds": {"en": "latency delay ddp", "sv": "fördröjning latens ddp"}
+         }},
+        {"id": "api", "title": {"en": "API", "sv": "API"},
+         "summary": {"en": "HTTP, WebSocket and MCP for developers.", "sv": "HTTP, WebSocket och MCP för utvecklare."},
+         "find": {
+           "": {"en": "rest http developer script python curl endpoint", "sv": "rest http utvecklare skript python curl"},
+           "rules": {"en": "allowed", "sv": "tillåtet"},
+           "from-the-internet": {"en": "remote public outside", "sv": "distans publikt utifrån"}
+         }},
+        {"id": "troubleshooting", "title": {"en": "Troubleshooting", "sv": "Felsökning"},
+         "summary": {"en": "Symptoms, causes and what to do.", "sv": "Symptom, orsaker och åtgärder."},
+         "find": {
+           "": {"en": "problem error broken help", "sv": "problem fel trasig hjälp"},
+           "all-the-lights-are-dark": {"en": "went dark black no light why off", "sv": "blev mörkt svart inget ljus varför släckt"},
+           "one-tube-is-dark": {"en": "broken lamp tube dead", "sv": "trasig lampa rör död"},
+           "the-lights-have-frozen-or-are-jerky": {"en": "stuck lag stutter hang", "sv": "fastnat laggar hackar hänger"},
+           "lightshaders-restarted-by-itself": {"en": "restart restarted crash crashed watchdog launcher log", "sv": "omstart startade om kraschar kraschade vakthund startprogram logg"},
+           "the-lights-blink": {"en": "flickering flicker blinking strangely strobe", "sv": "blinkar konstigt flimrar lamporna flimmer"},
+           "the-lights-dont-follow-the-music": {"en": "out of sync wrong song beat", "sv": "osynkat fel låt takt"},
+           "the-lightshaders-program-says-that-something-is-wrong": {"en": "isnt running didnt start port in use another program files missing exe", "sv": "inte igång startade inte port upptagen annat program filer saknas exe"},
+           "the-site-doesnt-open-or-wont-let-me-change-something": {"en": "403 cannot connect page read only phone firewall python", "sv": "403 ansluter inte sidan låst telefon mobil brandvägg python"}
+         }},
+        {"id": "words", "title": {"en": "Words", "sv": "Ordlista"},
+         "summary": {"en": "The terms used in Lightshaders.", "sv": "Begreppen som används i Lightshaders."},
+         "find": {
+           "": {"en": "glossary terms meaning definition", "sv": "begrepp betydelse definition förklaring"}
+         }}
+      ]
+    }
+  ]
+}

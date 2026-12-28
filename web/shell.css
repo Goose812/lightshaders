@@ -1,0 +1,261 @@
+/* Lightshaders – the app shell: on a desktop a labelled sidebar (brand, project, sections, the dock with brightness,
+   Calm and Turn off, the connection, language and Settings) that folds to an icon rail; on phones a top bar (brand,
+   project, connection, language, Settings), the dock above a bottom tab bar. Loaded after style.css.
+   Phase 12 style (docs/product/ui-style.md, "Navigation"): the sidebar on --surface, the current section in
+   --surface-2 with its icon in red; the page's own head under it carries the page title. */
+
+/* ------------------------------------------------------------ shared */
+.nav-link { text-decoration: none; }
+.nav-link .ic { width: 18px; height: 18px; flex: none; }
+/* the page head: one height and place on every view. On a desktop: var(--head-h) high (68 px with its bottom line),
+   var(--head-pt) (16 px) above a 36 px row of title and controls, the rest below; 24 px under it to the content; the
+   side padding is main's, var(--page-x) (40 px, 32 px with the sidebar folded). Full-height views (Editor, Timeline)
+   put that side padding on the head itself and no space under it. */
+.view-head {
+  box-sizing: border-box; display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-3) var(--sp-5);
+  margin: 0 0 var(--sp-6); padding: 0 0 var(--sp-3); border-bottom: 1px solid var(--line);
+}
+.view-title { margin: 0; font-family: var(--font-head); font-size: var(--fs-22); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
+.head-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+
+/* the Editor tab */
+.editor-studio { position: relative; overflow: hidden; }
+.ns.ns-embedded { position: absolute; inset: 0; z-index: auto; }
+.editor-empty {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--sp-3); text-align: center; padding: var(--sp-6);
+}
+.editor-empty p { margin: 0; font-family: var(--font-head); font-size: var(--fs-18); font-weight: 600; }
+.editor-empty .editor-closed-note { max-width: 52ch; font-family: var(--font-text); font-size: var(--fs-14); font-weight: 400; color: var(--dim); }
+.quick-right .group:first-child { margin-top: 0; }
+.editor-sub { margin: 0 0 0 auto; min-width: 0; color: var(--dim); font-size: var(--fs-13); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.editor-sub:empty { display: none; }
+.live-notice { margin: 0 0 var(--sp-5); }        /* Quick effect changes the real lights as you go: said plainly (controls.css) */
+.editor-quick .field-big { max-width: 40rem; }
+
+/* ------------------------------------------------------------ desktop */
+.rail-btn, #popBtn { display: none; }
+/* a window of its own (?window=1): the page and nothing beside it */
+body.is-pop { padding-bottom: 0; }
+body.is-pop .sidebar { display: none; }
+.pop-conn { display: none; }
+body.is-pop .pop-conn:not([hidden]) { display: inline-flex; position: fixed; right: var(--sp-4); bottom: var(--sp-4); z-index: 70; padding: var(--sp-2) var(--sp-3); background: var(--bg); color: var(--text); border: 1px solid var(--line-strong); border-radius: var(--r); }
+body.is-pop .shell { grid-template-columns: minmax(0, 1fr); }
+body.is-pop.asst-open .shell, body.is-pop.asst-open.rail .shell { grid-template-columns: minmax(0, 1fr) var(--asst-w); }
+html[data-view] body.is-pop { padding-bottom: 0; }
+@media (min-width: 900px) {
+  body { padding-bottom: 0; }
+  .shell { display: grid; grid-template-columns: 224px minmax(0, 1fr); min-height: 100vh; }
+
+  .sidebar {
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    display: flex; flex-direction: column; gap: var(--sp-5);
+    padding: var(--sp-4) var(--sp-3) var(--sp-3); background: var(--surface); border-right: 1px solid var(--line);
+  }
+  /* the fold button, at the end of the brand row */
+  .sidebar .brand { position: relative; padding: 0 0 0 6px; }
+  #popBtn { display: inline-grid; }
+  .rail-btn { display: inline-grid; margin-left: auto; width: 32px; height: 32px; border-color: transparent; background: transparent; color: var(--dim); }
+  .rail-btn:hover, .rail-btn[aria-pressed="true"]:hover { color: var(--text); background: var(--bg); border-color: transparent; }
+  .rail-btn[aria-pressed="true"] { color: var(--dim); background: transparent; border-color: transparent; }   /* a fold switch, not an on/off state */
+  .rail-btn .ic { width: 18px; height: 18px; }
+
+  .nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav-link {
+    position: relative; display: flex; align-items: center; gap: 10px; min-height: var(--control-h); padding: 0 10px;
+    border-radius: var(--r); color: var(--dim); font-weight: 500; font-size: var(--fs-14);
+    transition: color var(--dur), background var(--dur);
+  }
+  .nav-link:hover { color: var(--text); background: var(--bg); }       /* hover: lighter than the current section */
+  .nav-link[aria-current="page"] { color: var(--text); background: var(--surface-2); font-weight: 600; }
+  .nav-link[aria-current="page"]::before {           /* the current section: a 2 px red line on its left, and a red icon */
+    content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; background: var(--accent);
+  }
+  .nav-link[aria-current="page"] .ic { color: var(--accent); }
+  .nav-link:focus-visible { outline-offset: -2px; }      /* the sidebar clips anything outside it */
+
+  /* brightness / Calm / Turn off live at the foot of the sidebar on every tab */
+  .sidebar .dock {
+    position: static; margin-top: auto; padding: var(--sp-4) 0 0; background: none; border-top: 1px solid var(--line);
+  }
+  .sidebar .dock-inner { max-width: none; padding: 0; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
+  .sidebar .dock-bright { grid-column: 1 / -1; padding: 0 2px; }
+  .sidebar .btn-power, .sidebar .btn-calm { width: 100%; padding: 0 var(--sp-2); gap: 6px; font-size: var(--fs-13); }
+  .sidebar .btn-power .ic, .sidebar .btn-calm .ic { width: 16px; height: 16px; }
+  .side-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding-top: var(--sp-3); border-top: 1px solid var(--line); }
+  .side-foot .conn { flex: 1 0 100%; min-width: 0; }                 /* the connection on a line of its own */
+  .side-foot #langBtn { margin-right: auto; }
+  .side-foot #langBtn { min-height: var(--control-h-s); padding: 0 10px; }
+  .side-foot .icon-only { width: var(--control-h); height: var(--control-h); }
+
+  main { max-width: none; margin: 0; padding: 0 var(--page-x) 56px; min-width: 0; }
+  .view-head { min-height: var(--head-h); padding: var(--head-pt) 0 calc(var(--head-h) - var(--head-pt) - var(--control-h) - 1px); }
+  .view-live { padding-top: var(--sp-6); }          /* Live has no head: its headline starts where the others' titles do */
+
+  /* the rail: icons only, with tooltips; the labels stay for screen readers */
+  body.rail:not(.is-pop) .shell { grid-template-columns: 64px minmax(0, 1fr); }
+  body.rail .sidebar { padding: var(--sp-4) var(--sp-2) var(--sp-3); gap: var(--sp-3); scrollbar-width: none; align-items: stretch; }
+  body.rail .sidebar .brand { flex-direction: column; gap: var(--sp-2); padding: 0; }
+  body.rail .sidebar .brand > .brand-text { display: none; }
+  body.rail .rail-btn { margin: 0; transform: scaleX(-1); }
+  body.rail .nav-link { justify-content: center; padding: 0; }
+  body.rail .nav-link span, body.rail .calm-text, body.rail #offBtnText, body.rail #connText, body.rail #langBtnText,
+  body.rail .dock-label label {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  body.rail .proj-btn { grid-template-columns: 1fr; grid-template-areas: "mono"; justify-items: center; padding: var(--sp-2) 0; }
+  body.rail .proj-eyebrow, body.rail .proj-name, body.rail .proj-caret { display: none; }
+  /* the monogram with the state's dot under it (red: on the lights; hollow: the simulator); the state is in its title */
+  body.rail .proj-btn { grid-template-areas: "mono" "state"; row-gap: 4px; }
+  body.rail .proj-state { grid-area: state; justify-self: center; width: 8px; height: 8px; overflow: hidden; color: transparent; font-size: 0; gap: 0; }
+  body.rail .proj-mono { display: block; grid-area: mono; font-family: var(--font-mono); font-weight: 500; font-size: var(--fs-13); letter-spacing: 0.04em; }
+  body.rail .proj.is-other .proj-btn { border-color: var(--accent); }
+  body.rail .proj-lights { display: none; }
+  body.rail .sidebar .dock-inner { grid-template-columns: 1fr; gap: var(--sp-2); }
+  body.rail .dock-label { justify-content: center; }
+  body.rail .dock-label output { margin: 0; font-size: var(--fs-12); }
+  /* brightness upright: the slider turns, its tag and marks step aside (the number stays above it) */
+  body.rail .dock-bright .rng { height: auto; }
+  body.rail .dock-bright .rng-tag, body.rail .dock-bright .rng-marks { display: none; }
+  body.rail .dock-bright input[type="range"] {
+    position: static; writing-mode: vertical-lr; direction: rtl; --rng-dir: to top;
+    display: block; width: 28px; height: 110px; margin: var(--sp-1) auto 0;
+  }
+  body.rail .sidebar .btn-power, body.rail .sidebar .btn-calm { padding: 0; min-height: var(--control-h); }
+  @media (max-height: 959px) { body.rail #popBtn { display: none; } }      /* (every section stays in sight) */
+  body.rail .side-foot { flex-direction: column; gap: var(--sp-2); }
+  body.rail .side-foot .conn { flex: none; margin: 0; justify-content: center; }
+  body.rail .side-foot #langBtn { margin: 0; }
+  body.rail #langBtn::after { content: attr(data-short); font-family: var(--font-mono); }
+  body.rail { --page-x: var(--sp-8); }
+
+  /* Live: the lights big; music sync and now playing in a row under it (beside it on very wide screens) */
+  .live-stage { margin: 0; }
+  .live-stage .now-line { margin: 0 0 var(--sp-4); font-size: var(--fs-28); }
+  .live-stage .preview-frame { margin: 0; border: 1px solid var(--line); border-radius: var(--r); }
+  /* the 3D view (or the 2D canvas without WebGL) takes the height, leaving room for the music row */
+  #preview, .live-stage .v3d-host { height: clamp(300px, calc(100vh - 420px), 820px); }
+  .live-side { margin-top: var(--sp-5); }
+  .live-side .music { margin: 0; display: grid; grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); gap: 0 var(--sp-8); align-items: start; }
+  .live-side .music-toggle { border-bottom: 0; }
+  .live-side .now-playing { margin-top: 0; padding-top: var(--sp-4); border-top: 1px solid var(--line); grid-template-columns: 96px 1fr; }
+  .live-side .cover-wrap { width: 96px; height: 96px; }
+  .live-side .own-colours { grid-column: 1; }       /* its switch lines up with Music sync's */
+  /* nothing beside the lights (no Music sync, layers or projection): they get the room */
+  .live-grid:not(:has(> .live-side > :not([hidden]))) > .live-side { display: none; }
+  .live-grid:not(:has(> .live-side > :not([hidden]))) :is(#preview, .v3d-host) { height: clamp(360px, calc(100vh - 230px), 900px); }
+
+  /* Library: a grid of effect cards */
+  .fx-list { grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: var(--sp-3); }
+  .fx-item { grid-template-columns: 112px 1fr; }
+  .panel-intro { max-width: 70ch; }
+  /* the pool switch gets its own row, so every card's actions line up (graph effects have two more buttons) */
+  .fx-actions .pool-toggle { flex-basis: 100%; margin-left: 0; }
+
+  /* Editor: fills the window; the studio has its own chrome */
+  html[data-view="editor"] main { padding: 0; height: 100vh; overflow: hidden; }
+  .view-editor:not([hidden]) { display: flex; flex-direction: column; height: 100vh; }
+  .view-editor .view-head { margin: 0; padding-left: var(--page-x); padding-right: var(--page-x); }
+  .editor-studio:not([hidden]) { flex: 1; min-height: 0; }
+  .editor-quick { flex: 1; min-height: 0; overflow-y: auto; padding: var(--sp-6) var(--page-x) 56px; }
+}
+@media (min-width: 900px) and (max-width: 1199px) {
+  .live-side .music { display: block; }
+  .live-side .music-toggle { border-bottom: 1px solid var(--line); }
+  .live-side .now-playing { margin-top: var(--sp-5); padding-top: 0; border-top: 0; }
+}
+@media (min-width: 1560px) {
+  .live-grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: var(--sp-10); align-items: start; }
+  #preview, .live-stage .v3d-host { height: clamp(360px, calc(100vh - 230px), 900px); }
+  .live-side { position: sticky; top: var(--sp-6); margin-top: 0; }
+  .live-grid:not(:has(> .live-side > :not([hidden]))) { grid-template-columns: minmax(0, 1fr); }
+  .live-side .music { display: block; }
+  .live-side .music-toggle { border-bottom: 1px solid var(--line); }
+  .live-side .now-playing { margin-top: var(--sp-5); padding-top: 0; border-top: 0; }
+}
+@media (min-width: 1200px) {
+  .quick-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 48px; align-items: start; }
+  .quick-right { position: sticky; top: 0; }
+}
+
+/* ------------------------------------------------------------ phones and narrow windows */
+@media (max-width: 899px) {
+  /* the top bar: brand, connection, language, Settings; the project on a line of its own under them */
+  .sidebar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) var(--gutter) 10px;
+    background: var(--surface); border-bottom: 1px solid var(--line); margin-bottom: var(--sp-4);
+  }
+  /* the connection, language and Settings sit in the top bar's first row; without a connection (down, or
+     reconnecting) the connection says so in words, on a row of its own under the project */
+  .side-foot { display: contents; }
+  .sidebar .conn { margin-left: auto; }
+  .sidebar .conn:is([data-state="down"], [data-state="polling"]) { order: 4; flex-basis: 100%; margin-left: 0; color: var(--text); }
+  .sidebar .conn:is([data-state="down"], [data-state="polling"]) #connText {
+    position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto;
+  }
+  .sidebar .conn:is([data-state="down"], [data-state="polling"]) ~ #langBtn { margin-left: auto; }
+  .sidebar #langBtn { min-height: var(--tap); }
+  /* the tabs: a bar at the very bottom, the brightness dock right above it */
+  .nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 21;
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .nav-link {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    min-height: 58px; padding: 0 2px; color: var(--dim); font-weight: 500; font-size: var(--fs-13); letter-spacing: -0.01em; line-height: 1.15; text-align: center;
+    border-top: 2px solid transparent;
+  }
+  .nav-link .ic { width: 20px; height: 20px; }
+  .nav-link[aria-current="page"] { color: var(--text); border-top-color: var(--accent); }
+  .nav-link[aria-current="page"] .ic { color: var(--accent); }
+  .sidebar .dock { bottom: calc(59px + env(safe-area-inset-bottom, 0px)); padding-bottom: 10px; }   /* right on the tab bar (58px + its line) */
+  body { padding-bottom: calc(220px + env(safe-area-inset-bottom, 0px)); }
+  main { padding-top: 0; }
+  .view-head { margin-bottom: var(--sp-4); min-height: calc(var(--tap) + var(--sp-3) + 1px); }
+  .head-actions { margin-left: 0; width: 100%; }
+  .head-actions .btn { flex: 1 1 0; }
+  .editor-sub { display: none; }
+  .live-side { margin-top: var(--sp-6); }
+  /* Editor on a phone: the studio gets the whole height between the header and the tab bar (like the old
+     fullscreen studio); brightness/Calm/Turn off stay one tap away on the other tabs */
+  html[data-view="editor"] .sidebar .dock { display: none; }
+  html[data-view="editor"] body { padding-bottom: calc(59px + env(safe-area-inset-bottom, 0px)); }
+  .view-editor .view-head { margin-bottom: 10px; }
+  .editor-studio:not([hidden]) {
+    height: calc(100dvh - 250px - env(safe-area-inset-bottom, 0px)); min-height: 380px; margin: 0 calc(var(--gutter) * -1);
+  }
+}
+
+@media (max-width: 899px) {                /* a narrow window of its own: no bars above or below */
+  body.is-pop main { padding-top: var(--sp-3); }
+  body.is-pop .editor-studio:not([hidden]) { height: calc(100dvh - 80px); }
+}
+
+/* the project's state in the switcher: 13 px Inter (12 px only for mono capitals); "on the lights" is a red dot, the
+   words stay --text (projects.css draws the rest of the switcher) */
+.sidebar .proj-state { font-size: var(--fs-13); }
+#projMenu .proj-tag { font-size: var(--fs-12); letter-spacing: var(--track-caps); }
+#projMenu .proj-tag.is-on { color: var(--text); }
+#projMenu .proj-tag.is-on::before { /* a status dot */ content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: var(--accent); vertical-align: 1px; }
+@media (min-width: 900px) {
+  /* brightness in the sidebar: the tag and the number, no scale marks (no room for them at 200 px) */
+  .sidebar .dock-bright .rng-marks { display: none; }
+  .sidebar .dock-bright .rng { height: 36px; }
+}
+
+/* the folded rail on a short screen (1280 x 800): tighter rows and a shorter brightness slider, so the gear stays in view */
+@media (min-width: 900px) and (max-height: 880px) {
+  body.rail .sidebar { padding-top: var(--sp-3); padding-bottom: 10px; gap: var(--sp-2); }
+  body.rail .nav-link { min-height: 34px; }
+  body.rail .dock-bright input[type="range"] { height: 84px; }
+  body.rail .sidebar .btn-power, body.rail .sidebar .btn-calm { min-height: 32px; }
+}
+
+/* an app window of its own (manifest.webmanifest, open-room-lights.cmd; appwindow.js): the page is the whole window,
+   so no rubber-band scrolling or pull-to-refresh at its edges. A file dragged over the page: a red frame (it imports). */
+@media (display-mode: standalone), (display-mode: window-controls-overlay) {
+  html, body { overscroll-behavior: none; }
+}
+html.is-file-over body { outline: 3px solid var(--accent); outline-offset: -3px; }

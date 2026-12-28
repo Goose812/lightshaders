@@ -1,0 +1,1887 @@
+{
+ "version": 1,
+ "palettes": [
+  {
+   "id": "p-acid",
+   "name": "Acid green",
+   "kind": "color",
+   "color": "#a8ff1f"
+  },
+  {
+   "id": "p-blue",
+   "name": "Deep blue",
+   "kind": "color",
+   "color": "#1e3cff"
+  },
+  {
+   "id": "p-pink",
+   "name": "Hot pink",
+   "kind": "color",
+   "color": "#ff2b8b"
+  },
+  {
+   "id": "p-amber",
+   "name": "Amber",
+   "kind": "color",
+   "color": "#ff8a1f"
+  },
+  {
+   "id": "p-violet",
+   "name": "Violet",
+   "kind": "color",
+   "color": "#7a1fff"
+  },
+  {
+   "id": "p-white",
+   "name": "Warm white",
+   "kind": "color",
+   "color": "#ffd9a8"
+  },
+  {
+   "id": "p-dj",
+   "name": "The DJ",
+   "kind": "position",
+   "aim": [
+    5.0,
+    0.95,
+    1.8
+   ]
+  },
+  {
+   "id": "p-floor",
+   "name": "Middle of the floor",
+   "kind": "position",
+   "aim": [
+    5.0,
+    5.2,
+    3.6
+   ]
+  },
+  {
+   "id": "p-bar",
+   "name": "The bar",
+   "kind": "position",
+   "aim": [
+    8.75,
+    6.2,
+    2.4
+   ]
+  },
+  {
+   "id": "p-up",
+   "name": "Up in the haze",
+   "kind": "position",
+   "aim": [
+    5.0,
+    4.4,
+    0.2
+   ]
+  },
+  {
+   "id": "p-round",
+   "name": "Round the floor (spots)",
+   "kind": "position",
+   "aim": {
+    "path": "circle",
+    "at": [
+     5.0,
+     5.2,
+     3.6
+    ],
+    "size": [
+     2.6,
+     1.6
+    ],
+    "time": 12,
+    "spread": 1
+   }
+  },
+  {
+   "id": "p-front",
+   "name": "Round the front (washes)",
+   "kind": "position",
+   "aim": {
+    "path": "circle",
+    "at": [
+     5.0,
+     3.6,
+     3.6
+    ],
+    "size": [
+     2.6,
+     0.9
+    ],
+    "time": 12,
+    "spread": 1
+   }
+  }
+ ],
+ "looks": [
+  {
+   "id": "l-doors",
+   "name": "Doors",
+   "fade": 4,
+   "items": [
+    {
+     "mac": "n-demopar1",
+     "output": 1,
+     "level": 0.35,
+     "use": {
+      "color": "p-amber"
+     }
+    },
+    {
+     "mac": "n-demopar2",
+     "output": 1,
+     "level": 0.35,
+     "use": {
+      "color": "p-amber"
+     }
+    },
+    {
+     "mac": "n-demopar3",
+     "output": 1,
+     "level": 0.35,
+     "use": {
+      "color": "p-amber"
+     }
+    },
+    {
+     "mac": "n-demopar4",
+     "output": 1,
+     "level": 0.35,
+     "use": {
+      "color": "p-amber"
+     }
+    },
+    {
+     "mac": "n-demouplight1",
+     "output": 1,
+     "level": 0.6,
+     "use": {
+      "color": "p-amber"
+     }
+    },
+    {
+     "mac": "n-demouplight2",
+     "output": 1,
+     "level": 0.6,
+     "use": {
+      "color": "p-amber"
+     }
+    },
+    {
+     "mac": "n-demouplight3",
+     "output": 1,
+     "level": 0.6,
+     "use": {
+      "color": "p-amber"
+     }
+    },
+    {
+     "mac": "n-demouplight4",
+     "output": 1,
+     "level": 0.6,
+     "use": {
+      "color": "p-amber"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 1,
+     "level": 0.15,
+     "use": {
+      "color": "p-amber"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 2,
+     "level": 0.15,
+     "use": {
+      "color": "p-amber"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 3,
+     "level": 0.15,
+     "use": {
+      "color": "p-amber"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 4,
+     "level": 0.15,
+     "use": {
+      "color": "p-amber"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 5,
+     "level": 0.15,
+     "use": {
+      "color": "p-amber"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 6,
+     "level": 0.15,
+     "use": {
+      "color": "p-amber"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 7,
+     "level": 0.15,
+     "use": {
+      "color": "p-amber"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 8,
+     "level": 0.15,
+     "use": {
+      "color": "p-amber"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 1,
+     "level": 0.2,
+     "use": {
+      "color": "p-pink"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 2,
+     "level": 0.2,
+     "use": {
+      "color": "p-pink"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 3,
+     "level": 0.2,
+     "use": {
+      "color": "p-pink"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 4,
+     "level": 0.2,
+     "use": {
+      "color": "p-pink"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 5,
+     "level": 0.2,
+     "use": {
+      "color": "p-pink"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 6,
+     "level": 0.2,
+     "use": {
+      "color": "p-pink"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 7,
+     "level": 0.2,
+     "use": {
+      "color": "p-pink"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 8,
+     "level": 0.2,
+     "use": {
+      "color": "p-pink"
+     }
+    },
+    {
+     "mac": "v-demo-booth",
+     "output": 1,
+     "level": 0.5,
+     "use": {
+      "color": "p-amber"
+     }
+    },
+    {
+     "mac": "v-demo-booth",
+     "output": 2,
+     "level": 0.5,
+     "use": {
+      "color": "p-amber"
+     }
+    },
+    {
+     "mac": "v-demo-booth",
+     "output": 3,
+     "level": 0.5,
+     "use": {
+      "color": "p-amber"
+     }
+    },
+    {
+     "mac": "v-demo-booth",
+     "output": 4,
+     "level": 0.5,
+     "use": {
+      "color": "p-amber"
+     }
+    },
+    {
+     "mac": "n-demobar0",
+     "output": 1,
+     "level": 0.9,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "n-demospot1",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demospot2",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demospot3",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demospot4",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demowash1",
+     "output": 1,
+     "level": 0.4,
+     "aim": [
+      2.0,
+      3.4,
+      3.6
+     ],
+     "use": {
+      "color": "p-amber"
+     }
+    },
+    {
+     "mac": "n-demowash2",
+     "output": 1,
+     "level": 0.4,
+     "aim": [
+      4.2,
+      6.9,
+      3.6
+     ],
+     "use": {
+      "color": "p-amber"
+     }
+    },
+    {
+     "mac": "n-demowash3",
+     "output": 1,
+     "level": 0.4,
+     "aim": [
+      5.8,
+      3.4,
+      3.6
+     ],
+     "use": {
+      "color": "p-amber"
+     }
+    },
+    {
+     "mac": "n-demowash4",
+     "output": 1,
+     "level": 0.4,
+     "aim": [
+      7.6,
+      6.9,
+      3.6
+     ],
+     "use": {
+      "color": "p-amber"
+     }
+    },
+    {
+     "mac": "n-demobeam1",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demobeam2",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demoblinder1",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demoblinder2",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demostrobe1",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demostrobe2",
+     "output": 1,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "id": "l-warm-up",
+   "name": "Warm-up",
+   "fade": 5,
+   "items": [
+    {
+     "mac": "n-demopar1",
+     "output": 1,
+     "level": 0.3,
+     "use": {
+      "color": "p-violet"
+     }
+    },
+    {
+     "mac": "n-demopar2",
+     "output": 1,
+     "level": 0.3,
+     "use": {
+      "color": "p-violet"
+     }
+    },
+    {
+     "mac": "n-demopar3",
+     "output": 1,
+     "level": 0.3,
+     "use": {
+      "color": "p-violet"
+     }
+    },
+    {
+     "mac": "n-demopar4",
+     "output": 1,
+     "level": 0.3,
+     "use": {
+      "color": "p-violet"
+     }
+    },
+    {
+     "mac": "n-demouplight1",
+     "output": 1,
+     "level": 0.9,
+     "use": {
+      "color": "p-violet"
+     }
+    },
+    {
+     "mac": "n-demouplight2",
+     "output": 1,
+     "level": 0.9,
+     "use": {
+      "color": "p-violet"
+     }
+    },
+    {
+     "mac": "n-demouplight3",
+     "output": 1,
+     "level": 0.9,
+     "use": {
+      "color": "p-violet"
+     }
+    },
+    {
+     "mac": "n-demouplight4",
+     "output": 1,
+     "level": 0.9,
+     "use": {
+      "color": "p-violet"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 1,
+     "level": 0.4,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 2,
+     "level": 0.4,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 3,
+     "level": 0.4,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 4,
+     "level": 0.4,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 5,
+     "level": 0.4,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 6,
+     "level": 0.4,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 7,
+     "level": 0.4,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 8,
+     "level": 0.4,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 1,
+     "level": 0.6,
+     "use": {
+      "color": "p-violet"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 2,
+     "level": 0.6,
+     "use": {
+      "color": "p-violet"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 3,
+     "level": 0.6,
+     "use": {
+      "color": "p-violet"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 4,
+     "level": 0.6,
+     "use": {
+      "color": "p-violet"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 5,
+     "level": 0.6,
+     "use": {
+      "color": "p-violet"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 6,
+     "level": 0.6,
+     "use": {
+      "color": "p-violet"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 7,
+     "level": 0.6,
+     "use": {
+      "color": "p-violet"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 8,
+     "level": 0.6,
+     "use": {
+      "color": "p-violet"
+     }
+    },
+    {
+     "mac": "v-demo-booth",
+     "output": 1,
+     "level": 0.8,
+     "use": {
+      "color": "p-pink"
+     }
+    },
+    {
+     "mac": "v-demo-booth",
+     "output": 2,
+     "level": 0.8,
+     "use": {
+      "color": "p-pink"
+     }
+    },
+    {
+     "mac": "v-demo-booth",
+     "output": 3,
+     "level": 0.8,
+     "use": {
+      "color": "p-pink"
+     }
+    },
+    {
+     "mac": "v-demo-booth",
+     "output": 4,
+     "level": 0.8,
+     "use": {
+      "color": "p-pink"
+     }
+    },
+    {
+     "mac": "n-demobar0",
+     "output": 1,
+     "level": 0.8,
+     "use": {
+      "color": "p-amber"
+     }
+    },
+    {
+     "mac": "n-demospot1",
+     "output": 1,
+     "level": 0.5,
+     "use": {
+      "color": "p-blue",
+      "position": "p-dj"
+     }
+    },
+    {
+     "mac": "n-demospot2",
+     "output": 1,
+     "level": 0.5,
+     "use": {
+      "color": "p-blue",
+      "position": "p-dj"
+     }
+    },
+    {
+     "mac": "n-demospot3",
+     "output": 1,
+     "level": 0.5,
+     "use": {
+      "color": "p-blue",
+      "position": "p-dj"
+     }
+    },
+    {
+     "mac": "n-demospot4",
+     "output": 1,
+     "level": 0.5,
+     "use": {
+      "color": "p-blue",
+      "position": "p-dj"
+     }
+    },
+    {
+     "mac": "n-demowash1",
+     "output": 1,
+     "level": 0.5,
+     "use": {
+      "color": "p-violet",
+      "position": "p-front"
+     }
+    },
+    {
+     "mac": "n-demowash2",
+     "output": 1,
+     "level": 0.5,
+     "use": {
+      "color": "p-violet",
+      "position": "p-front"
+     }
+    },
+    {
+     "mac": "n-demowash3",
+     "output": 1,
+     "level": 0.5,
+     "use": {
+      "color": "p-violet",
+      "position": "p-front"
+     }
+    },
+    {
+     "mac": "n-demowash4",
+     "output": 1,
+     "level": 0.5,
+     "use": {
+      "color": "p-violet",
+      "position": "p-front"
+     }
+    },
+    {
+     "mac": "n-demobeam1",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demobeam2",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demoblinder1",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demoblinder2",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demostrobe1",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demostrobe2",
+     "output": 1,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "id": "l-peak",
+   "name": "Peak",
+   "fade": 1,
+   "items": [
+    {
+     "mac": "n-demopar1",
+     "output": 1,
+     "level": 0.8,
+     "use": {
+      "color": "p-pink"
+     }
+    },
+    {
+     "mac": "n-demopar2",
+     "output": 1,
+     "level": 0.8,
+     "use": {
+      "color": "p-pink"
+     }
+    },
+    {
+     "mac": "n-demopar3",
+     "output": 1,
+     "level": 0.8,
+     "use": {
+      "color": "p-pink"
+     }
+    },
+    {
+     "mac": "n-demopar4",
+     "output": 1,
+     "level": 0.8,
+     "use": {
+      "color": "p-pink"
+     }
+    },
+    {
+     "mac": "n-demouplight1",
+     "output": 1,
+     "level": 1,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "n-demouplight2",
+     "output": 1,
+     "level": 1,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "n-demouplight3",
+     "output": 1,
+     "level": 1,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "n-demouplight4",
+     "output": 1,
+     "level": 1,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 1,
+     "level": 1,
+     "use": {
+      "color": "p-acid"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 2,
+     "level": 1,
+     "use": {
+      "color": "p-acid"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 3,
+     "level": 1,
+     "use": {
+      "color": "p-acid"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 4,
+     "level": 1,
+     "use": {
+      "color": "p-acid"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 5,
+     "level": 1,
+     "use": {
+      "color": "p-acid"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 6,
+     "level": 1,
+     "use": {
+      "color": "p-acid"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 7,
+     "level": 1,
+     "use": {
+      "color": "p-acid"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 8,
+     "level": 1,
+     "use": {
+      "color": "p-acid"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 1,
+     "level": 1,
+     "use": {
+      "color": "p-pink"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 2,
+     "level": 1,
+     "use": {
+      "color": "p-pink"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 3,
+     "level": 1,
+     "use": {
+      "color": "p-pink"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 4,
+     "level": 1,
+     "use": {
+      "color": "p-pink"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 5,
+     "level": 1,
+     "use": {
+      "color": "p-pink"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 6,
+     "level": 1,
+     "use": {
+      "color": "p-pink"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 7,
+     "level": 1,
+     "use": {
+      "color": "p-pink"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 8,
+     "level": 1,
+     "use": {
+      "color": "p-pink"
+     }
+    },
+    {
+     "mac": "v-demo-booth",
+     "output": 1,
+     "level": 1,
+     "use": {
+      "color": "p-acid"
+     }
+    },
+    {
+     "mac": "v-demo-booth",
+     "output": 2,
+     "level": 1,
+     "use": {
+      "color": "p-acid"
+     }
+    },
+    {
+     "mac": "v-demo-booth",
+     "output": 3,
+     "level": 1,
+     "use": {
+      "color": "p-acid"
+     }
+    },
+    {
+     "mac": "v-demo-booth",
+     "output": 4,
+     "level": 1,
+     "use": {
+      "color": "p-acid"
+     }
+    },
+    {
+     "mac": "n-demobar0",
+     "output": 1,
+     "level": 0.6,
+     "use": {
+      "color": "p-pink"
+     }
+    },
+    {
+     "mac": "n-demospot1",
+     "output": 1,
+     "level": 1,
+     "use": {
+      "color": "p-white",
+      "position": "p-round"
+     }
+    },
+    {
+     "mac": "n-demospot2",
+     "output": 1,
+     "level": 1,
+     "use": {
+      "color": "p-white",
+      "position": "p-round"
+     }
+    },
+    {
+     "mac": "n-demospot3",
+     "output": 1,
+     "level": 1,
+     "use": {
+      "color": "p-white",
+      "position": "p-round"
+     }
+    },
+    {
+     "mac": "n-demospot4",
+     "output": 1,
+     "level": 1,
+     "use": {
+      "color": "p-white",
+      "position": "p-round"
+     }
+    },
+    {
+     "mac": "n-demowash1",
+     "output": 1,
+     "level": 1,
+     "use": {
+      "color": "p-blue",
+      "position": "p-front"
+     }
+    },
+    {
+     "mac": "n-demowash2",
+     "output": 1,
+     "level": 1,
+     "use": {
+      "color": "p-blue",
+      "position": "p-front"
+     }
+    },
+    {
+     "mac": "n-demowash3",
+     "output": 1,
+     "level": 1,
+     "use": {
+      "color": "p-blue",
+      "position": "p-front"
+     }
+    },
+    {
+     "mac": "n-demowash4",
+     "output": 1,
+     "level": 1,
+     "use": {
+      "color": "p-blue",
+      "position": "p-front"
+     }
+    },
+    {
+     "mac": "n-demobeam1",
+     "output": 1,
+     "level": 1,
+     "use": {
+      "color": "p-acid",
+      "position": "p-up"
+     }
+    },
+    {
+     "mac": "n-demobeam2",
+     "output": 1,
+     "level": 1,
+     "use": {
+      "color": "p-acid",
+      "position": "p-up"
+     }
+    },
+    {
+     "mac": "n-demoblinder1",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demoblinder2",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demostrobe1",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demostrobe2",
+     "output": 1,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "id": "l-breakdown",
+   "name": "Breakdown",
+   "fade": 6,
+   "items": [
+    {
+     "mac": "n-demopar1",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demopar2",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demopar3",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demopar4",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demouplight1",
+     "output": 1,
+     "level": 0.35,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "n-demouplight2",
+     "output": 1,
+     "level": 0.35,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "n-demouplight3",
+     "output": 1,
+     "level": 0.35,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "n-demouplight4",
+     "output": 1,
+     "level": 0.35,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 1,
+     "level": 0.1,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 2,
+     "level": 0.1,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 3,
+     "level": 0.1,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 4,
+     "level": 0.1,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 5,
+     "level": 0.1,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 6,
+     "level": 0.1,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 7,
+     "level": 0.1,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 8,
+     "level": 0.1,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 1,
+     "level": 0.3,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 2,
+     "level": 0.3,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 3,
+     "level": 0.3,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 4,
+     "level": 0.3,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 5,
+     "level": 0.3,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 6,
+     "level": 0.3,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 7,
+     "level": 0.3,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 8,
+     "level": 0.3,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-booth",
+     "output": 1,
+     "level": 0.4,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-booth",
+     "output": 2,
+     "level": 0.4,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-booth",
+     "output": 3,
+     "level": 0.4,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "v-demo-booth",
+     "output": 4,
+     "level": 0.4,
+     "use": {
+      "color": "p-blue"
+     }
+    },
+    {
+     "mac": "n-demobar0",
+     "output": 1,
+     "level": 0.5,
+     "use": {
+      "color": "p-amber"
+     }
+    },
+    {
+     "mac": "n-demospot1",
+     "output": 1,
+     "level": 0.8,
+     "use": {
+      "color": "p-blue",
+      "position": "p-up"
+     }
+    },
+    {
+     "mac": "n-demospot2",
+     "output": 1,
+     "level": 0.8,
+     "use": {
+      "color": "p-blue",
+      "position": "p-up"
+     }
+    },
+    {
+     "mac": "n-demospot3",
+     "output": 1,
+     "level": 0.8,
+     "use": {
+      "color": "p-blue",
+      "position": "p-up"
+     }
+    },
+    {
+     "mac": "n-demospot4",
+     "output": 1,
+     "level": 0.8,
+     "use": {
+      "color": "p-blue",
+      "position": "p-up"
+     }
+    },
+    {
+     "mac": "n-demowash1",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demowash2",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demowash3",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demowash4",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demobeam1",
+     "output": 1,
+     "level": 0.7,
+     "use": {
+      "color": "p-violet",
+      "position": "p-up"
+     }
+    },
+    {
+     "mac": "n-demobeam2",
+     "output": 1,
+     "level": 0.7,
+     "use": {
+      "color": "p-violet",
+      "position": "p-up"
+     }
+    },
+    {
+     "mac": "n-demoblinder1",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demoblinder2",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demostrobe1",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demostrobe2",
+     "output": 1,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "id": "l-lights-up",
+   "name": "House lights",
+   "fade": 5,
+   "items": [
+    {
+     "mac": "n-demopar1",
+     "output": 1,
+     "level": 1,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "n-demopar2",
+     "output": 1,
+     "level": 1,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "n-demopar3",
+     "output": 1,
+     "level": 1,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "n-demopar4",
+     "output": 1,
+     "level": 1,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "n-demouplight1",
+     "output": 1,
+     "level": 1,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "n-demouplight2",
+     "output": 1,
+     "level": 1,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "n-demouplight3",
+     "output": 1,
+     "level": 1,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "n-demouplight4",
+     "output": 1,
+     "level": 1,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 1,
+     "level": 0.8,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 2,
+     "level": 0.8,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 3,
+     "level": 0.8,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 4,
+     "level": 0.8,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 5,
+     "level": 0.8,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 6,
+     "level": 0.8,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 7,
+     "level": 0.8,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "v-demo-ceiling-tubes",
+     "output": 8,
+     "level": 0.8,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 1,
+     "level": 0.4,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 2,
+     "level": 0.4,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 3,
+     "level": 0.4,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 4,
+     "level": 0.4,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 5,
+     "level": 0.4,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 6,
+     "level": 0.4,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 7,
+     "level": 0.4,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "v-demo-dj-wall",
+     "output": 8,
+     "level": 0.4,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "v-demo-booth",
+     "output": 1,
+     "level": 0.4,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "v-demo-booth",
+     "output": 2,
+     "level": 0.4,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "v-demo-booth",
+     "output": 3,
+     "level": 0.4,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "v-demo-booth",
+     "output": 4,
+     "level": 0.4,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "n-demobar0",
+     "output": 1,
+     "level": 1,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "n-demospot1",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demospot2",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demospot3",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demospot4",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demowash1",
+     "output": 1,
+     "level": 1,
+     "aim": [
+      2.0,
+      3.4,
+      3.6
+     ],
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "n-demowash2",
+     "output": 1,
+     "level": 1,
+     "aim": [
+      4.2,
+      6.9,
+      3.6
+     ],
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "n-demowash3",
+     "output": 1,
+     "level": 1,
+     "aim": [
+      5.8,
+      3.4,
+      3.6
+     ],
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "n-demowash4",
+     "output": 1,
+     "level": 1,
+     "aim": [
+      7.6,
+      6.9,
+      3.6
+     ],
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "n-demobeam1",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demobeam2",
+     "output": 1,
+     "level": 0
+    },
+    {
+     "mac": "n-demoblinder1",
+     "output": 1,
+     "level": 0.3,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "n-demoblinder2",
+     "output": 1,
+     "level": 0.3,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "n-demostrobe1",
+     "output": 1,
+     "level": 0.3,
+     "use": {
+      "color": "p-white"
+     }
+    },
+    {
+     "mac": "n-demostrobe2",
+     "output": 1,
+     "level": 0.3,
+     "use": {
+      "color": "p-white"
+     }
+    }
+   ]
+  }
+ ],
+ "lists": [
+  {
+   "id": "x-night",
+   "name": "Night",
+   "mix": "latest",
+   "loop": false,
+   "cues": [
+    {
+     "id": "y-1",
+     "look": "l-doors",
+     "name": "Doors"
+    },
+    {
+     "id": "y-2",
+     "look": "l-warm-up",
+     "name": "Warm-up"
+    },
+    {
+     "id": "y-3",
+     "look": "l-peak",
+     "name": "Peak"
+    },
+    {
+     "id": "y-4",
+     "look": "l-breakdown",
+     "name": "Breakdown"
+    },
+    {
+     "id": "y-5",
+     "look": "l-peak",
+     "name": "Peak again"
+    },
+    {
+     "id": "y-6",
+     "look": "l-lights-up",
+     "name": "House lights"
+    }
+   ],
+   "ahead": true
+  }
+ ],
+ "pages": [
+  {
+   "id": "g-club",
+   "name": "Club",
+   "slots": [
+    {
+     "list": "x-night"
+    },
+    {
+     "look": "l-lights-up"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  }
+ ]
+}

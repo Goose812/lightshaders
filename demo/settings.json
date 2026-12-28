@@ -1,0 +1,21 @@
+{
+ "calm": {
+  "on": false,
+  "times": []
+ },
+ "strobe_limit": {
+  "on": true,
+  "per_second": 3
+ },
+ "location": {
+  "name": "Stockholm",
+  "lat": 59.33,
+  "lon": 18.07
+ },
+ "price_area": "SE3",
+ "night": {
+  "on": true,
+  "start": "22:00",
+  "end": "08:00"
+ }
+}

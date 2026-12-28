@@ -1,0 +1,5823 @@
+{
+ "custom": [
+  {
+   "id": "demo-doors",
+   "name": "Doors Open",
+   "description": "A warm, slow glow that wanders through the room.",
+   "kind": "music",
+   "scene": "graph",
+   "source": "fixed",
+   "colors": [
+    "#ff7a2b",
+    "#ff3d1f",
+    "#ffb35c"
+   ],
+   "speed": 63,
+   "energy": 50,
+   "audio": false,
+   "genres": [],
+   "tags": [
+    "yours",
+    "nodes",
+    "code"
+   ],
+   "builtin": false,
+   "calm_safe": true,
+   "graph": {
+    "version": 1,
+    "nodes": [
+     {
+      "id": "c",
+      "type": "code",
+      "x": 40,
+      "y": 40,
+      "params": {
+       "source": "// embers: two warm colours, brighter and darker in slow patches\nfloat3 main(float3 pos, float time)\n{\n    float n = noise(float3(pos.x * 0.35, pos.y * 0.35, time * 0.12));\n    float3 warm = lerp(float3(1.0, 0.16, 0.03), float3(1.0, 0.46, 0.12), n);\n    return warm * (0.45 + 0.55 * smoothstep(0.25, 0.8, n));\n}\n"
+      }
+     },
+     {
+      "id": "out",
+      "type": "output",
+      "x": 620,
+      "y": 40,
+      "params": {
+       "space": "world",
+       "origin": "custom",
+       "origin_xyz": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "c",
+       "result"
+      ],
+      "to": [
+       "out",
+       "color"
+      ]
+     }
+    ]
+   },
+   "by": "Lightshaders"
+  },
+  {
+   "id": "demo-acid-line",
+   "name": "Acid Line",
+   "description": "Lines of light run along the tubes from the DJ out over the floor.",
+   "kind": "music",
+   "scene": "graph",
+   "source": "fixed",
+   "colors": [
+    "#b6ff1f",
+    "#3dff6b",
+    "#f4ffd0"
+   ],
+   "speed": 63,
+   "energy": 50,
+   "audio": false,
+   "genres": [],
+   "tags": [
+    "yours",
+    "nodes",
+    "code",
+    "tubes"
+   ],
+   "builtin": false,
+   "calm_safe": true,
+   "graph": {
+    "version": 1,
+    "nodes": [
+     {
+      "id": "c",
+      "type": "code",
+      "x": 40,
+      "y": 40,
+      "params": {
+       "source": "// one line on each side of the room, half a lap apart; a lap takes 4 beats\nfloat3 main(float3 pos, float beats)\n{\n    float side = pos.x > 5.0 ? 0.5 : 0.0;\n    float run = frac(beats * 0.25 + side - (pos.y - 3.0) / 4.0);\n    float tail = pow(1.0 - run, 5.0) * smoothstep(0.0, 0.04, run);\n    float3 acid = lerp(float3(0.10, 0.95, 0.12), float3(0.72, 1.0, 0.06), tail);\n    return acid * (0.05 + 0.95 * tail);\n}\n"
+      }
+     },
+     {
+      "id": "out",
+      "type": "output",
+      "x": 620,
+      "y": 40,
+      "params": {
+       "space": "world",
+       "origin": "custom",
+       "origin_xyz": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "c",
+       "result"
+      ],
+      "to": [
+       "out",
+       "color"
+      ]
+     }
+    ]
+   },
+   "by": "Lightshaders"
+  },
+  {
+   "id": "demo-four-floor",
+   "name": "Four on the Floor",
+   "description": "A soft push from the DJ booth on every beat.",
+   "kind": "music",
+   "scene": "graph",
+   "source": "fixed",
+   "colors": [
+    "#ff1f6b",
+    "#7a1fff",
+    "#1f2bff"
+   ],
+   "speed": 63,
+   "energy": 50,
+   "audio": false,
+   "genres": [],
+   "tags": [
+    "yours",
+    "nodes",
+    "code"
+   ],
+   "builtin": false,
+   "calm_safe": true,
+   "graph": {
+    "version": 1,
+    "nodes": [
+     {
+      "id": "c",
+      "type": "code",
+      "x": 40,
+      "y": 40,
+      "params": {
+       "source": "// each beat leaves the booth and reaches the back of the room a third of a beat later\nfloat3 main(float3 pos, float beats)\n{\n    float d = length(pos.xy - float2(5.0, 1.2));\n    float push = exp(-3.0 * frac(beats - d * 0.05));\n    float3 c = lerp(float3(1.0, 0.05, 0.28), float3(0.20, 0.06, 1.0), saturate(d / 6.0));\n    return c * (0.10 + 0.90 * push);\n}\n"
+      }
+     },
+     {
+      "id": "out",
+      "type": "output",
+      "x": 620,
+      "y": 40,
+      "params": {
+       "space": "world",
+       "origin": "custom",
+       "origin_xyz": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "c",
+       "result"
+      ],
+      "to": [
+       "out",
+       "color"
+      ]
+     }
+    ]
+   },
+   "by": "Lightshaders"
+  },
+  {
+   "id": "demo-level-wall",
+   "name": "Level Meters",
+   "description": "The tubes behind the DJ as level meters that jump with the beat.",
+   "kind": "music",
+   "scene": "graph",
+   "source": "fixed",
+   "colors": [
+    "#00e1ff",
+    "#7a3dff",
+    "#ff2b8b"
+   ],
+   "speed": 63,
+   "energy": 50,
+   "audio": false,
+   "genres": [],
+   "tags": [
+    "yours",
+    "nodes",
+    "code",
+    "tubes"
+   ],
+   "builtin": false,
+   "calm_safe": true,
+   "graph": {
+    "version": 1,
+    "nodes": [
+     {
+      "id": "c",
+      "type": "code",
+      "x": 40,
+      "y": 40,
+      "params": {
+       "source": "// up: 0 at the bottom of a tube, 1 at its top. Every tube has a level of its own\nfloat3 main(float3 pos, float beats)\n{\n    float up = saturate((2.3 - pos.z) / 1.7);\n    float own = noise(float2(round(pos.x / 0.7) * 3.7, beats * 0.5));\n    float level = 0.15 + 0.85 * own * (0.74 + 0.26 * exp(-3.0 * frac(beats)));\n    float lit = smoothstep(level + 0.2, level - 0.14, up);       // (a soft edge: a hard one makes single LEDs flash)\n    float3 c = up < 0.55 ? lerp(float3(0.0, 0.7, 1.0), float3(0.35, 0.12, 1.0), up / 0.55) : lerp(float3(0.35, 0.12, 1.0), float3(1.0, 0.08, 0.38), (up - 0.55) / 0.45);\n    return c * (0.03 + 0.97 * lit);\n}\n"
+      }
+     },
+     {
+      "id": "out",
+      "type": "output",
+      "x": 620,
+      "y": 40,
+      "params": {
+       "space": "world",
+       "origin": "custom",
+       "origin_xyz": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "c",
+       "result"
+      ],
+      "to": [
+       "out",
+       "color"
+      ]
+     }
+    ]
+   },
+   "by": "Lightshaders"
+  },
+  {
+   "id": "demo-booth-waves",
+   "name": "Booth Waves",
+   "description": "Waves cross the front of the booth: four lines of LEDs as a small screen.",
+   "kind": "music",
+   "scene": "graph",
+   "source": "fixed",
+   "colors": [
+    "#00d9ff",
+    "#ff2bd6",
+    "#1e3cff"
+   ],
+   "speed": 63,
+   "energy": 50,
+   "audio": false,
+   "genres": [],
+   "tags": [
+    "yours",
+    "nodes",
+    "code"
+   ],
+   "builtin": false,
+   "calm_safe": true,
+   "graph": {
+    "version": 1,
+    "nodes": [
+     {
+      "id": "c",
+      "type": "code",
+      "x": 40,
+      "y": 40,
+      "params": {
+       "source": "// two waves that lean different ways; where they meet it is bright\nfloat3 main(float3 pos, float beats)\n{\n    float a = sin(pos.x * 5.0 + pos.z * 6.0 - beats * PI * 0.5);\n    float b = sin(pos.x * 3.0 - pos.z * 9.0 + beats * PI * 0.25);\n    float w = saturate(0.5 + 0.28 * (a + b));\n    return lerp(float3(0.02, 0.06, 0.55), lerp(float3(0.0, 0.85, 1.0), float3(1.0, 0.12, 0.75), 0.5 + 0.5 * b), w * w) * (0.15 + 0.85 * w);\n}\n"
+      }
+     },
+     {
+      "id": "out",
+      "type": "output",
+      "x": 620,
+      "y": 40,
+      "params": {
+       "space": "world",
+       "origin": "custom",
+       "origin_xyz": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "c",
+       "result"
+      ],
+      "to": [
+       "out",
+       "color"
+      ]
+     }
+    ]
+   },
+   "by": "Lightshaders"
+  },
+  {
+   "id": "demo-uplight-climb",
+   "name": "Wall Colours",
+   "description": "The walls change colour every four beats, one light after another.",
+   "kind": "music",
+   "scene": "graph",
+   "source": "fixed",
+   "colors": [
+    "#7a1fff",
+    "#ff1f4b",
+    "#1f5bff"
+   ],
+   "speed": 63,
+   "energy": 50,
+   "audio": false,
+   "genres": [],
+   "tags": [
+    "yours",
+    "nodes",
+    "code"
+   ],
+   "builtin": false,
+   "calm_safe": true,
+   "graph": {
+    "version": 1,
+    "nodes": [
+     {
+      "id": "c",
+      "type": "code",
+      "x": 40,
+      "y": 40,
+      "params": {
+       "source": "// three colours in turn; the change runs from the DJ towards the door\nfloat3 wall(float i)\n{\n    float k = frac(i / 3.0);\n    return k < 0.2 ? float3(0.42, 0.04, 1.0) : k < 0.5 ? float3(1.0, 0.04, 0.16) : float3(0.05, 0.16, 1.0);\n}\nfloat3 main(float3 pos, float beats)\n{\n    float t = beats / 4.0 - pos.y * 0.12, i = floor(t);\n    return 0.9 * lerp(wall(i - 1.0), wall(i), smoothstep(0.0, 0.35, frac(t)));\n}\n"
+      }
+     },
+     {
+      "id": "out",
+      "type": "output",
+      "x": 620,
+      "y": 40,
+      "params": {
+       "space": "world",
+       "origin": "custom",
+       "origin_xyz": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "c",
+       "result"
+      ],
+      "to": [
+       "out",
+       "color"
+      ]
+     }
+    ]
+   },
+   "by": "Lightshaders"
+  },
+  {
+   "id": "demo-swell",
+   "name": "Blinder Swell",
+   "description": "Rises for 16 beats, then lets go. For the blinders and strobes: a slow swell, never a flash.",
+   "kind": "music",
+   "scene": "graph",
+   "source": "fixed",
+   "colors": [
+    "#ffd9a0",
+    "#fff1d6"
+   ],
+   "speed": 63,
+   "energy": 50,
+   "audio": false,
+   "genres": [],
+   "tags": [
+    "yours",
+    "nodes",
+    "code"
+   ],
+   "builtin": false,
+   "calm_safe": true,
+   "graph": {
+    "version": 1,
+    "nodes": [
+     {
+      "id": "c",
+      "type": "code",
+      "x": 40,
+      "y": 40,
+      "params": {
+       "source": "// dark for half of it, then faster and faster up; down again within two beats\nfloat3 main(float beats)\n{\n    float t = frac(beats / 16.0);\n    float up = pow(saturate((t - 0.5) / 0.5), 3.0), down = exp(-t * 16.0) * (1.0 - smoothstep(0.1, 0.2, t));\n    return float3(1.0, 0.72, 0.42) * 0.9 * max(up, down);\n}\n"
+      }
+     },
+     {
+      "id": "out",
+      "type": "output",
+      "x": 620,
+      "y": 40,
+      "params": {
+       "space": "world",
+       "origin": "custom",
+       "origin_xyz": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "c",
+       "result"
+      ],
+      "to": [
+       "out",
+       "color"
+      ]
+     }
+    ]
+   },
+   "by": "Lightshaders"
+  },
+  {
+   "id": "demo-heads-fan",
+   "name": "Heads: Fan",
+   "description": "The moving heads open and close like a fan while they nod over the floor.",
+   "kind": "music",
+   "scene": "graph",
+   "source": "fixed",
+   "colors": [
+    "#00c2ff",
+    "#1e3cff",
+    "#7af0ff"
+   ],
+   "speed": 63,
+   "energy": 50,
+   "audio": false,
+   "genres": [],
+   "tags": [
+    "yours",
+    "nodes",
+    "code",
+    "moving heads"
+   ],
+   "builtin": false,
+   "calm_safe": true,
+   "graph": {
+    "version": 1,
+    "nodes": [
+     {
+      "id": "c",
+      "type": "code",
+      "x": 40,
+      "y": 40,
+      "params": {
+       "source": "// blue at the back, cyan in front; a little brighter on the beat\nfloat3 main(float3 pos, float beats)\n{\n    float3 c = lerp(float3(0.06, 0.16, 1.0), float3(0.0, 0.85, 1.0), smoothstep(2.0, 5.5, pos.y));\n    return c * (0.70 + 0.30 * exp(-3.0 * frac(beats)));\n}\n"
+      }
+     },
+     {
+      "id": "where",
+      "type": "code",
+      "x": 40,
+      "y": 440,
+      "params": {
+       "source": "// pos is the head's own place. Those that hang aim at the floor, those on the stage at the ceiling\nfloat3 main(float3 pos, float beats)\n{\n    float slow = sin(beats * PI / 8.0);\n    float x = 5.0 + (pos.x - 5.0) * (0.95 + 0.55 * slow);\n    float y = 5.0 + 1.8 * sin(beats * PI / 8.0 + pos.y);\n    if (pos.y > 4.0) y = 3.6 + 0.9 * sin(beats * PI / 8.0 + pos.y);   // the second truss: towards the DJ, never straight under itself\n    return pos.z > 2.0 ? float3(5.0 + (pos.x - 5.0) * (0.2 - 0.9 * slow), 4.2 + 1.0 * sin(beats * PI / 8.0 + pos.y), 0.0) : float3(x, y, 3.6);\n}\n"
+      }
+     },
+     {
+      "id": "out",
+      "type": "output",
+      "x": 620,
+      "y": 40,
+      "params": {
+       "space": "world",
+       "origin": "custom",
+       "origin_xyz": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "id": "aim",
+      "type": "aim",
+      "x": 620,
+      "y": 340,
+      "params": {}
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "c",
+       "result"
+      ],
+      "to": [
+       "out",
+       "color"
+      ]
+     },
+     {
+      "from": [
+       "where",
+       "result"
+      ],
+      "to": [
+       "aim",
+       "point"
+      ]
+     }
+    ]
+   },
+   "by": "Lightshaders"
+  },
+  {
+   "id": "demo-heads-circle",
+   "name": "Heads: Circling",
+   "description": "The moving heads draw circles on the dance floor, each a little behind the one beside it.",
+   "kind": "music",
+   "scene": "graph",
+   "source": "fixed",
+   "colors": [
+    "#ff2bd6",
+    "#ff3d1f",
+    "#7a3dff"
+   ],
+   "speed": 63,
+   "energy": 50,
+   "audio": false,
+   "genres": [],
+   "tags": [
+    "yours",
+    "nodes",
+    "code",
+    "moving heads"
+   ],
+   "builtin": false,
+   "calm_safe": true,
+   "graph": {
+    "version": 1,
+    "nodes": [
+     {
+      "id": "c",
+      "type": "code",
+      "x": 40,
+      "y": 40,
+      "params": {
+       "source": "// pink and red, left and right\nfloat3 main(float3 pos)\n{\n    return lerp(float3(1.0, 0.10, 0.75), float3(1.0, 0.14, 0.05), smoothstep(2.0, 8.0, pos.x));\n}\n"
+      }
+     },
+     {
+      "id": "where",
+      "type": "code",
+      "x": 40,
+      "y": 440,
+      "params": {
+       "source": "// a lap takes 16 beats\nfloat3 main(float3 pos, float beats)\n{\n    float a = beats * PI / 8.0 + pos.x * 0.8 + pos.y * 0.5;\n    float2 at = float2(5.0 + 2.6 * cos(a), 5.2 + 1.7 * sin(a));\n    if (pos.y > 4.0) at.y = 3.6 + 0.9 * sin(a);                       // the second truss: towards the DJ, never straight under itself\n    if (pos.z > 2.0) at.y = 4.2 + 1.0 * sin(a);                       // from the stage: up between the trusses\n    return float3(at.x, at.y, pos.z > 2.0 ? 0.0 : 3.6);\n}\n"
+      }
+     },
+     {
+      "id": "out",
+      "type": "output",
+      "x": 620,
+      "y": 40,
+      "params": {
+       "space": "world",
+       "origin": "custom",
+       "origin_xyz": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "id": "aim",
+      "type": "aim",
+      "x": 620,
+      "y": 340,
+      "params": {}
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "c",
+       "result"
+      ],
+      "to": [
+       "out",
+       "color"
+      ]
+     },
+     {
+      "from": [
+       "where",
+       "result"
+      ],
+      "to": [
+       "aim",
+       "point"
+      ]
+     }
+    ]
+   },
+   "by": "Lightshaders"
+  },
+  {
+   "id": "demo-heads-haze",
+   "name": "Heads: In the Haze",
+   "description": "Slow blue and violet beams up into the haze, between the trusses. The washes rest.",
+   "kind": "music",
+   "scene": "graph",
+   "source": "fixed",
+   "colors": [
+    "#1e3cff",
+    "#7a1fff",
+    "#3d6bff"
+   ],
+   "speed": 63,
+   "energy": 50,
+   "audio": false,
+   "genres": [],
+   "tags": [
+    "yours",
+    "nodes",
+    "code",
+    "moving heads"
+   ],
+   "builtin": false,
+   "calm_safe": true,
+   "graph": {
+    "version": 1,
+    "nodes": [
+     {
+      "id": "c",
+      "type": "code",
+      "x": 40,
+      "y": 40,
+      "params": {
+       "source": "// the first truss blue, the stage violet, the second truss dark; it breathes over 16 beats\nfloat3 main(float3 pos, float beats)\n{\n    if (pos.y > 4.0) return float3(0.0, 0.0, 0.0);\n    float3 c = pos.z > 2.0 ? float3(0.42, 0.06, 1.0) : float3(0.05, 0.14, 1.0);\n    return c * (0.75 + 0.25 * sin(beats * PI / 8.0 + pos.x));\n}\n"
+      }
+     },
+     {
+      "id": "where",
+      "type": "code",
+      "x": 40,
+      "y": 440,
+      "params": {
+       "source": "// a line on the ceiling that opens and closes over 32 beats\nfloat3 main(float3 pos, float beats)\n{\n    if (pos.y > 4.0) return float3(pos.x, 3.6, 3.6);             // (dark, and ready for what comes next)\n    float slow = sin(beats * PI / 16.0);\n    return float3(5.0 + (pos.x - 5.0) * (0.55 + 0.45 * slow), 4.3 + 0.35 * sin(beats * PI / 16.0 + pos.x), 0.1);\n}\n"
+      }
+     },
+     {
+      "id": "out",
+      "type": "output",
+      "x": 620,
+      "y": 40,
+      "params": {
+       "space": "world",
+       "origin": "custom",
+       "origin_xyz": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     {
+      "id": "aim",
+      "type": "aim",
+      "x": 620,
+      "y": 340,
+      "params": {}
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "c",
+       "result"
+      ],
+      "to": [
+       "out",
+       "color"
+      ]
+     },
+     {
+      "from": [
+       "where",
+       "result"
+      ],
+      "to": [
+       "aim",
+       "point"
+      ]
+     }
+    ]
+   },
+   "by": "Lightshaders"
+  },
+  {
+   "id": "demo-bass-tide",
+   "name": "Bass Tide",
+   "description": "Light rises like a tide from one corner of the room: the more bass, the further it reaches, smoothed so it swells and eb",
+   "kind": "music",
+   "scene": "graph",
+   "source": "fixed",
+   "colors": [
+    "#1e3cff",
+    "#00c2ff",
+    "#7af0ff"
+   ],
+   "speed": 50,
+   "energy": 50,
+   "audio": false,
+   "genres": [],
+   "tags": [
+    "yours",
+    "nodes"
+   ],
+   "builtin": false,
+   "calm_safe": true,
+   "graph": {
+    "version": 1,
+    "nodes": [
+     {
+      "id": "music",
+      "type": "music",
+      "x": 40,
+      "y": 40,
+      "params": {}
+     },
+     {
+      "id": "sm",
+      "type": "smooth",
+      "x": 290,
+      "y": 40,
+      "params": {
+       "rise": 0.35,
+       "fall": 1.2
+      }
+     },
+     {
+      "id": "calm",
+      "type": "calm",
+      "x": 40,
+      "y": 268,
+      "params": {}
+     },
+     {
+      "id": "amt",
+      "type": "lerp",
+      "x": 290,
+      "y": 196,
+      "params": {
+       "a": 3.5,
+       "b": 2.0
+      }
+     },
+     {
+      "id": "reach0",
+      "type": "multiply",
+      "x": 540,
+      "y": 40,
+      "params": {}
+     },
+     {
+      "id": "reach",
+      "type": "add",
+      "x": 790,
+      "y": 40,
+      "params": {
+       "b": 1.0
+      }
+     },
+     {
+      "id": "d",
+      "type": "distance_to",
+      "x": 790,
+      "y": 172,
+      "params": {}
+     },
+     {
+      "id": "dd",
+      "type": "subtract",
+      "x": 1040,
+      "y": 40,
+      "params": {}
+     },
+     {
+      "id": "front",
+      "type": "smoothstep",
+      "x": 1290,
+      "y": 40,
+      "params": {
+       "min": 0.0,
+       "max": -0.5
+      }
+     },
+     {
+      "id": "lit",
+      "type": "multiply",
+      "x": 1540,
+      "y": 40,
+      "params": {
+       "b": 0.9
+      }
+     },
+     {
+      "id": "rb",
+      "type": "room_bounds",
+      "x": 1040,
+      "y": 172,
+      "params": {}
+     },
+     {
+      "id": "dn",
+      "type": "divide",
+      "x": 1290,
+      "y": 196,
+      "params": {}
+     },
+     {
+      "id": "c0",
+      "type": "album_colour",
+      "x": 1290,
+      "y": 328,
+      "params": {
+       "index": 0
+      }
+     },
+     {
+      "id": "c1",
+      "type": "album_colour",
+      "x": 1290,
+      "y": 460,
+      "params": {
+       "index": 1
+      }
+     },
+     {
+      "id": "g",
+      "type": "gradient",
+      "x": 1540,
+      "y": 172,
+      "params": {
+       "count": 2
+      }
+     },
+     {
+      "id": "out",
+      "type": "output",
+      "x": 1790,
+      "y": 40,
+      "params": {
+       "space": "world",
+       "origin": "custom",
+       "origin_xyz": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "music",
+       "bass"
+      ],
+      "to": [
+       "sm",
+       "value"
+      ]
+     },
+     {
+      "from": [
+       "calm",
+       "calm"
+      ],
+      "to": [
+       "amt",
+       "alpha"
+      ]
+     },
+     {
+      "from": [
+       "sm",
+       "result"
+      ],
+      "to": [
+       "reach0",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "amt",
+       "result"
+      ],
+      "to": [
+       "reach0",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "reach0",
+       "result"
+      ],
+      "to": [
+       "reach",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "d",
+       "distance"
+      ],
+      "to": [
+       "dd",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "reach",
+       "result"
+      ],
+      "to": [
+       "dd",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "dd",
+       "result"
+      ],
+      "to": [
+       "front",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "front",
+       "result"
+      ],
+      "to": [
+       "lit",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "d",
+       "distance"
+      ],
+      "to": [
+       "dn",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "rb",
+       "radius"
+      ],
+      "to": [
+       "dn",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "dn",
+       "result"
+      ],
+      "to": [
+       "g",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "c0",
+       "color"
+      ],
+      "to": [
+       "g",
+       "color1"
+      ]
+     },
+     {
+      "from": [
+       "c1",
+       "color"
+      ],
+      "to": [
+       "g",
+       "color2"
+      ]
+     },
+     {
+      "from": [
+       "g",
+       "color"
+      ],
+      "to": [
+       "out",
+       "color"
+      ]
+     },
+     {
+      "from": [
+       "lit",
+       "result"
+      ],
+      "to": [
+       "out",
+       "brightness"
+      ]
+     }
+    ]
+   },
+   "by": "Lightshaders"
+  },
+  {
+   "id": "demo-cells",
+   "name": "Stained Glass",
+   "description": "Slowly morphing cells, each one an album colour, with dark seams between them (world space, 3D voronoi).",
+   "kind": "music",
+   "scene": "graph",
+   "source": "fixed",
+   "colors": [
+    "#ff5e62",
+    "#ff9966",
+    "#ffd29d"
+   ],
+   "speed": 50,
+   "energy": 50,
+   "audio": false,
+   "genres": [],
+   "tags": [
+    "yours",
+    "nodes"
+   ],
+   "builtin": false,
+   "calm_safe": false,
+   "graph": {
+    "version": 1,
+    "nodes": [
+     {
+      "id": "time",
+      "type": "time",
+      "x": 40,
+      "y": 40,
+      "params": {}
+     },
+     {
+      "id": "coords",
+      "type": "coordinates",
+      "x": 40,
+      "y": 196,
+      "params": {}
+     },
+     {
+      "id": "xy",
+      "type": "mask",
+      "x": 290,
+      "y": 40,
+      "params": {}
+     },
+     {
+      "id": "tz",
+      "type": "multiply",
+      "x": 290,
+      "y": 220,
+      "params": {
+       "b": 0.12
+      }
+     },
+     {
+      "id": "p3",
+      "type": "append",
+      "x": 540,
+      "y": 40,
+      "params": {}
+     },
+     {
+      "id": "vor",
+      "type": "voronoi",
+      "x": 790,
+      "y": 40,
+      "params": {
+       "dims": "3D",
+       "scale": 0.7,
+       "jitter": 0.9
+      }
+     },
+     {
+      "id": "idx",
+      "type": "multiply",
+      "x": 1290,
+      "y": 40,
+      "params": {
+       "b": 5
+      }
+     },
+     {
+      "id": "col2",
+      "type": "album_colour",
+      "x": 1540,
+      "y": 40,
+      "params": {}
+     },
+     {
+      "id": "seam",
+      "type": "smoothstep",
+      "x": 1040,
+      "y": 40,
+      "params": {
+       "min": 0.02,
+       "max": 0.22
+      }
+     },
+     {
+      "id": "core",
+      "type": "remap",
+      "x": 1040,
+      "y": 196,
+      "params": {
+       "in_min": 0,
+       "in_max": 0.7,
+       "out_min": 1.0,
+       "out_max": 0.1,
+       "clamp": true
+      }
+     },
+     {
+      "id": "bright0",
+      "type": "multiply",
+      "x": 1290,
+      "y": 172,
+      "params": {}
+     },
+     {
+      "id": "bright",
+      "type": "remap",
+      "x": 1540,
+      "y": 172,
+      "params": {
+       "out_min": 0.04,
+       "out_max": 0.9
+      }
+     },
+     {
+      "id": "out",
+      "type": "output",
+      "x": 1790,
+      "y": 40,
+      "params": {
+       "space": "world",
+       "origin": "room-centre",
+       "origin_xyz": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "coords",
+       "coords"
+      ],
+      "to": [
+       "xy",
+       "vector"
+      ]
+     },
+     {
+      "from": [
+       "time",
+       "time"
+      ],
+      "to": [
+       "tz",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "xy",
+       "result"
+      ],
+      "to": [
+       "p3",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "tz",
+       "result"
+      ],
+      "to": [
+       "p3",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "p3",
+       "result"
+      ],
+      "to": [
+       "vor",
+       "position"
+      ]
+     },
+     {
+      "from": [
+       "vor",
+       "cell"
+      ],
+      "to": [
+       "idx",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "idx",
+       "result"
+      ],
+      "to": [
+       "col2",
+       "index"
+      ]
+     },
+     {
+      "from": [
+       "vor",
+       "edge"
+      ],
+      "to": [
+       "seam",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "vor",
+       "distance"
+      ],
+      "to": [
+       "core",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "seam",
+       "result"
+      ],
+      "to": [
+       "bright0",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "core",
+       "result"
+      ],
+      "to": [
+       "bright0",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "bright0",
+       "result"
+      ],
+      "to": [
+       "bright",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "col2",
+       "color"
+      ],
+      "to": [
+       "out",
+       "color"
+      ]
+     },
+     {
+      "from": [
+       "bright",
+       "result"
+      ],
+      "to": [
+       "out",
+       "brightness"
+      ]
+     }
+    ]
+   },
+   "by": "Lightshaders"
+  },
+  {
+   "id": "demo-comet-chase",
+   "name": "Along the tubes (UV)",
+   "description": "The UV lesson: TexCoord's u runs 0..1 along every tube, so three comets with soft heads and long tails chase along each ",
+   "kind": "music",
+   "scene": "graph",
+   "source": "fixed",
+   "colors": [
+    "#ff3f12",
+    "#ffa02b",
+    "#fff1c1"
+   ],
+   "speed": 50,
+   "energy": 50,
+   "audio": false,
+   "genres": [],
+   "tags": [
+    "yours",
+    "nodes"
+   ],
+   "builtin": false,
+   "calm_safe": false,
+   "graph": {
+    "version": 1,
+    "nodes": [
+     {
+      "id": "tc",
+      "type": "texcoord",
+      "x": 40,
+      "y": 40,
+      "params": {}
+     },
+     {
+      "id": "time",
+      "type": "time",
+      "x": 40,
+      "y": 244,
+      "params": {}
+     },
+     {
+      "id": "u3",
+      "type": "multiply",
+      "x": 290,
+      "y": 40,
+      "params": {
+       "b": 3
+      }
+     },
+     {
+      "id": "mv",
+      "type": "multiply",
+      "x": 290,
+      "y": 172,
+      "params": {
+       "b": 0.24
+      }
+     },
+     {
+      "id": "off",
+      "type": "multiply",
+      "x": 540,
+      "y": 40,
+      "params": {
+       "b": 0.37
+      }
+     },
+     {
+      "id": "x0",
+      "type": "subtract",
+      "x": 540,
+      "y": 172,
+      "params": {}
+     },
+     {
+      "id": "x1",
+      "type": "add",
+      "x": 790,
+      "y": 40,
+      "params": {}
+     },
+     {
+      "id": "x",
+      "type": "frac",
+      "x": 1040,
+      "y": 40,
+      "params": {}
+     },
+     {
+      "id": "tail",
+      "type": "power",
+      "x": 290,
+      "y": 464,
+      "params": {
+       "exp": 3
+      }
+     },
+     {
+      "id": "ahead",
+      "type": "one_minus",
+      "x": 40,
+      "y": 464,
+      "params": {}
+     },
+     {
+      "id": "head",
+      "type": "smoothstep",
+      "x": 290,
+      "y": 596,
+      "params": {
+       "min": 0,
+       "max": 0.35
+      }
+     },
+     {
+      "id": "shape",
+      "type": "multiply",
+      "x": 540,
+      "y": 464,
+      "params": {}
+     },
+     {
+      "id": "bright",
+      "type": "multiply",
+      "x": 790,
+      "y": 464,
+      "params": {
+       "b": 2.6
+      }
+     },
+     {
+      "id": "col",
+      "type": "album_colour",
+      "x": 40,
+      "y": 816,
+      "params": {}
+     },
+     {
+      "id": "white",
+      "type": "colour",
+      "x": 40,
+      "y": 948,
+      "params": {
+       "color": "#ffffff"
+      }
+     },
+     {
+      "id": "hot",
+      "type": "power",
+      "x": 1040,
+      "y": 464,
+      "params": {
+       "exp": 6
+      }
+     },
+     {
+      "id": "hot2",
+      "type": "multiply",
+      "x": 40,
+      "y": 1056,
+      "params": {
+       "b": 0.45
+      }
+     },
+     {
+      "id": "tint",
+      "type": "lerp",
+      "x": 290,
+      "y": 816,
+      "params": {}
+     },
+     {
+      "id": "lit",
+      "type": "multiply",
+      "x": 540,
+      "y": 816,
+      "params": {}
+     },
+     {
+      "id": "bg",
+      "type": "multiply",
+      "x": 540,
+      "y": 948,
+      "params": {
+       "b": 0.05
+      }
+     },
+     {
+      "id": "sum",
+      "type": "add",
+      "x": 790,
+      "y": 816,
+      "params": {}
+     },
+     {
+      "id": "out",
+      "type": "output",
+      "x": 1040,
+      "y": 816,
+      "params": {
+       "space": "uv",
+       "origin": "room-centre",
+       "origin_xyz": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "tc",
+       "u"
+      ],
+      "to": [
+       "u3",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "time",
+       "beats"
+      ],
+      "to": [
+       "mv",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "tc",
+       "tube"
+      ],
+      "to": [
+       "off",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "u3",
+       "result"
+      ],
+      "to": [
+       "x0",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "mv",
+       "result"
+      ],
+      "to": [
+       "x0",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "x0",
+       "result"
+      ],
+      "to": [
+       "x1",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "off",
+       "result"
+      ],
+      "to": [
+       "x1",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "x1",
+       "result"
+      ],
+      "to": [
+       "x",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "x",
+       "result"
+      ],
+      "to": [
+       "tail",
+       "base"
+      ]
+     },
+     {
+      "from": [
+       "x",
+       "result"
+      ],
+      "to": [
+       "ahead",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "ahead",
+       "result"
+      ],
+      "to": [
+       "head",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "tail",
+       "result"
+      ],
+      "to": [
+       "shape",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "head",
+       "result"
+      ],
+      "to": [
+       "shape",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "shape",
+       "result"
+      ],
+      "to": [
+       "bright",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "tc",
+       "tube"
+      ],
+      "to": [
+       "col",
+       "index"
+      ]
+     },
+     {
+      "from": [
+       "bright",
+       "result"
+      ],
+      "to": [
+       "hot",
+       "base"
+      ]
+     },
+     {
+      "from": [
+       "hot",
+       "result"
+      ],
+      "to": [
+       "hot2",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "col",
+       "color"
+      ],
+      "to": [
+       "tint",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "white",
+       "color"
+      ],
+      "to": [
+       "tint",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "hot2",
+       "result"
+      ],
+      "to": [
+       "tint",
+       "alpha"
+      ]
+     },
+     {
+      "from": [
+       "tint",
+       "result"
+      ],
+      "to": [
+       "lit",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "bright",
+       "result"
+      ],
+      "to": [
+       "lit",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "col",
+       "color"
+      ],
+      "to": [
+       "bg",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "lit",
+       "result"
+      ],
+      "to": [
+       "sum",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "bg",
+       "result"
+      ],
+      "to": [
+       "sum",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "sum",
+       "result"
+      ],
+      "to": [
+       "out",
+       "color"
+      ]
+     }
+    ]
+   },
+   "by": "Lightshaders"
+  },
+  {
+   "id": "demo-curtains",
+   "name": "Noise Curtains",
+   "description": "Broad curtains of the album colours drift slowly across the room, like an aurora (world space, 3D noise).",
+   "kind": "music",
+   "scene": "graph",
+   "source": "fixed",
+   "colors": [
+    "#33ffcc",
+    "#2a7fff",
+    "#9b5cff"
+   ],
+   "speed": 50,
+   "energy": 50,
+   "audio": false,
+   "genres": [],
+   "tags": [
+    "yours",
+    "nodes"
+   ],
+   "builtin": false,
+   "calm_safe": false,
+   "graph": {
+    "version": 1,
+    "nodes": [
+     {
+      "id": "time",
+      "type": "time",
+      "x": 290,
+      "y": 40,
+      "params": {}
+     },
+     {
+      "id": "coords",
+      "type": "coordinates",
+      "x": 40,
+      "y": 40,
+      "params": {}
+     },
+     {
+      "id": "xy",
+      "type": "mask",
+      "x": 290,
+      "y": 196,
+      "params": {
+       "x": true,
+       "y": true,
+       "z": false
+      }
+     },
+     {
+      "id": "pan",
+      "type": "panner",
+      "x": 540,
+      "y": 40,
+      "params": {
+       "speed": [
+        0.22,
+        0.08,
+        0.0
+       ]
+      }
+     },
+     {
+      "id": "evolve",
+      "type": "multiply",
+      "x": 540,
+      "y": 196,
+      "params": {
+       "b": 0.05
+      }
+     },
+     {
+      "id": "p3",
+      "type": "append",
+      "x": 790,
+      "y": 40,
+      "params": {}
+     },
+     {
+      "id": "noise",
+      "type": "noise",
+      "x": 1040,
+      "y": 40,
+      "params": {
+       "kind": "gradient",
+       "dims": "3D",
+       "octaves": 2,
+       "scale": 0.35,
+       "roughness": 0.5
+      }
+     },
+     {
+      "id": "hx",
+      "type": "multiply",
+      "x": 40,
+      "y": 440,
+      "params": {
+       "b": 1.2
+      }
+     },
+     {
+      "id": "hdrift",
+      "type": "multiply",
+      "x": 40,
+      "y": 572,
+      "params": {
+       "b": 0.02
+      }
+     },
+     {
+      "id": "hx2",
+      "type": "add",
+      "x": 290,
+      "y": 440,
+      "params": {}
+     },
+     {
+      "id": "col",
+      "type": "palette",
+      "x": 540,
+      "y": 440,
+      "params": {}
+     },
+     {
+      "id": "band",
+      "type": "smoothstep",
+      "x": 40,
+      "y": 704,
+      "params": {
+       "min": 0.42,
+       "max": 0.8
+      }
+     },
+     {
+      "id": "level",
+      "type": "remap",
+      "x": 290,
+      "y": 572,
+      "params": {
+       "out_min": 0.06,
+       "out_max": 1.0
+      }
+     },
+     {
+      "id": "music",
+      "type": "music",
+      "x": 40,
+      "y": 860,
+      "params": {}
+     },
+     {
+      "id": "swell",
+      "type": "lerp",
+      "x": 290,
+      "y": 800,
+      "params": {
+       "a": 0.8,
+       "b": 1.0
+      }
+     },
+     {
+      "id": "bright",
+      "type": "multiply",
+      "x": 540,
+      "y": 572,
+      "params": {}
+     },
+     {
+      "id": "out",
+      "type": "output",
+      "x": 790,
+      "y": 440,
+      "params": {
+       "space": "world",
+       "origin": "room-centre",
+       "origin_xyz": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "coords",
+       "coords"
+      ],
+      "to": [
+       "xy",
+       "vector"
+      ]
+     },
+     {
+      "from": [
+       "xy",
+       "result"
+      ],
+      "to": [
+       "pan",
+       "coords"
+      ]
+     },
+     {
+      "from": [
+       "time",
+       "time"
+      ],
+      "to": [
+       "evolve",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "pan",
+       "result"
+      ],
+      "to": [
+       "p3",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "evolve",
+       "result"
+      ],
+      "to": [
+       "p3",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "p3",
+       "result"
+      ],
+      "to": [
+       "noise",
+       "position"
+      ]
+     },
+     {
+      "from": [
+       "noise",
+       "result"
+      ],
+      "to": [
+       "hx",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "time",
+       "time"
+      ],
+      "to": [
+       "hdrift",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "hx",
+       "result"
+      ],
+      "to": [
+       "hx2",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "hdrift",
+       "result"
+      ],
+      "to": [
+       "hx2",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "hx2",
+       "result"
+      ],
+      "to": [
+       "col",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "noise",
+       "result"
+      ],
+      "to": [
+       "band",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "band",
+       "result"
+      ],
+      "to": [
+       "level",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "music",
+       "smooth"
+      ],
+      "to": [
+       "swell",
+       "alpha"
+      ]
+     },
+     {
+      "from": [
+       "level",
+       "result"
+      ],
+      "to": [
+       "bright",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "swell",
+       "result"
+      ],
+      "to": [
+       "bright",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "col",
+       "color"
+      ],
+      "to": [
+       "out",
+       "color"
+      ]
+     },
+     {
+      "from": [
+       "bright",
+       "result"
+      ],
+      "to": [
+       "out",
+       "brightness"
+      ]
+     }
+    ]
+   },
+   "by": "Lightshaders"
+  },
+  {
+   "id": "demo-drifting-pools",
+   "name": "Drifting Pools",
+   "description": "Two soft pools of album colour wander slowly through the dark room, each on its own slow noise path; where they meet the",
+   "kind": "music",
+   "scene": "graph",
+   "source": "fixed",
+   "colors": [
+    "#5332ff",
+    "#33ffcc",
+    "#ff6ad5"
+   ],
+   "speed": 50,
+   "energy": 50,
+   "audio": false,
+   "genres": [],
+   "tags": [
+    "yours",
+    "nodes"
+   ],
+   "builtin": false,
+   "calm_safe": false,
+   "graph": {
+    "version": 1,
+    "nodes": [
+     {
+      "id": "time",
+      "type": "time",
+      "x": 40,
+      "y": 40,
+      "params": {}
+     },
+     {
+      "id": "nx0",
+      "type": "noise",
+      "x": 290,
+      "y": 40,
+      "params": {
+       "dims": "1D",
+       "octaves": 1,
+       "scale": 0.05,
+       "seed": 1
+      }
+     },
+     {
+      "id": "ny0",
+      "type": "noise",
+      "x": 290,
+      "y": 292,
+      "params": {
+       "dims": "1D",
+       "octaves": 1,
+       "scale": 0.05,
+       "seed": 2
+      }
+     },
+     {
+      "id": "xy0",
+      "type": "append",
+      "x": 540,
+      "y": 40,
+      "params": {}
+     },
+     {
+      "id": "m0",
+      "type": "remap",
+      "x": 790,
+      "y": 40,
+      "params": {
+       "out_min": -2.1,
+       "out_max": 2.1
+      }
+     },
+     {
+      "id": "p0",
+      "type": "append",
+      "x": 1040,
+      "y": 40,
+      "params": {}
+     },
+     {
+      "id": "pool0",
+      "type": "sphere_mask",
+      "x": 40,
+      "y": 1112,
+      "params": {
+       "radius": 1.15,
+       "hardness": 0.35
+      }
+     },
+     {
+      "id": "c0",
+      "type": "album_colour",
+      "x": 40,
+      "y": 1292,
+      "params": {
+       "index": 0
+      }
+     },
+     {
+      "id": "l0",
+      "type": "multiply",
+      "x": 290,
+      "y": 1112,
+      "params": {}
+     },
+     {
+      "id": "nx1",
+      "type": "noise",
+      "x": 290,
+      "y": 544,
+      "params": {
+       "dims": "1D",
+       "octaves": 1,
+       "scale": 0.05,
+       "seed": 3
+      }
+     },
+     {
+      "id": "ny1",
+      "type": "noise",
+      "x": 290,
+      "y": 796,
+      "params": {
+       "dims": "1D",
+       "octaves": 1,
+       "scale": 0.05,
+       "seed": 4
+      }
+     },
+     {
+      "id": "xy1",
+      "type": "append",
+      "x": 540,
+      "y": 172,
+      "params": {}
+     },
+     {
+      "id": "m1",
+      "type": "remap",
+      "x": 790,
+      "y": 268,
+      "params": {
+       "out_min": -2.1,
+       "out_max": 2.1
+      }
+     },
+     {
+      "id": "p1",
+      "type": "append",
+      "x": 1040,
+      "y": 172,
+      "params": {}
+     },
+     {
+      "id": "pool1",
+      "type": "sphere_mask",
+      "x": 40,
+      "y": 1424,
+      "params": {
+       "radius": 1.15,
+       "hardness": 0.35
+      }
+     },
+     {
+      "id": "c1",
+      "type": "album_colour",
+      "x": 40,
+      "y": 1604,
+      "params": {
+       "index": 2
+      }
+     },
+     {
+      "id": "l1",
+      "type": "multiply",
+      "x": 290,
+      "y": 1244,
+      "params": {}
+     },
+     {
+      "id": "both",
+      "type": "max",
+      "x": 540,
+      "y": 1112,
+      "params": {}
+     },
+     {
+      "id": "out",
+      "type": "output",
+      "x": 790,
+      "y": 1112,
+      "params": {
+       "space": "world",
+       "origin": "room-centre",
+       "origin_xyz": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "time",
+       "time"
+      ],
+      "to": [
+       "nx0",
+       "position"
+      ]
+     },
+     {
+      "from": [
+       "time",
+       "time"
+      ],
+      "to": [
+       "ny0",
+       "position"
+      ]
+     },
+     {
+      "from": [
+       "nx0",
+       "result"
+      ],
+      "to": [
+       "xy0",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "ny0",
+       "result"
+      ],
+      "to": [
+       "xy0",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "xy0",
+       "result"
+      ],
+      "to": [
+       "m0",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "m0",
+       "result"
+      ],
+      "to": [
+       "p0",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "p0",
+       "result"
+      ],
+      "to": [
+       "pool0",
+       "centre"
+      ]
+     },
+     {
+      "from": [
+       "c0",
+       "color"
+      ],
+      "to": [
+       "l0",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "pool0",
+       "mask"
+      ],
+      "to": [
+       "l0",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "time",
+       "time"
+      ],
+      "to": [
+       "nx1",
+       "position"
+      ]
+     },
+     {
+      "from": [
+       "time",
+       "time"
+      ],
+      "to": [
+       "ny1",
+       "position"
+      ]
+     },
+     {
+      "from": [
+       "nx1",
+       "result"
+      ],
+      "to": [
+       "xy1",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "ny1",
+       "result"
+      ],
+      "to": [
+       "xy1",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "xy1",
+       "result"
+      ],
+      "to": [
+       "m1",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "m1",
+       "result"
+      ],
+      "to": [
+       "p1",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "p1",
+       "result"
+      ],
+      "to": [
+       "pool1",
+       "centre"
+      ]
+     },
+     {
+      "from": [
+       "c1",
+       "color"
+      ],
+      "to": [
+       "l1",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "pool1",
+       "mask"
+      ],
+      "to": [
+       "l1",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "l0",
+       "result"
+      ],
+      "to": [
+       "both",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "l1",
+       "result"
+      ],
+      "to": [
+       "both",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "both",
+       "result"
+      ],
+      "to": [
+       "out",
+       "color"
+      ]
+     }
+    ]
+   },
+   "by": "Lightshaders"
+  },
+  {
+   "id": "demo-heads-around",
+   "name": "Heads Around the Room",
+   "description": "Moving heads turn together and sweep their light slowly round the floor, in the album's colours. First turn on \"Effects ",
+   "kind": "music",
+   "scene": "graph",
+   "source": "fixed",
+   "colors": [
+    "#ffa02b"
+   ],
+   "speed": 50,
+   "energy": 50,
+   "audio": false,
+   "genres": [],
+   "tags": [
+    "yours",
+    "nodes"
+   ],
+   "builtin": false,
+   "calm_safe": false,
+   "graph": {
+    "version": 1,
+    "nodes": [
+     {
+      "id": "wx",
+      "type": "wave",
+      "x": 40,
+      "y": 40,
+      "params": {
+       "frequency": 0.05
+      }
+     },
+     {
+      "id": "wy",
+      "type": "wave",
+      "x": 40,
+      "y": 240,
+      "params": {
+       "frequency": 0.05,
+       "phase": 0.25
+      }
+     },
+     {
+      "id": "where",
+      "type": "make_vector",
+      "x": 290,
+      "y": 40,
+      "params": {
+       "z": 0.0
+      }
+     },
+     {
+      "id": "rb",
+      "type": "room_bounds",
+      "x": 290,
+      "y": 240,
+      "params": {}
+     },
+     {
+      "id": "at",
+      "type": "lerp",
+      "x": 540,
+      "y": 40,
+      "params": {}
+     },
+     {
+      "id": "down",
+      "type": "vector",
+      "x": 540,
+      "y": 240,
+      "params": {
+       "value": [
+        0,
+        0,
+        2.5
+       ]
+      }
+     },
+     {
+      "id": "spot",
+      "type": "add",
+      "x": 790,
+      "y": 40,
+      "params": {}
+     },
+     {
+      "id": "aim",
+      "type": "aim",
+      "x": 1040,
+      "y": 40,
+      "params": {}
+     },
+     {
+      "id": "t",
+      "type": "time",
+      "x": 290,
+      "y": 440,
+      "params": {}
+     },
+     {
+      "id": "slow",
+      "type": "multiply",
+      "x": 540,
+      "y": 440,
+      "params": {
+       "b": 0.02
+      }
+     },
+     {
+      "id": "col",
+      "type": "palette",
+      "x": 790,
+      "y": 440,
+      "params": {}
+     },
+     {
+      "id": "out",
+      "type": "output",
+      "x": 1040,
+      "y": 440,
+      "params": {}
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "wx",
+       "result"
+      ],
+      "to": [
+       "where",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "wy",
+       "result"
+      ],
+      "to": [
+       "where",
+       "y"
+      ]
+     },
+     {
+      "from": [
+       "where",
+       "vector"
+      ],
+      "to": [
+       "at",
+       "alpha"
+      ]
+     },
+     {
+      "from": [
+       "rb",
+       "min"
+      ],
+      "to": [
+       "at",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "rb",
+       "max"
+      ],
+      "to": [
+       "at",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "at",
+       "result"
+      ],
+      "to": [
+       "spot",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "down",
+       "value"
+      ],
+      "to": [
+       "spot",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "spot",
+       "result"
+      ],
+      "to": [
+       "aim",
+       "point"
+      ]
+     },
+     {
+      "from": [
+       "t",
+       "time"
+      ],
+      "to": [
+       "slow",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "slow",
+       "result"
+      ],
+      "to": [
+       "col",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "col",
+       "color"
+      ],
+      "to": [
+       "out",
+       "color"
+      ]
+     }
+    ]
+   },
+   "by": "Lightshaders"
+  },
+  {
+   "id": "demo-kick-pulse",
+   "name": "Gentle Kick Pulse",
+   "description": "A dim album glow fills the room and every kick sends a soft ring out from the centre, fading as it travels; calm mode ke",
+   "kind": "music",
+   "scene": "graph",
+   "source": "fixed",
+   "colors": [
+    "#ff2e63",
+    "#ff9a3c",
+    "#ffe066"
+   ],
+   "speed": 50,
+   "energy": 50,
+   "audio": false,
+   "genres": [],
+   "tags": [
+    "yours",
+    "nodes"
+   ],
+   "builtin": false,
+   "calm_safe": true,
+   "graph": {
+    "version": 1,
+    "nodes": [
+     {
+      "id": "kick",
+      "type": "beat_clock",
+      "x": 40,
+      "y": 40,
+      "params": {
+       "source": "kick"
+      }
+     },
+     {
+      "id": "rad",
+      "type": "multiply",
+      "x": 290,
+      "y": 40,
+      "params": {
+       "b": 1.1
+      }
+     },
+     {
+      "id": "ring",
+      "type": "ring",
+      "x": 540,
+      "y": 40,
+      "params": {
+       "width": 0.45,
+       "tail": 0.8
+      }
+     },
+     {
+      "id": "fade",
+      "type": "remap",
+      "x": 540,
+      "y": 220,
+      "params": {
+       "in_min": 0.0,
+       "in_max": 2.6,
+       "out_min": 1.0,
+       "out_max": 0.0,
+       "clamp": true
+      }
+     },
+     {
+      "id": "calm",
+      "type": "calm",
+      "x": 290,
+      "y": 172,
+      "params": {}
+     },
+     {
+      "id": "amp",
+      "type": "lerp",
+      "x": 540,
+      "y": 448,
+      "params": {
+       "a": 0.7,
+       "b": 0.4
+      }
+     },
+     {
+      "id": "lift",
+      "type": "multiply",
+      "x": 790,
+      "y": 40,
+      "params": {
+       "pins": 3
+      }
+     },
+     {
+      "id": "glow",
+      "type": "trail",
+      "x": 1040,
+      "y": 40,
+      "params": {
+       "decay": 0.7
+      }
+     },
+     {
+      "id": "level",
+      "type": "add",
+      "x": 1290,
+      "y": 40,
+      "params": {
+       "b": 0.12
+      }
+     },
+     {
+      "id": "time",
+      "type": "time",
+      "x": 540,
+      "y": 604,
+      "params": {}
+     },
+     {
+      "id": "dist",
+      "type": "distance_to",
+      "x": 540,
+      "y": 760,
+      "params": {}
+     },
+     {
+      "id": "px",
+      "type": "multiply",
+      "x": 790,
+      "y": 196,
+      "params": {
+       "b": 0.2
+      }
+     },
+     {
+      "id": "drift",
+      "type": "multiply",
+      "x": 790,
+      "y": 328,
+      "params": {
+       "b": 0.015
+      }
+     },
+     {
+      "id": "x",
+      "type": "add",
+      "x": 1040,
+      "y": 172,
+      "params": {}
+     },
+     {
+      "id": "col",
+      "type": "palette",
+      "x": 1290,
+      "y": 172,
+      "params": {}
+     },
+     {
+      "id": "out",
+      "type": "output",
+      "x": 1540,
+      "y": 40,
+      "params": {
+       "space": "world",
+       "origin": "room-centre",
+       "origin_xyz": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "kick",
+       "age"
+      ],
+      "to": [
+       "rad",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "rad",
+       "result"
+      ],
+      "to": [
+       "ring",
+       "radius"
+      ]
+     },
+     {
+      "from": [
+       "kick",
+       "age"
+      ],
+      "to": [
+       "fade",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "calm",
+       "calm"
+      ],
+      "to": [
+       "amp",
+       "alpha"
+      ]
+     },
+     {
+      "from": [
+       "ring",
+       "ring"
+      ],
+      "to": [
+       "lift",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "fade",
+       "result"
+      ],
+      "to": [
+       "lift",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "amp",
+       "result"
+      ],
+      "to": [
+       "lift",
+       "c"
+      ]
+     },
+     {
+      "from": [
+       "lift",
+       "result"
+      ],
+      "to": [
+       "glow",
+       "value"
+      ]
+     },
+     {
+      "from": [
+       "glow",
+       "result"
+      ],
+      "to": [
+       "level",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "dist",
+       "distance"
+      ],
+      "to": [
+       "px",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "time",
+       "time"
+      ],
+      "to": [
+       "drift",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "px",
+       "result"
+      ],
+      "to": [
+       "x",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "drift",
+       "result"
+      ],
+      "to": [
+       "x",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "x",
+       "result"
+      ],
+      "to": [
+       "col",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "col",
+       "color"
+      ],
+      "to": [
+       "out",
+       "color"
+      ]
+     },
+     {
+      "from": [
+       "level",
+       "result"
+      ],
+      "to": [
+       "out",
+       "brightness"
+      ]
+     }
+    ]
+   },
+   "by": "Lightshaders"
+  },
+  {
+   "id": "demo-ripples",
+   "name": "Centre Ripples",
+   "description": "A soft ring spreads from the centre of the room every bar, each in the next album colour (world space).",
+   "kind": "music",
+   "scene": "graph",
+   "source": "fixed",
+   "colors": [
+    "#00e0ff",
+    "#4d7cff",
+    "#c6f6ff"
+   ],
+   "speed": 50,
+   "energy": 50,
+   "audio": false,
+   "genres": [],
+   "tags": [
+    "yours",
+    "nodes"
+   ],
+   "builtin": false,
+   "calm_safe": false,
+   "graph": {
+    "version": 1,
+    "nodes": [
+     {
+      "id": "time",
+      "type": "time",
+      "x": 40,
+      "y": 40,
+      "params": {}
+     },
+     {
+      "id": "p0",
+      "type": "divide",
+      "x": 290,
+      "y": 40,
+      "params": {
+       "b": 8
+      }
+     },
+     {
+      "id": "q",
+      "type": "add",
+      "x": 540,
+      "y": 40,
+      "params": {
+       "b": 0.5
+      }
+     },
+     {
+      "id": "ph0",
+      "type": "frac",
+      "x": 790,
+      "y": 40,
+      "params": {}
+     },
+     {
+      "id": "ph1",
+      "type": "frac",
+      "x": 790,
+      "y": 148,
+      "params": {}
+     },
+     {
+      "id": "rad0",
+      "type": "multiply",
+      "x": 1040,
+      "y": 40,
+      "params": {
+       "b": 4.4
+      }
+     },
+     {
+      "id": "ring0",
+      "type": "ring",
+      "x": 1290,
+      "y": 40,
+      "params": {
+       "width": 0.3,
+       "tail": 0.45
+      }
+     },
+     {
+      "id": "fade0",
+      "type": "remap",
+      "x": 1290,
+      "y": 220,
+      "params": {
+       "out_min": 1.0,
+       "out_max": 0.45
+      }
+     },
+     {
+      "id": "born0",
+      "type": "smoothstep",
+      "x": 40,
+      "y": 1268,
+      "params": {
+       "min": 0,
+       "max": 0.6
+      }
+     },
+     {
+      "id": "amt0a",
+      "type": "multiply",
+      "x": 40,
+      "y": 1424,
+      "params": {}
+     },
+     {
+      "id": "amt0",
+      "type": "multiply",
+      "x": 290,
+      "y": 1268,
+      "params": {}
+     },
+     {
+      "id": "fl0",
+      "type": "floor",
+      "x": 1290,
+      "y": 448,
+      "params": {}
+     },
+     {
+      "id": "idx0",
+      "type": "remap",
+      "x": 40,
+      "y": 1556,
+      "params": {
+       "in_min": 0,
+       "in_max": 1,
+       "out_min": 0,
+       "out_max": 2
+      }
+     },
+     {
+      "id": "col0",
+      "type": "album_colour",
+      "x": 290,
+      "y": 1400,
+      "params": {}
+     },
+     {
+      "id": "lit0",
+      "type": "multiply",
+      "x": 540,
+      "y": 1268,
+      "params": {}
+     },
+     {
+      "id": "rad1",
+      "type": "multiply",
+      "x": 1040,
+      "y": 172,
+      "params": {
+       "b": 4.4
+      }
+     },
+     {
+      "id": "ring1",
+      "type": "ring",
+      "x": 1290,
+      "y": 556,
+      "params": {
+       "width": 0.3,
+       "tail": 0.45
+      }
+     },
+     {
+      "id": "fade1",
+      "type": "remap",
+      "x": 1290,
+      "y": 736,
+      "params": {
+       "out_min": 1.0,
+       "out_max": 0.45
+      }
+     },
+     {
+      "id": "born1",
+      "type": "smoothstep",
+      "x": 40,
+      "y": 1784,
+      "params": {
+       "min": 0,
+       "max": 0.6
+      }
+     },
+     {
+      "id": "amt1a",
+      "type": "multiply",
+      "x": 40,
+      "y": 1940,
+      "params": {}
+     },
+     {
+      "id": "amt1",
+      "type": "multiply",
+      "x": 290,
+      "y": 1532,
+      "params": {}
+     },
+     {
+      "id": "fl1",
+      "type": "floor",
+      "x": 1290,
+      "y": 964,
+      "params": {}
+     },
+     {
+      "id": "idx1",
+      "type": "remap",
+      "x": 40,
+      "y": 2072,
+      "params": {
+       "in_min": 0,
+       "in_max": 1,
+       "out_min": 1,
+       "out_max": 3
+      }
+     },
+     {
+      "id": "col1",
+      "type": "album_colour",
+      "x": 290,
+      "y": 1664,
+      "params": {}
+     },
+     {
+      "id": "lit1",
+      "type": "multiply",
+      "x": 540,
+      "y": 1400,
+      "params": {}
+     },
+     {
+      "id": "rings",
+      "type": "add",
+      "x": 790,
+      "y": 1268,
+      "params": {}
+     },
+     {
+      "id": "dist",
+      "type": "distance_to",
+      "x": 1290,
+      "y": 1072,
+      "params": {}
+     },
+     {
+      "id": "bgx",
+      "type": "multiply",
+      "x": 40,
+      "y": 2300,
+      "params": {
+       "b": 0.12
+      }
+     },
+     {
+      "id": "drift",
+      "type": "multiply",
+      "x": 40,
+      "y": 2432,
+      "params": {
+       "b": 0.015
+      }
+     },
+     {
+      "id": "bgx2",
+      "type": "add",
+      "x": 290,
+      "y": 1796,
+      "params": {}
+     },
+     {
+      "id": "bgcol",
+      "type": "palette",
+      "x": 540,
+      "y": 1532,
+      "params": {}
+     },
+     {
+      "id": "bg",
+      "type": "multiply",
+      "x": 790,
+      "y": 1400,
+      "params": {
+       "b": 0.07
+      }
+     },
+     {
+      "id": "sum",
+      "type": "add",
+      "x": 1040,
+      "y": 1268,
+      "params": {}
+     },
+     {
+      "id": "out",
+      "type": "output",
+      "x": 1290,
+      "y": 1268,
+      "params": {
+       "space": "world",
+       "origin": "room-centre",
+       "origin_xyz": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "time",
+       "beats"
+      ],
+      "to": [
+       "p0",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "p0",
+       "result"
+      ],
+      "to": [
+       "q",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "p0",
+       "result"
+      ],
+      "to": [
+       "ph0",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "q",
+       "result"
+      ],
+      "to": [
+       "ph1",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "ph0",
+       "result"
+      ],
+      "to": [
+       "rad0",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "rad0",
+       "result"
+      ],
+      "to": [
+       "ring0",
+       "radius"
+      ]
+     },
+     {
+      "from": [
+       "ph0",
+       "result"
+      ],
+      "to": [
+       "fade0",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "rad0",
+       "result"
+      ],
+      "to": [
+       "born0",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "ring0",
+       "ring"
+      ],
+      "to": [
+       "amt0a",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "fade0",
+       "result"
+      ],
+      "to": [
+       "amt0a",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "amt0a",
+       "result"
+      ],
+      "to": [
+       "amt0",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "born0",
+       "result"
+      ],
+      "to": [
+       "amt0",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "p0",
+       "result"
+      ],
+      "to": [
+       "fl0",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "fl0",
+       "result"
+      ],
+      "to": [
+       "idx0",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "idx0",
+       "result"
+      ],
+      "to": [
+       "col0",
+       "index"
+      ]
+     },
+     {
+      "from": [
+       "col0",
+       "color"
+      ],
+      "to": [
+       "lit0",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "amt0",
+       "result"
+      ],
+      "to": [
+       "lit0",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "ph1",
+       "result"
+      ],
+      "to": [
+       "rad1",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "rad1",
+       "result"
+      ],
+      "to": [
+       "ring1",
+       "radius"
+      ]
+     },
+     {
+      "from": [
+       "ph1",
+       "result"
+      ],
+      "to": [
+       "fade1",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "rad1",
+       "result"
+      ],
+      "to": [
+       "born1",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "ring1",
+       "ring"
+      ],
+      "to": [
+       "amt1a",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "fade1",
+       "result"
+      ],
+      "to": [
+       "amt1a",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "amt1a",
+       "result"
+      ],
+      "to": [
+       "amt1",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "born1",
+       "result"
+      ],
+      "to": [
+       "amt1",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "q",
+       "result"
+      ],
+      "to": [
+       "fl1",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "fl1",
+       "result"
+      ],
+      "to": [
+       "idx1",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "idx1",
+       "result"
+      ],
+      "to": [
+       "col1",
+       "index"
+      ]
+     },
+     {
+      "from": [
+       "col1",
+       "color"
+      ],
+      "to": [
+       "lit1",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "amt1",
+       "result"
+      ],
+      "to": [
+       "lit1",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "lit0",
+       "result"
+      ],
+      "to": [
+       "rings",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "lit1",
+       "result"
+      ],
+      "to": [
+       "rings",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "dist",
+       "distance"
+      ],
+      "to": [
+       "bgx",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "time",
+       "time"
+      ],
+      "to": [
+       "drift",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "bgx",
+       "result"
+      ],
+      "to": [
+       "bgx2",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "drift",
+       "result"
+      ],
+      "to": [
+       "bgx2",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "bgx2",
+       "result"
+      ],
+      "to": [
+       "bgcol",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "bgcol",
+       "color"
+      ],
+      "to": [
+       "bg",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "rings",
+       "result"
+      ],
+      "to": [
+       "sum",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "bg",
+       "result"
+      ],
+      "to": [
+       "sum",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "sum",
+       "result"
+      ],
+      "to": [
+       "out",
+       "color"
+      ]
+     }
+    ]
+   },
+   "by": "Lightshaders"
+  },
+  {
+   "id": "demo-sweeping-beam",
+   "name": "Sweeping Beam",
+   "description": "A soft line of light sweeps back and forth across the room while its direction slowly turns, leaving a short glow behind",
+   "kind": "music",
+   "scene": "graph",
+   "source": "fixed",
+   "colors": [
+    "#ffb347",
+    "#ff6f3c",
+    "#fff4e0"
+   ],
+   "speed": 50,
+   "energy": 50,
+   "audio": false,
+   "genres": [],
+   "tags": [
+    "yours",
+    "nodes"
+   ],
+   "builtin": false,
+   "calm_safe": false,
+   "graph": {
+    "version": 1,
+    "nodes": [
+     {
+      "id": "time",
+      "type": "time",
+      "x": 40,
+      "y": 40,
+      "params": {}
+     },
+     {
+      "id": "turn",
+      "type": "multiply",
+      "x": 290,
+      "y": 40,
+      "params": {
+       "b": 0.01
+      }
+     },
+     {
+      "id": "lg",
+      "type": "linear_gradient",
+      "x": 540,
+      "y": 40,
+      "params": {}
+     },
+     {
+      "id": "wave",
+      "type": "sine",
+      "x": 290,
+      "y": 172,
+      "params": {
+       "period": 16.0,
+       "range": "0..1"
+      }
+     },
+     {
+      "id": "pos",
+      "type": "remap",
+      "x": 540,
+      "y": 172,
+      "params": {
+       "out_min": 0.12,
+       "out_max": 0.88
+      }
+     },
+     {
+      "id": "dx",
+      "type": "subtract",
+      "x": 790,
+      "y": 40,
+      "params": {}
+     },
+     {
+      "id": "ad",
+      "type": "abs",
+      "x": 1040,
+      "y": 40,
+      "params": {}
+     },
+     {
+      "id": "band",
+      "type": "smoothstep",
+      "x": 1290,
+      "y": 40,
+      "params": {
+       "min": 0.14,
+       "max": 0.04
+      }
+     },
+     {
+      "id": "tr",
+      "type": "trail",
+      "x": 1540,
+      "y": 40,
+      "params": {
+       "decay": 1.2
+      }
+     },
+     {
+      "id": "c0",
+      "type": "album_colour",
+      "x": 1290,
+      "y": 196,
+      "params": {
+       "index": 0
+      }
+     },
+     {
+      "id": "c1",
+      "type": "album_colour",
+      "x": 1290,
+      "y": 328,
+      "params": {
+       "index": 2
+      }
+     },
+     {
+      "id": "col",
+      "type": "lerp",
+      "x": 1540,
+      "y": 172,
+      "params": {}
+     },
+     {
+      "id": "out",
+      "type": "output",
+      "x": 1790,
+      "y": 40,
+      "params": {
+       "space": "world",
+       "origin": "room-centre",
+       "origin_xyz": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "time",
+       "time"
+      ],
+      "to": [
+       "turn",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "turn",
+       "result"
+      ],
+      "to": [
+       "lg",
+       "angle"
+      ]
+     },
+     {
+      "from": [
+       "time",
+       "time"
+      ],
+      "to": [
+       "wave",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "wave",
+       "result"
+      ],
+      "to": [
+       "pos",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "lg",
+       "gradient"
+      ],
+      "to": [
+       "dx",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "pos",
+       "result"
+      ],
+      "to": [
+       "dx",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "dx",
+       "result"
+      ],
+      "to": [
+       "ad",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "ad",
+       "result"
+      ],
+      "to": [
+       "band",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "band",
+       "result"
+      ],
+      "to": [
+       "tr",
+       "value"
+      ]
+     },
+     {
+      "from": [
+       "c0",
+       "color"
+      ],
+      "to": [
+       "col",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "c1",
+       "color"
+      ],
+      "to": [
+       "col",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "lg",
+       "gradient"
+      ],
+      "to": [
+       "col",
+       "alpha"
+      ]
+     },
+     {
+      "from": [
+       "col",
+       "result"
+      ],
+      "to": [
+       "out",
+       "color"
+      ]
+     },
+     {
+      "from": [
+       "tr",
+       "result"
+      ],
+      "to": [
+       "out",
+       "brightness"
+      ]
+     }
+    ]
+   },
+   "by": "Lightshaders"
+  },
+  {
+   "id": "demo-zones",
+   "name": "Zones",
+   "description": "Every group in its own colour, breathing slowly (Group nodes: how one effect gives parts of a room their own look).",
+   "kind": "music",
+   "scene": "graph",
+   "source": "fixed",
+   "colors": [
+    "#ff7a3d",
+    "#7a3dff",
+    "#b6ff3d",
+    "#ff3d8b",
+    "#3dc6ff"
+   ],
+   "speed": 50,
+   "energy": 50,
+   "audio": false,
+   "genres": [],
+   "tags": [
+    "yours",
+    "nodes",
+    "groups"
+   ],
+   "builtin": false,
+   "calm_safe": true,
+   "graph": {
+    "version": 1,
+    "nodes": [
+     {
+      "id": "t",
+      "type": "time",
+      "x": 0,
+      "y": 0,
+      "params": {}
+     },
+     {
+      "id": "g-pars",
+      "type": "group",
+      "x": 220,
+      "y": 0,
+      "params": {
+       "group": "pars"
+      }
+     },
+     {
+      "id": "c-pars",
+      "type": "colour",
+      "x": 220,
+      "y": 60,
+      "params": {
+       "color": "#ff7a3d"
+      }
+     },
+     {
+      "id": "cm-pars",
+      "type": "multiply",
+      "x": 440,
+      "y": 0,
+      "params": {}
+     },
+     {
+      "id": "s-pars",
+      "type": "sine",
+      "x": 220,
+      "y": 100,
+      "params": {
+       "period": 9.0,
+       "range": "0..1"
+      }
+     },
+     {
+      "id": "b-pars",
+      "type": "lerp",
+      "x": 440,
+      "y": 60,
+      "params": {
+       "a": 0.25,
+       "b": 1.0
+      }
+     },
+     {
+      "id": "bm-pars",
+      "type": "multiply",
+      "x": 660,
+      "y": 60,
+      "params": {}
+     },
+     {
+      "id": "g-uplights",
+      "type": "group",
+      "x": 220,
+      "y": 140,
+      "params": {
+       "group": "uplights"
+      }
+     },
+     {
+      "id": "c-uplights",
+      "type": "colour",
+      "x": 220,
+      "y": 200,
+      "params": {
+       "color": "#7a3dff"
+      }
+     },
+     {
+      "id": "cm-uplights",
+      "type": "multiply",
+      "x": 440,
+      "y": 140,
+      "params": {}
+     },
+     {
+      "id": "s-uplights",
+      "type": "sine",
+      "x": 220,
+      "y": 240,
+      "params": {
+       "period": 11.0,
+       "range": "0..1"
+      }
+     },
+     {
+      "id": "b-uplights",
+      "type": "lerp",
+      "x": 440,
+      "y": 200,
+      "params": {
+       "a": 0.25,
+       "b": 1.0
+      }
+     },
+     {
+      "id": "bm-uplights",
+      "type": "multiply",
+      "x": 660,
+      "y": 200,
+      "params": {}
+     },
+     {
+      "id": "g-ceiling",
+      "type": "group",
+      "x": 220,
+      "y": 280,
+      "params": {
+       "group": "ceiling"
+      }
+     },
+     {
+      "id": "c-ceiling",
+      "type": "colour",
+      "x": 220,
+      "y": 340,
+      "params": {
+       "color": "#b6ff3d"
+      }
+     },
+     {
+      "id": "cm-ceiling",
+      "type": "multiply",
+      "x": 440,
+      "y": 280,
+      "params": {}
+     },
+     {
+      "id": "s-ceiling",
+      "type": "sine",
+      "x": 220,
+      "y": 380,
+      "params": {
+       "period": 13.0,
+       "range": "0..1"
+      }
+     },
+     {
+      "id": "b-ceiling",
+      "type": "lerp",
+      "x": 440,
+      "y": 340,
+      "params": {
+       "a": 0.25,
+       "b": 1.0
+      }
+     },
+     {
+      "id": "bm-ceiling",
+      "type": "multiply",
+      "x": 660,
+      "y": 340,
+      "params": {}
+     },
+     {
+      "id": "g-djwall",
+      "type": "group",
+      "x": 220,
+      "y": 420,
+      "params": {
+       "group": "djwall"
+      }
+     },
+     {
+      "id": "c-djwall",
+      "type": "colour",
+      "x": 220,
+      "y": 480,
+      "params": {
+       "color": "#ff3d8b"
+      }
+     },
+     {
+      "id": "cm-djwall",
+      "type": "multiply",
+      "x": 440,
+      "y": 420,
+      "params": {}
+     },
+     {
+      "id": "s-djwall",
+      "type": "sine",
+      "x": 220,
+      "y": 520,
+      "params": {
+       "period": 15.0,
+       "range": "0..1"
+      }
+     },
+     {
+      "id": "b-djwall",
+      "type": "lerp",
+      "x": 440,
+      "y": 480,
+      "params": {
+       "a": 0.25,
+       "b": 1.0
+      }
+     },
+     {
+      "id": "bm-djwall",
+      "type": "multiply",
+      "x": 660,
+      "y": 480,
+      "params": {}
+     },
+     {
+      "id": "g-booth",
+      "type": "group",
+      "x": 220,
+      "y": 560,
+      "params": {
+       "group": "booth"
+      }
+     },
+     {
+      "id": "c-booth",
+      "type": "colour",
+      "x": 220,
+      "y": 620,
+      "params": {
+       "color": "#3dc6ff"
+      }
+     },
+     {
+      "id": "cm-booth",
+      "type": "multiply",
+      "x": 440,
+      "y": 560,
+      "params": {}
+     },
+     {
+      "id": "s-booth",
+      "type": "sine",
+      "x": 220,
+      "y": 660,
+      "params": {
+       "period": 17.0,
+       "range": "0..1"
+      }
+     },
+     {
+      "id": "b-booth",
+      "type": "lerp",
+      "x": 440,
+      "y": 620,
+      "params": {
+       "a": 0.25,
+       "b": 1.0
+      }
+     },
+     {
+      "id": "bm-booth",
+      "type": "multiply",
+      "x": 660,
+      "y": 620,
+      "params": {}
+     },
+     {
+      "id": "g-bar",
+      "type": "group",
+      "x": 220,
+      "y": 700,
+      "params": {
+       "group": "bar"
+      }
+     },
+     {
+      "id": "c-bar",
+      "type": "colour",
+      "x": 220,
+      "y": 760,
+      "params": {
+       "color": "#ffb347"
+      }
+     },
+     {
+      "id": "cm-bar",
+      "type": "multiply",
+      "x": 440,
+      "y": 700,
+      "params": {}
+     },
+     {
+      "id": "s-bar",
+      "type": "sine",
+      "x": 220,
+      "y": 800,
+      "params": {
+       "period": 19.0,
+       "range": "0..1"
+      }
+     },
+     {
+      "id": "b-bar",
+      "type": "lerp",
+      "x": 440,
+      "y": 760,
+      "params": {
+       "a": 0.25,
+       "b": 1.0
+      }
+     },
+     {
+      "id": "bm-bar",
+      "type": "multiply",
+      "x": 660,
+      "y": 760,
+      "params": {}
+     },
+     {
+      "id": "g-heads",
+      "type": "group",
+      "x": 220,
+      "y": 840,
+      "params": {
+       "group": "heads"
+      }
+     },
+     {
+      "id": "c-heads",
+      "type": "colour",
+      "x": 220,
+      "y": 900,
+      "params": {
+       "color": "#3d6bff"
+      }
+     },
+     {
+      "id": "cm-heads",
+      "type": "multiply",
+      "x": 440,
+      "y": 840,
+      "params": {}
+     },
+     {
+      "id": "s-heads",
+      "type": "sine",
+      "x": 220,
+      "y": 940,
+      "params": {
+       "period": 21.0,
+       "range": "0..1"
+      }
+     },
+     {
+      "id": "b-heads",
+      "type": "lerp",
+      "x": 440,
+      "y": 900,
+      "params": {
+       "a": 0.25,
+       "b": 1.0
+      }
+     },
+     {
+      "id": "bm-heads",
+      "type": "multiply",
+      "x": 660,
+      "y": 900,
+      "params": {}
+     },
+     {
+      "id": "g-hits",
+      "type": "group",
+      "x": 220,
+      "y": 980,
+      "params": {
+       "group": "hits"
+      }
+     },
+     {
+      "id": "c-hits",
+      "type": "colour",
+      "x": 220,
+      "y": 1040,
+      "params": {
+       "color": "#fff1c1"
+      }
+     },
+     {
+      "id": "cm-hits",
+      "type": "multiply",
+      "x": 440,
+      "y": 980,
+      "params": {}
+     },
+     {
+      "id": "s-hits",
+      "type": "sine",
+      "x": 220,
+      "y": 1080,
+      "params": {
+       "period": 23.0,
+       "range": "0..1"
+      }
+     },
+     {
+      "id": "b-hits",
+      "type": "lerp",
+      "x": 440,
+      "y": 1040,
+      "params": {
+       "a": 0.25,
+       "b": 1.0
+      }
+     },
+     {
+      "id": "bm-hits",
+      "type": "multiply",
+      "x": 660,
+      "y": 1040,
+      "params": {}
+     },
+     {
+      "id": "csum",
+      "type": "add",
+      "x": 880,
+      "y": 0,
+      "params": {
+       "pins": 8
+      }
+     },
+     {
+      "id": "bsum",
+      "type": "add",
+      "x": 880,
+      "y": 200,
+      "params": {
+       "pins": 8
+      }
+     },
+     {
+      "id": "out",
+      "type": "output",
+      "x": 1100,
+      "y": 100,
+      "params": {}
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "g-pars",
+       "mask"
+      ],
+      "to": [
+       "cm-pars",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "c-pars",
+       "color"
+      ],
+      "to": [
+       "cm-pars",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "t",
+       "time"
+      ],
+      "to": [
+       "s-pars",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "s-pars",
+       "result"
+      ],
+      "to": [
+       "b-pars",
+       "alpha"
+      ]
+     },
+     {
+      "from": [
+       "g-pars",
+       "mask"
+      ],
+      "to": [
+       "bm-pars",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "b-pars",
+       "result"
+      ],
+      "to": [
+       "bm-pars",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "g-uplights",
+       "mask"
+      ],
+      "to": [
+       "cm-uplights",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "c-uplights",
+       "color"
+      ],
+      "to": [
+       "cm-uplights",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "t",
+       "time"
+      ],
+      "to": [
+       "s-uplights",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "s-uplights",
+       "result"
+      ],
+      "to": [
+       "b-uplights",
+       "alpha"
+      ]
+     },
+     {
+      "from": [
+       "g-uplights",
+       "mask"
+      ],
+      "to": [
+       "bm-uplights",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "b-uplights",
+       "result"
+      ],
+      "to": [
+       "bm-uplights",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "g-ceiling",
+       "mask"
+      ],
+      "to": [
+       "cm-ceiling",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "c-ceiling",
+       "color"
+      ],
+      "to": [
+       "cm-ceiling",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "t",
+       "time"
+      ],
+      "to": [
+       "s-ceiling",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "s-ceiling",
+       "result"
+      ],
+      "to": [
+       "b-ceiling",
+       "alpha"
+      ]
+     },
+     {
+      "from": [
+       "g-ceiling",
+       "mask"
+      ],
+      "to": [
+       "bm-ceiling",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "b-ceiling",
+       "result"
+      ],
+      "to": [
+       "bm-ceiling",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "g-djwall",
+       "mask"
+      ],
+      "to": [
+       "cm-djwall",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "c-djwall",
+       "color"
+      ],
+      "to": [
+       "cm-djwall",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "t",
+       "time"
+      ],
+      "to": [
+       "s-djwall",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "s-djwall",
+       "result"
+      ],
+      "to": [
+       "b-djwall",
+       "alpha"
+      ]
+     },
+     {
+      "from": [
+       "g-djwall",
+       "mask"
+      ],
+      "to": [
+       "bm-djwall",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "b-djwall",
+       "result"
+      ],
+      "to": [
+       "bm-djwall",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "g-booth",
+       "mask"
+      ],
+      "to": [
+       "cm-booth",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "c-booth",
+       "color"
+      ],
+      "to": [
+       "cm-booth",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "t",
+       "time"
+      ],
+      "to": [
+       "s-booth",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "s-booth",
+       "result"
+      ],
+      "to": [
+       "b-booth",
+       "alpha"
+      ]
+     },
+     {
+      "from": [
+       "g-booth",
+       "mask"
+      ],
+      "to": [
+       "bm-booth",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "b-booth",
+       "result"
+      ],
+      "to": [
+       "bm-booth",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "g-bar",
+       "mask"
+      ],
+      "to": [
+       "cm-bar",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "c-bar",
+       "color"
+      ],
+      "to": [
+       "cm-bar",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "t",
+       "time"
+      ],
+      "to": [
+       "s-bar",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "s-bar",
+       "result"
+      ],
+      "to": [
+       "b-bar",
+       "alpha"
+      ]
+     },
+     {
+      "from": [
+       "g-bar",
+       "mask"
+      ],
+      "to": [
+       "bm-bar",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "b-bar",
+       "result"
+      ],
+      "to": [
+       "bm-bar",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "g-heads",
+       "mask"
+      ],
+      "to": [
+       "cm-heads",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "c-heads",
+       "color"
+      ],
+      "to": [
+       "cm-heads",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "t",
+       "time"
+      ],
+      "to": [
+       "s-heads",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "s-heads",
+       "result"
+      ],
+      "to": [
+       "b-heads",
+       "alpha"
+      ]
+     },
+     {
+      "from": [
+       "g-heads",
+       "mask"
+      ],
+      "to": [
+       "bm-heads",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "b-heads",
+       "result"
+      ],
+      "to": [
+       "bm-heads",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "g-hits",
+       "mask"
+      ],
+      "to": [
+       "cm-hits",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "c-hits",
+       "color"
+      ],
+      "to": [
+       "cm-hits",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "t",
+       "time"
+      ],
+      "to": [
+       "s-hits",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "s-hits",
+       "result"
+      ],
+      "to": [
+       "b-hits",
+       "alpha"
+      ]
+     },
+     {
+      "from": [
+       "g-hits",
+       "mask"
+      ],
+      "to": [
+       "bm-hits",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "b-hits",
+       "result"
+      ],
+      "to": [
+       "bm-hits",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "cm-pars",
+       "result"
+      ],
+      "to": [
+       "csum",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "cm-uplights",
+       "result"
+      ],
+      "to": [
+       "csum",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "cm-ceiling",
+       "result"
+      ],
+      "to": [
+       "csum",
+       "c"
+      ]
+     },
+     {
+      "from": [
+       "cm-djwall",
+       "result"
+      ],
+      "to": [
+       "csum",
+       "d"
+      ]
+     },
+     {
+      "from": [
+       "cm-booth",
+       "result"
+      ],
+      "to": [
+       "csum",
+       "e"
+      ]
+     },
+     {
+      "from": [
+       "cm-bar",
+       "result"
+      ],
+      "to": [
+       "csum",
+       "f"
+      ]
+     },
+     {
+      "from": [
+       "cm-heads",
+       "result"
+      ],
+      "to": [
+       "csum",
+       "g"
+      ]
+     },
+     {
+      "from": [
+       "cm-hits",
+       "result"
+      ],
+      "to": [
+       "csum",
+       "h"
+      ]
+     },
+     {
+      "from": [
+       "bm-pars",
+       "result"
+      ],
+      "to": [
+       "bsum",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "bm-uplights",
+       "result"
+      ],
+      "to": [
+       "bsum",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "bm-ceiling",
+       "result"
+      ],
+      "to": [
+       "bsum",
+       "c"
+      ]
+     },
+     {
+      "from": [
+       "bm-djwall",
+       "result"
+      ],
+      "to": [
+       "bsum",
+       "d"
+      ]
+     },
+     {
+      "from": [
+       "bm-booth",
+       "result"
+      ],
+      "to": [
+       "bsum",
+       "e"
+      ]
+     },
+     {
+      "from": [
+       "bm-bar",
+       "result"
+      ],
+      "to": [
+       "bsum",
+       "f"
+      ]
+     },
+     {
+      "from": [
+       "bm-heads",
+       "result"
+      ],
+      "to": [
+       "bsum",
+       "g"
+      ]
+     },
+     {
+      "from": [
+       "bm-hits",
+       "result"
+      ],
+      "to": [
+       "bsum",
+       "h"
+      ]
+     },
+     {
+      "from": [
+       "csum",
+       "result"
+      ],
+      "to": [
+       "out",
+       "color"
+      ]
+     },
+     {
+      "from": [
+       "bsum",
+       "result"
+      ],
+      "to": [
+       "out",
+       "brightness"
+      ]
+     }
+    ]
+   },
+   "by": "Lightshaders"
+  },
+  {
+   "id": "demo-by-hand",
+   "name": "By hand",
+   "description": "Slow colour drifts: Speed (on-screen fader 1) quickens them, Accent (pad 1) warms the room while held.",
+   "kind": "music",
+   "scene": "graph",
+   "source": "fixed",
+   "colors": [
+    "#1e3cff",
+    "#00c2ff",
+    "#9b5cff"
+   ],
+   "speed": 50,
+   "energy": 50,
+   "audio": false,
+   "genres": [],
+   "tags": [
+    "yours",
+    "nodes",
+    "controls"
+   ],
+   "builtin": false,
+   "calm_safe": true,
+   "graph": {
+    "version": 1,
+    "nodes": [
+     {
+      "id": "wp",
+      "type": "world_position",
+      "x": 0,
+      "y": 0,
+      "params": {}
+     },
+     {
+      "id": "pa",
+      "type": "panner",
+      "x": 260,
+      "y": 0,
+      "params": {
+       "speed": [
+        0.12,
+        0.04,
+        0.0
+       ]
+      }
+     },
+     {
+      "id": "pb",
+      "type": "panner",
+      "x": 260,
+      "y": 170,
+      "params": {
+       "speed": [
+        0.45,
+        0.15,
+        0.0
+       ]
+      }
+     },
+     {
+      "id": "na",
+      "type": "noise",
+      "x": 520,
+      "y": 0,
+      "params": {
+       "kind": "gradient",
+       "dims": "3D",
+       "octaves": 2,
+       "scale": 0.5,
+       "roughness": 0.5,
+       "seed": 1
+      }
+     },
+     {
+      "id": "nb",
+      "type": "noise",
+      "x": 520,
+      "y": 170,
+      "params": {
+       "kind": "gradient",
+       "dims": "3D",
+       "octaves": 2,
+       "scale": 0.5,
+       "roughness": 0.5,
+       "seed": 2
+      }
+     },
+     {
+      "id": "sp",
+      "type": "control",
+      "x": 520,
+      "y": 340,
+      "params": {
+       "control": "speed"
+      }
+     },
+     {
+      "id": "ss",
+      "type": "smooth",
+      "x": 780,
+      "y": 340,
+      "params": {
+       "rise": 0.4,
+       "fall": 0.4
+      }
+     },
+     {
+      "id": "mx",
+      "type": "lerp",
+      "x": 780,
+      "y": 60,
+      "params": {
+       "a": 0.0,
+       "b": 1.0,
+       "alpha": 0.5
+      }
+     },
+     {
+      "id": "gr",
+      "type": "gradient",
+      "x": 1040,
+      "y": 0,
+      "params": {
+       "count": 3,
+       "color1": "#1e3cff",
+       "color2": "#00c2ff",
+       "color3": "#9b5cff",
+       "color4": "#ffffff",
+       "pos1": 0.0,
+       "pos2": 0.5,
+       "pos3": 1.0,
+       "pos4": 1.0,
+       "smooth": true
+      }
+     },
+     {
+      "id": "ac",
+      "type": "control",
+      "x": 520,
+      "y": 510,
+      "params": {
+       "control": "accent"
+      }
+     },
+     {
+      "id": "sm",
+      "type": "smooth",
+      "x": 780,
+      "y": 510,
+      "params": {
+       "rise": 0.4,
+       "fall": 1.2
+      }
+     },
+     {
+      "id": "am",
+      "type": "multiply",
+      "x": 1040,
+      "y": 340,
+      "params": {
+       "a": 0.0,
+       "b": 0.6,
+       "pins": 2
+      }
+     },
+     {
+      "id": "warm",
+      "type": "colour",
+      "x": 1040,
+      "y": 170,
+      "params": {
+       "color": "#ffb35c"
+      }
+     },
+     {
+      "id": "cl",
+      "type": "lerp",
+      "x": 1300,
+      "y": 60,
+      "params": {
+       "a": 0.0,
+       "b": 1.0,
+       "alpha": 0.5
+      }
+     },
+     {
+      "id": "bl",
+      "type": "lerp",
+      "x": 1040,
+      "y": 510,
+      "params": {
+       "a": 0.3,
+       "b": 0.85,
+       "alpha": 0.5
+      }
+     },
+     {
+      "id": "bm",
+      "type": "multiply",
+      "x": 1040,
+      "y": 680,
+      "params": {
+       "a": 0.0,
+       "b": 0.15,
+       "pins": 2
+      }
+     },
+     {
+      "id": "bs",
+      "type": "add",
+      "x": 1300,
+      "y": 560,
+      "params": {
+       "a": 0.0,
+       "b": 0.0,
+       "pins": 2
+      }
+     },
+     {
+      "id": "out",
+      "type": "output",
+      "x": 1560,
+      "y": 280,
+      "params": {
+       "space": "world",
+       "origin": "room-centre",
+       "origin_xyz": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "group": ""
+      }
+     }
+    ],
+    "links": [
+     {
+      "from": [
+       "wp",
+       "position"
+      ],
+      "to": [
+       "pa",
+       "coords"
+      ]
+     },
+     {
+      "from": [
+       "wp",
+       "position"
+      ],
+      "to": [
+       "pb",
+       "coords"
+      ]
+     },
+     {
+      "from": [
+       "pa",
+       "result"
+      ],
+      "to": [
+       "na",
+       "position"
+      ]
+     },
+     {
+      "from": [
+       "pb",
+       "result"
+      ],
+      "to": [
+       "nb",
+       "position"
+      ]
+     },
+     {
+      "from": [
+       "na",
+       "result"
+      ],
+      "to": [
+       "mx",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "nb",
+       "result"
+      ],
+      "to": [
+       "mx",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "sp",
+       "value"
+      ],
+      "to": [
+       "ss",
+       "value"
+      ]
+     },
+     {
+      "from": [
+       "ss",
+       "result"
+      ],
+      "to": [
+       "mx",
+       "alpha"
+      ]
+     },
+     {
+      "from": [
+       "mx",
+       "result"
+      ],
+      "to": [
+       "gr",
+       "x"
+      ]
+     },
+     {
+      "from": [
+       "ac",
+       "pressed"
+      ],
+      "to": [
+       "sm",
+       "value"
+      ]
+     },
+     {
+      "from": [
+       "sm",
+       "result"
+      ],
+      "to": [
+       "am",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "gr",
+       "color"
+      ],
+      "to": [
+       "cl",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "warm",
+       "color"
+      ],
+      "to": [
+       "cl",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "am",
+       "result"
+      ],
+      "to": [
+       "cl",
+       "alpha"
+      ]
+     },
+     {
+      "from": [
+       "mx",
+       "result"
+      ],
+      "to": [
+       "bl",
+       "alpha"
+      ]
+     },
+     {
+      "from": [
+       "sm",
+       "result"
+      ],
+      "to": [
+       "bm",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "bl",
+       "result"
+      ],
+      "to": [
+       "bs",
+       "a"
+      ]
+     },
+     {
+      "from": [
+       "bm",
+       "result"
+      ],
+      "to": [
+       "bs",
+       "b"
+      ]
+     },
+     {
+      "from": [
+       "cl",
+       "result"
+      ],
+      "to": [
+       "out",
+       "color"
+      ]
+     },
+     {
+      "from": [
+       "bs",
+       "result"
+      ],
+      "to": [
+       "out",
+       "brightness"
+      ]
+     }
+    ]
+   },
+   "by": "Lightshaders"
+  }
+ ],
+ "pool": {
+  "demo-doors": true,
+  "demo-acid-line": true,
+  "demo-four-floor": true,
+  "demo-level-wall": true,
+  "demo-booth-waves": true,
+  "demo-uplight-climb": true,
+  "demo-swell": true,
+  "demo-heads-fan": true,
+  "demo-heads-circle": true,
+  "demo-heads-haze": true,
+  "demo-bass-tide": true,
+  "demo-cells": true,
+  "demo-comet-chase": true,
+  "demo-curtains": true,
+  "demo-drifting-pools": true,
+  "demo-heads-around": true,
+  "demo-kick-pulse": true,
+  "demo-ripples": true,
+  "demo-sweeping-beam": true,
+  "demo-zones": true,
+  "demo-by-hand": true
+ }
+}

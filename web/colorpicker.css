@@ -1,0 +1,134 @@
+/* Lightshaders – the colour picker (colorpicker.js). Phase 12, "Ruler, squared" (docs/product/ui-style.md): the frame
+   is a menu-like popover (--bg, a 1 px line, 4 px corners, the menu drop), the fields are outlined with DM Mono
+   values, the buttons are controls.css's (.btn, .btn-primary, .icon-only). The colour areas, the hue bar and the
+   swatches show colour and keep their own; their knobs are near-square (as slider thumbs), white with a dark edge
+   so they read on any colour. Works on graph-dev.html too (tokens.css and controls.css, no style.css). Above the
+   node studio (z 1000) and the toast (1100). */
+
+.cp {
+  --cp-sw: 24px;
+  --cp-field-h: 34px;   /* + the 1 px frame: a 36 px field, the control height */
+  position: fixed; z-index: 1200; left: 0; top: 0;
+  width: 296px; max-width: calc(100vw - 16px); overflow: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px;
+  background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: var(--r);
+  box-shadow: var(--menu-drop);
+  font-family: var(--font-text); font-size: var(--fs-14); line-height: 1.3;
+  text-align: left;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  opacity: 0; transform: translateY(4px); transition: opacity 0.12s, transform var(--dur) var(--ease);
+}
+.cp.is-in { opacity: 1; transform: none; }
+.cp *, .cp *::before, .cp *::after { box-sizing: border-box; }
+.cp :focus { outline: none; }
+.cp :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cp-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.cp-head { display: flex; align-items: flex-start; gap: 10px; margin: -2px 0 0; }
+.cp-title { flex: 1; min-width: 0; padding-top: 4px; font-family: var(--font-head); font-weight: 600; font-size: var(--fs-15); line-height: 1.2; overflow-wrap: anywhere; }   /* wraps; long labels (pads) stay whole */
+.cp .cp-x { width: var(--control-h); height: var(--control-h); border-color: transparent; color: var(--dim); font-size: var(--fs-18); line-height: 1; }
+.cp .cp-x:hover { color: var(--text); background: var(--surface-2); border-color: transparent; }
+.cp .cp-x .ic { width: 16px; height: 16px; }
+
+/* the saturation/value square: white -> the hue across, transparent -> black down (colour, not chrome) */
+.cp-sv { position: relative; height: 140px; flex: none; cursor: crosshair; touch-action: none; border-radius: var(--r-s); background: var(--hue, red); }   /* colour-ok: the colour area */
+.cp-sv-w, .cp-sv-k { position: absolute; inset: 0; pointer-events: none; border-radius: var(--r-s); }
+.cp-sv-w { background: linear-gradient(to right, #fff, rgb(255 255 255 / 0)); }   /* colour-ok: the colour area */
+.cp-sv-k { background: linear-gradient(to top, #000, rgb(0 0 0 / 0)); }           /* colour-ok: the colour area */
+.cp-sv-knob, .cp-hue-knob {
+  position: absolute; width: 14px; height: 14px; border-radius: var(--r-s); pointer-events: none;
+  transform: translate(-50%, -50%); background: var(--cur, black);              /* colour-ok: the colour chosen */
+  border: 2px solid #fff;                                                       /* colour-ok: a knob on colour (any colour) */
+  outline: 1px solid rgb(0 0 0 / 0.7);                                          /* colour-ok: its dark edge */
+}
+.cp-sv:focus-visible, .cp-hue:focus-visible { outline-offset: 3px; }
+.cp-hue {
+  position: relative; height: 12px; flex: none; margin: 2px 8px; cursor: ew-resize; touch-action: none; border-radius: var(--r-s);
+  background: linear-gradient(to right, #f00 0%, #ff0 16.67%, #0f0 33.33%, #0ff 50%, #00f 66.67%, #f0f 83.33%, #f00 100%);   /* colour-ok: the hues */
+}
+.cp-hue::before { content: ""; position: absolute; inset: 0 -8px; }   /* a wider grab area, to the ends of the knob */
+.cp-hue-knob { top: 50%; width: 14px; height: 18px; background: var(--hue, red); }   /* colour-ok: the hue chosen */
+
+/* before / after and hex */
+.cp-row { display: flex; gap: 10px; align-items: stretch; }
+.cp-cmp { flex: none; display: flex; width: 110px; overflow: hidden; border: 1px solid var(--line-strong); border-radius: var(--r); }
+.cp-before, .cp-after { position: relative; flex: 1; min-height: var(--cp-field-h); display: block; }
+.cp-before { padding: 0; border: 0; background: var(--orig, black); cursor: pointer; font: inherit; }   /* colour-ok: the colour before */
+.cp-after { background: var(--cur, black); }                                                         /* colour-ok: the colour chosen */
+.cp-before:hover { outline: 2px solid var(--accent); outline-offset: -2px; }
+.cp-cmp-lbl {
+  position: absolute; left: 4px; bottom: 2px; font-family: var(--font-mono); font-size: 10px; font-weight: 500; color: #fff;   /* colour-ok: on the colour */
+  text-shadow: 0 0 3px #000, 0 0 2px #000; pointer-events: none;                                                               /* colour-ok: on the colour */
+}
+
+.cp-field {
+  position: relative; display: flex; align-items: center; min-width: 0; flex: 1;
+  border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--bg); transition: border-color var(--dur);
+}
+.cp-field:hover { border-color: var(--dim); }
+.cp-field:focus-within { border-color: var(--accent); outline: 3px solid var(--ring); outline-offset: 0; }
+.cp-field .cp-lbl { flex: none; padding: 0 0 0 8px; margin: 0; letter-spacing: var(--track-caps); }
+.cp-in {
+  width: 100%; min-width: 0; height: var(--cp-field-h); padding: 4px 8px 4px 6px; border: 0; border-radius: 0; background: transparent;
+  color: var(--text); font-family: var(--font-mono); font-size: var(--fs-13); font-variant-numeric: tabular-nums; -webkit-user-select: text; user-select: text;
+  -moz-appearance: textfield; appearance: textfield;
+}
+.cp-in::-webkit-outer-spin-button, .cp-in::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.cp .cp-in:focus-visible { outline: none; }
+.cp-field-hex .cp-in { text-transform: lowercase; letter-spacing: 0.03em; }
+.cp-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+
+/* swatches: LED colours (their own), in a 1 px frame; the chosen one red-outlined */
+.cp-group { display: flex; flex-direction: column; gap: 5px; }
+.cp-lbl { font-family: var(--font-mono); font-size: var(--fs-12); font-weight: 500; letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--dim); }
+.cp-sws { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--cp-sw), 1fr)); gap: 4px; }
+.cp-sw {
+  height: var(--cp-sw); padding: 0; border: 0; border-radius: var(--r-s); background: var(--c); cursor: pointer;
+  outline: 1px solid var(--line); outline-offset: -1px; transition: outline-color var(--dur);
+}
+.cp-sw:hover { outline: 2px solid var(--text); outline-offset: 1px; }
+.cp-sw[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cp-sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cp-none { color: var(--dim); font-size: var(--fs-13); }
+
+.cp-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; }
+.cp .cp-btn-ok { min-width: 72px; }
+
+/* the dim layer behind the bottom sheet (only shown as a sheet) */
+.cp-back { display: none; }
+.cp-back.is-sheet {
+  display: block; position: fixed; inset: 0; z-index: 1199; background: var(--scrim); touch-action: none;
+  opacity: 0; transition: opacity var(--dur);
+}
+.cp-back.is-sheet.is-in { opacity: 1; }
+
+/* phones: a bottom sheet, touch-sized; OK and Cancel stay in reach when it scrolls */
+.cp.is-sheet {
+  --cp-sw: 36px; --cp-field-h: 42px;
+  left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto; max-width: none; max-height: 92vh; max-height: 92dvh;
+  padding: 12px 16px 0; gap: 10px; font-size: var(--fs-15);
+  border-width: 1px 0 0; border-radius: var(--r) var(--r) 0 0; box-shadow: none; transform: translateY(24px);
+}
+.cp.is-sheet.is-in { transform: none; }
+.cp.is-sheet .cp-x { width: 44px; height: 44px; margin-right: -8px; }
+.cp.is-sheet .cp-sv { height: min(28vh, 180px); }
+.cp.is-sheet .cp-hue { height: 28px; margin: 6px 14px; }
+.cp.is-sheet .cp-hue::before { inset: -8px -14px; }
+.cp.is-sheet .cp-sv-knob { width: 22px; height: 22px; }
+.cp.is-sheet .cp-hue-knob { width: 22px; height: 34px; }
+.cp.is-sheet .cp-cmp { width: 130px; }
+.cp.is-sheet .cp-in { font-size: var(--fs-15); }
+.cp.is-sheet .cp-sws { grid-template-columns: repeat(9, 1fr); gap: 5px; }
+.cp.is-sheet .cp-actions {
+  position: sticky; bottom: 0; margin: 0 -16px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg); border-top: 1px solid var(--line);
+}
+.cp.is-sheet .cp-btn { min-height: 48px; flex: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cp, .cp-back.is-sheet, .cp-sw { transition: none; }
+}
+@media (forced-colors: active) {
+  .cp { border: 1px solid CanvasText; }
+  .cp-sv-knob, .cp-hue-knob { forced-color-adjust: none; }
+}

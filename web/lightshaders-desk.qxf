@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE FixtureDefinition>
+<!-- Lightshaders desk patch: a 13-channel fixture for a lighting console (Inputs > OSC and DMX > Desk patch).
+     Channels 1 and 3-10 are intensity channels (HTP, scaled by the grand master); 2 and 11-13 are not (LTP).
+     In QLC+, also turn off "Can fade" for channels 2 and 11-13 (Fixtures, Channels configuration). -->
+<FixtureDefinition xmlns="http://www.qlcplus.org/FixtureDefinition">
+ <Creator>
+  <Name>Q Light Controller Plus</Name>
+  <Version>4.12.0</Version>
+  <Author>Lightshaders</Author>
+ </Creator>
+ <Manufacturer>Lightshaders</Manufacturer>
+ <Model>Desk patch</Model>
+ <Type>Other</Type>
+ <Channel Name="Intensity" Preset="IntensityMasterDimmer"/>
+ <Channel Name="Effect">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="0">No change</Capability>
+  <Capability Min="1" Max="16">Effect 1 of the list</Capability>
+  <Capability Min="17" Max="32">Effect 2 of the list</Capability>
+  <Capability Min="33" Max="48">Effect 3 of the list</Capability>
+  <Capability Min="49" Max="64">Effect 4 of the list</Capability>
+  <Capability Min="65" Max="80">Effect 5 of the list</Capability>
+  <Capability Min="81" Max="96">Effect 6 of the list</Capability>
+  <Capability Min="97" Max="112">Effect 7 of the list</Capability>
+  <Capability Min="113" Max="128">Effect 8 of the list</Capability>
+  <Capability Min="129" Max="144">Effect 9 of the list</Capability>
+  <Capability Min="145" Max="160">Effect 10 of the list</Capability>
+  <Capability Min="161" Max="176">Effect 11 of the list</Capability>
+  <Capability Min="177" Max="192">Effect 12 of the list</Capability>
+  <Capability Min="193" Max="208">Effect 13 of the list</Capability>
+  <Capability Min="209" Max="224">Effect 14 of the list</Capability>
+  <Capability Min="225" Max="240">Effect 15 of the list</Capability>
+  <Capability Min="241" Max="255">Effect 16 of the list</Capability>
+ </Channel>
+ <Channel Name="Layer 1 level">
+  <Group Byte="0">Intensity</Group>
+  <Capability Min="0" Max="255">Level of layer 1 (from the top)</Capability>
+ </Channel>
+ <Channel Name="Layer 2 level">
+  <Group Byte="0">Intensity</Group>
+  <Capability Min="0" Max="255">Level of layer 2 (from the top)</Capability>
+ </Channel>
+ <Channel Name="Layer 3 level">
+  <Group Byte="0">Intensity</Group>
+  <Capability Min="0" Max="255">Level of layer 3 (from the top)</Capability>
+ </Channel>
+ <Channel Name="Layer 4 level">
+  <Group Byte="0">Intensity</Group>
+  <Capability Min="0" Max="255">Level of layer 4 (from the top)</Capability>
+ </Channel>
+ <Channel Name="Layer 5 level">
+  <Group Byte="0">Intensity</Group>
+  <Capability Min="0" Max="255">Level of layer 5 (from the top)</Capability>
+ </Channel>
+ <Channel Name="Layer 6 level">
+  <Group Byte="0">Intensity</Group>
+  <Capability Min="0" Max="255">Level of layer 6 (from the top)</Capability>
+ </Channel>
+ <Channel Name="Layer 7 level">
+  <Group Byte="0">Intensity</Group>
+  <Capability Min="0" Max="255">Level of layer 7 (from the top)</Capability>
+ </Channel>
+ <Channel Name="Layer 8 level">
+  <Group Byte="0">Intensity</Group>
+  <Capability Min="0" Max="255">Level of layer 8 (from the top)</Capability>
+ </Channel>
+ <Channel Name="GO">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Nothing</Capability>
+  <Capability Min="128" Max="255">Steps the show on (on the rise past 50 %)</Capability>
+ </Channel>
+ <Channel Name="Back">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Nothing</Capability>
+  <Capability Min="128" Max="255">Steps the show back (on the rise past 50 %)</Capability>
+ </Channel>
+ <Channel Name="Stop">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Nothing</Capability>
+  <Capability Min="128" Max="255">Stops the show (on the rise past 50 %)</Capability>
+ </Channel>
+ <Mode Name="13 channels">
+  <Channel Number="0">Intensity</Channel>
+  <Channel Number="1">Effect</Channel>
+  <Channel Number="2">Layer 1 level</Channel>
+  <Channel Number="3">Layer 2 level</Channel>
+  <Channel Number="4">Layer 3 level</Channel>
+  <Channel Number="5">Layer 4 level</Channel>
+  <Channel Number="6">Layer 5 level</Channel>
+  <Channel Number="7">Layer 6 level</Channel>
+  <Channel Number="8">Layer 7 level</Channel>
+  <Channel Number="9">Layer 8 level</Channel>
+  <Channel Number="10">GO</Channel>
+  <Channel Number="11">Back</Channel>
+  <Channel Number="12">Stop</Channel>
+ </Mode>
+ <Physical>
+  <Bulb Type="LED" Lumens="0" ColourTemperature="0"/>
+  <Dimensions Weight="0" Width="0" Height="0" Depth="0"/>
+  <Lens Name="Other" DegreesMin="0" DegreesMax="0"/>
+  <Focus Type="Fixed" PanMax="0" TiltMax="0"/>
+  <Technical PowerConsumption="0" DmxConnector="Other"/>
+ </Physical>
+</FixtureDefinition>

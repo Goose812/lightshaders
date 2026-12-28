@@ -1,0 +1,311 @@
+{
+ "format": "roomlights.midi-profile",
+ "version": 1,
+ "id": "novation-launchpad-mini-mk3",
+ "name": "Launchpad Mini mk3",
+ "maker": "Novation",
+ "verified": true,
+ "note": {
+  "en": "Numbers and lights from Novation's programmer's reference. When its MIDI output is turned on, Lightshaders switches the Launchpad Mini mk3 to Programmer mode (the documented sysex) and lights each pad with its exact colour by the documented RGB lighting sysex (steady; 0-127 per colour). The document names the controls' port the MIDI interface, the second one on Windows (usually \"MIDIIN2 (LPMiniMK3 MIDI)\", its lights \"MIDIOUT2 (LPMiniMK3 MIDI)\"); the first is the DAW interface. Not confirmed: the Windows names, and the channel the pads send on (channel 1, implied by the document). The printed labels of the top row are not from the document.",
+  "sv": "Nummer och lampor från Novations programmerarreferens. När dess MIDI-utgång slås på växlar Lightshaders Launchpad Mini mk3 till Programmer-läget (den dokumenterade sysex-koden) och tänder varje pad i exakt sin färg med den dokumenterade RGB-sysex-koden (fast sken; 0-127 per färg). Dokumentet kallar kontrollernas port för MIDI-gränssnittet, det andra i Windows (oftast \"MIDIIN2 (LPMiniMK3 MIDI)\", dess lampor \"MIDIOUT2 (LPMiniMK3 MIDI)\"); det första är DAW-gränssnittet. Inte bekräftat: namnen i Windows, och kanalen paddarna skickar på (kanal 1, underförstått i dokumentet). Den översta radens tryckta etiketter kommer inte från dokumentet."
+ },
+ "sources": [
+  {
+   "title": "Launchpad Mini [MK3] Programmer's reference manual",
+   "url": "https://fael-downloads-prod.focusrite.com/customer/prod/s3fs-public/downloads/Launchpad%20Mini%20-%20Programmers%20Reference%20Manual.pdf",
+   "pages": "6-7, 10, 12, 14"
+  }
+ ],
+ "ports": [
+  {
+   "id": "midi",
+   "match": [
+    "^MIDIIN2 \\(LPMiniMK3 MIDI\\)$",
+    "^LPMiniMK3 MIDI MIDI In$"
+   ],
+   "label": "MIDI interface (Programmer mode)"
+  },
+  {
+   "id": "daw",
+   "match": [
+    "^LPMiniMK3 MIDI$",
+    "^LPMiniMK3 MIDI DAW In$"
+   ],
+   "label": "DAW interface"
+  }
+ ],
+ "init": [
+  [
+   240,
+   0,
+   32,
+   41,
+   2,
+   13,
+   14,
+   1,
+   247
+  ]
+ ],
+ "exit": [[240, 0, 32, 41, 2, 13, 14, 0, 247]],
+ "init_note": "Programmer mode: header F0 00 20 29 02 0D, command 0E 01 (page 7); exit: 0E 00, Live mode.",
+ "size": [
+  218,
+  212
+ ],
+ "lights": {
+  "rgb": {
+   "kind": "rgb-sysex",
+   "header": [
+    240,
+    0,
+    32,
+    41,
+    2,
+    13,
+    3
+   ]
+  }
+ },
+ "labels": [],
+ "controls": [
+  {
+   "kind": "button",
+   "type": "cc",
+   "channel": 1,
+   "light": "rgb",
+   "x": 8,
+   "y": 8,
+   "w": 20,
+   "h": 12,
+   "dx": 23,
+   "numbers": [
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98
+   ],
+   "labels": [
+    "▲",
+    "▼",
+    "◀",
+    "▶",
+    "Session",
+    "Drums",
+    "Keys",
+    "User"
+   ]
+  },
+  {
+   "kind": "pad",
+   "type": "note",
+   "channel": 1,
+   "light": "rgb",
+   "label": "Pad {number}",
+   "x": 8,
+   "y": 25,
+   "w": 20,
+   "h": 20,
+   "dx": 23,
+   "numbers": [
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88
+   ]
+  },
+  {
+   "kind": "pad",
+   "type": "note",
+   "channel": 1,
+   "light": "rgb",
+   "label": "Pad {number}",
+   "x": 8,
+   "y": 48,
+   "w": 20,
+   "h": 20,
+   "dx": 23,
+   "numbers": [
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78
+   ]
+  },
+  {
+   "kind": "pad",
+   "type": "note",
+   "channel": 1,
+   "light": "rgb",
+   "label": "Pad {number}",
+   "x": 8,
+   "y": 71,
+   "w": 20,
+   "h": 20,
+   "dx": 23,
+   "numbers": [
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68
+   ]
+  },
+  {
+   "kind": "pad",
+   "type": "note",
+   "channel": 1,
+   "light": "rgb",
+   "label": "Pad {number}",
+   "x": 8,
+   "y": 94,
+   "w": 20,
+   "h": 20,
+   "dx": 23,
+   "numbers": [
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58
+   ]
+  },
+  {
+   "kind": "pad",
+   "type": "note",
+   "channel": 1,
+   "light": "rgb",
+   "label": "Pad {number}",
+   "x": 8,
+   "y": 117,
+   "w": 20,
+   "h": 20,
+   "dx": 23,
+   "numbers": [
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48
+   ]
+  },
+  {
+   "kind": "pad",
+   "type": "note",
+   "channel": 1,
+   "light": "rgb",
+   "label": "Pad {number}",
+   "x": 8,
+   "y": 140,
+   "w": 20,
+   "h": 20,
+   "dx": 23,
+   "numbers": [
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38
+   ]
+  },
+  {
+   "kind": "pad",
+   "type": "note",
+   "channel": 1,
+   "light": "rgb",
+   "label": "Pad {number}",
+   "x": 8,
+   "y": 163,
+   "w": 20,
+   "h": 20,
+   "dx": 23,
+   "numbers": [
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28
+   ]
+  },
+  {
+   "kind": "pad",
+   "type": "note",
+   "channel": 1,
+   "light": "rgb",
+   "label": "Pad {number}",
+   "x": 8,
+   "y": 186,
+   "w": 20,
+   "h": 20,
+   "dx": 23,
+   "numbers": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+   ]
+  },
+  {
+   "kind": "button",
+   "type": "cc",
+   "channel": 1,
+   "light": "rgb",
+   "label": "Side {number}",
+   "x": 194,
+   "y": 25,
+   "w": 18,
+   "h": 20,
+   "dy": 23,
+   "numbers": [
+    89,
+    79,
+    69,
+    59,
+    49,
+    39,
+    29,
+    19
+   ]
+  },
+  {
+   "kind": "button",
+   "type": null,
+   "label": "Logo (lights only)",
+   "x": 194,
+   "y": 8,
+   "w": 18,
+   "h": 12
+  }
+ ]
+}

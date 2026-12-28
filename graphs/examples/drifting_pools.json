@@ -1,0 +1,396 @@
+{
+ "version": 1,
+ "name": "Drifting Pools",
+ "description": "Two soft pools of album colour wander slowly through the dark room, each on its own slow noise path; where they meet the brighter one wins (world space, Noise of time, Sphere Mask, Max).",
+ "nodes": [
+  {
+   "id": "time",
+   "type": "time",
+   "x": 40,
+   "y": 40,
+   "params": {}
+  },
+  {
+   "id": "nx0",
+   "type": "noise",
+   "x": 290,
+   "y": 40,
+   "params": {
+    "dims": "1D",
+    "octaves": 1,
+    "scale": 0.05,
+    "seed": 1
+   }
+  },
+  {
+   "id": "ny0",
+   "type": "noise",
+   "x": 290,
+   "y": 292,
+   "params": {
+    "dims": "1D",
+    "octaves": 1,
+    "scale": 0.05,
+    "seed": 2
+   }
+  },
+  {
+   "id": "xy0",
+   "type": "append",
+   "x": 540,
+   "y": 40,
+   "params": {}
+  },
+  {
+   "id": "m0",
+   "type": "remap",
+   "x": 790,
+   "y": 40,
+   "params": {
+    "out_min": -2.1,
+    "out_max": 2.1
+   }
+  },
+  {
+   "id": "p0",
+   "type": "append",
+   "x": 1040,
+   "y": 40,
+   "params": {}
+  },
+  {
+   "id": "pool0",
+   "type": "sphere_mask",
+   "x": 40,
+   "y": 1112,
+   "params": {
+    "radius": 1.15,
+    "hardness": 0.35
+   }
+  },
+  {
+   "id": "c0",
+   "type": "album_colour",
+   "x": 40,
+   "y": 1292,
+   "params": {
+    "index": 0
+   }
+  },
+  {
+   "id": "l0",
+   "type": "multiply",
+   "x": 290,
+   "y": 1112,
+   "params": {}
+  },
+  {
+   "id": "nx1",
+   "type": "noise",
+   "x": 290,
+   "y": 544,
+   "params": {
+    "dims": "1D",
+    "octaves": 1,
+    "scale": 0.05,
+    "seed": 3
+   }
+  },
+  {
+   "id": "ny1",
+   "type": "noise",
+   "x": 290,
+   "y": 796,
+   "params": {
+    "dims": "1D",
+    "octaves": 1,
+    "scale": 0.05,
+    "seed": 4
+   }
+  },
+  {
+   "id": "xy1",
+   "type": "append",
+   "x": 540,
+   "y": 172,
+   "params": {}
+  },
+  {
+   "id": "m1",
+   "type": "remap",
+   "x": 790,
+   "y": 268,
+   "params": {
+    "out_min": -2.1,
+    "out_max": 2.1
+   }
+  },
+  {
+   "id": "p1",
+   "type": "append",
+   "x": 1040,
+   "y": 172,
+   "params": {}
+  },
+  {
+   "id": "pool1",
+   "type": "sphere_mask",
+   "x": 40,
+   "y": 1424,
+   "params": {
+    "radius": 1.15,
+    "hardness": 0.35
+   }
+  },
+  {
+   "id": "c1",
+   "type": "album_colour",
+   "x": 40,
+   "y": 1604,
+   "params": {
+    "index": 2
+   }
+  },
+  {
+   "id": "l1",
+   "type": "multiply",
+   "x": 290,
+   "y": 1244,
+   "params": {}
+  },
+  {
+   "id": "both",
+   "type": "max",
+   "x": 540,
+   "y": 1112,
+   "params": {}
+  },
+  {
+   "id": "out",
+   "type": "output",
+   "x": 790,
+   "y": 1112,
+   "params": {
+    "space": "world",
+    "origin": "room-centre",
+    "origin_xyz": [
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "time",
+    "time"
+   ],
+   "to": [
+    "nx0",
+    "position"
+   ]
+  },
+  {
+   "from": [
+    "time",
+    "time"
+   ],
+   "to": [
+    "ny0",
+    "position"
+   ]
+  },
+  {
+   "from": [
+    "nx0",
+    "result"
+   ],
+   "to": [
+    "xy0",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "ny0",
+    "result"
+   ],
+   "to": [
+    "xy0",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "xy0",
+    "result"
+   ],
+   "to": [
+    "m0",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "m0",
+    "result"
+   ],
+   "to": [
+    "p0",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "p0",
+    "result"
+   ],
+   "to": [
+    "pool0",
+    "centre"
+   ]
+  },
+  {
+   "from": [
+    "c0",
+    "color"
+   ],
+   "to": [
+    "l0",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "pool0",
+    "mask"
+   ],
+   "to": [
+    "l0",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "time",
+    "time"
+   ],
+   "to": [
+    "nx1",
+    "position"
+   ]
+  },
+  {
+   "from": [
+    "time",
+    "time"
+   ],
+   "to": [
+    "ny1",
+    "position"
+   ]
+  },
+  {
+   "from": [
+    "nx1",
+    "result"
+   ],
+   "to": [
+    "xy1",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "ny1",
+    "result"
+   ],
+   "to": [
+    "xy1",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "xy1",
+    "result"
+   ],
+   "to": [
+    "m1",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "m1",
+    "result"
+   ],
+   "to": [
+    "p1",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "p1",
+    "result"
+   ],
+   "to": [
+    "pool1",
+    "centre"
+   ]
+  },
+  {
+   "from": [
+    "c1",
+    "color"
+   ],
+   "to": [
+    "l1",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "pool1",
+    "mask"
+   ],
+   "to": [
+    "l1",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "l0",
+    "result"
+   ],
+   "to": [
+    "both",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "l1",
+    "result"
+   ],
+   "to": [
+    "both",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "both",
+    "result"
+   ],
+   "to": [
+    "out",
+    "color"
+   ]
+  }
+ ]
+}

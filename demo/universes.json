@@ -1,0 +1,24 @@
+[
+ {
+  "id": "u-demo1",
+  "name": "Moving heads",
+  "outputs": [
+   {
+    "protocol": "artnet",
+    "ip": "127.0.0.1",
+    "universe": 1
+   }
+  ]
+ },
+ {
+  "id": "u-demo2",
+  "name": "Pars, blinders, smoke",
+  "outputs": [
+   {
+    "protocol": "artnet",
+    "ip": "127.0.0.1",
+    "universe": 2
+   }
+  ]
+ }
+]

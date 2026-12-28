@@ -1,0 +1,34 @@
+{
+ "osc": [
+  {
+   "id": "o-demo",
+   "name": "This computer",
+   "host": "127.0.0.1",
+   "port": 7000,
+   "send": [
+    "beat",
+    "show",
+    "controls",
+    "groups",
+    "state"
+   ],
+   "on": true
+  }
+ ],
+ "midi": {
+  "feedback": true,
+  "cues": []
+ },
+ "power": [],
+ "budget": [
+  {
+   "id": "b-room",
+   "name": "Whole room",
+   "group": "",
+   "volts": 5,
+   "amps": 60,
+   "ma_per_led": 60,
+   "idle_ma": 1
+  }
+ ]
+}

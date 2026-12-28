@@ -1,0 +1,308 @@
+{
+ "version": 1,
+ "name": "Bass Tide",
+ "description": "Light rises like a tide from one corner of the room: the more bass, the further it reaches, smoothed so it swells and ebbs; calm mode keeps it closer to the corner (world space, custom origin, Music, Smooth, Calm).",
+ "nodes": [
+  {
+   "id": "music",
+   "type": "music",
+   "x": 40,
+   "y": 40,
+   "params": {}
+  },
+  {
+   "id": "sm",
+   "type": "smooth",
+   "x": 290,
+   "y": 40,
+   "params": {
+    "rise": 0.35,
+    "fall": 1.2
+   }
+  },
+  {
+   "id": "calm",
+   "type": "calm",
+   "x": 40,
+   "y": 268,
+   "params": {}
+  },
+  {
+   "id": "amt",
+   "type": "lerp",
+   "x": 290,
+   "y": 196,
+   "params": {
+    "a": 3.5,
+    "b": 2.0
+   }
+  },
+  {
+   "id": "reach0",
+   "type": "multiply",
+   "x": 540,
+   "y": 40,
+   "params": {}
+  },
+  {
+   "id": "reach",
+   "type": "add",
+   "x": 790,
+   "y": 40,
+   "params": {
+    "b": 1.0
+   }
+  },
+  {
+   "id": "d",
+   "type": "distance_to",
+   "x": 790,
+   "y": 172,
+   "params": {}
+  },
+  {
+   "id": "dd",
+   "type": "subtract",
+   "x": 1040,
+   "y": 40,
+   "params": {}
+  },
+  {
+   "id": "front",
+   "type": "smoothstep",
+   "x": 1290,
+   "y": 40,
+   "params": {
+    "min": 0.0,
+    "max": -0.5
+   }
+  },
+  {
+   "id": "lit",
+   "type": "multiply",
+   "x": 1540,
+   "y": 40,
+   "params": {
+    "b": 0.9
+   }
+  },
+  {
+   "id": "rb",
+   "type": "room_bounds",
+   "x": 1040,
+   "y": 172,
+   "params": {}
+  },
+  {
+   "id": "dn",
+   "type": "divide",
+   "x": 1290,
+   "y": 196,
+   "params": {}
+  },
+  {
+   "id": "c0",
+   "type": "album_colour",
+   "x": 1290,
+   "y": 328,
+   "params": {
+    "index": 0
+   }
+  },
+  {
+   "id": "c1",
+   "type": "album_colour",
+   "x": 1290,
+   "y": 460,
+   "params": {
+    "index": 1
+   }
+  },
+  {
+   "id": "g",
+   "type": "gradient",
+   "x": 1540,
+   "y": 172,
+   "params": {
+    "count": 2
+   }
+  },
+  {
+   "id": "out",
+   "type": "output",
+   "x": 1790,
+   "y": 40,
+   "params": {
+    "space": "world",
+    "origin": "custom",
+    "origin_xyz": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "music",
+    "bass"
+   ],
+   "to": [
+    "sm",
+    "value"
+   ]
+  },
+  {
+   "from": [
+    "calm",
+    "calm"
+   ],
+   "to": [
+    "amt",
+    "alpha"
+   ]
+  },
+  {
+   "from": [
+    "sm",
+    "result"
+   ],
+   "to": [
+    "reach0",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "amt",
+    "result"
+   ],
+   "to": [
+    "reach0",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "reach0",
+    "result"
+   ],
+   "to": [
+    "reach",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "d",
+    "distance"
+   ],
+   "to": [
+    "dd",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "reach",
+    "result"
+   ],
+   "to": [
+    "dd",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "dd",
+    "result"
+   ],
+   "to": [
+    "front",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "front",
+    "result"
+   ],
+   "to": [
+    "lit",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "d",
+    "distance"
+   ],
+   "to": [
+    "dn",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "rb",
+    "radius"
+   ],
+   "to": [
+    "dn",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "dn",
+    "result"
+   ],
+   "to": [
+    "g",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "c0",
+    "color"
+   ],
+   "to": [
+    "g",
+    "color1"
+   ]
+  },
+  {
+   "from": [
+    "c1",
+    "color"
+   ],
+   "to": [
+    "g",
+    "color2"
+   ]
+  },
+  {
+   "from": [
+    "g",
+    "color"
+   ],
+   "to": [
+    "out",
+    "color"
+   ]
+  },
+  {
+   "from": [
+    "lit",
+    "result"
+   ],
+   "to": [
+    "out",
+    "brightness"
+   ]
+  }
+ ]
+}

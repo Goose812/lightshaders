@@ -1,0 +1,30 @@
+{
+ "format": "roomlights.midi-profile", "version": 1,
+ "id": "akai-mpd218", "name": "MPD218", "maker": "Akai",
+ "verified": false,
+ "factory": {"en": "Factory preset 1, pad bank A and control bank A.", "sv": "Fabriksinställning 1, paddbank A och kontrollbank A."},
+ "note": {
+  "en": "Akai's user guide refers to a \"Preset Documentation\" that is no longer on Akai's site, so no number here is confirmed by Akai. The pads are drawn with notes 36-51 on channel 10 (pad 1 bottom left), the common factory drum layout; the knobs' numbers aren't known: move a knob and bind it from \"Other messages from this device\" below the picture. User presets and the other banks move the numbers. Nothing on the MPD218 can be lit over MIDI according to the guide.",
+  "sv": "Akais bruksanvisning hänvisar till en \"Preset Documentation\" som inte längre finns på Akais webbplats, så inget nummer här är bekräftat av Akai. Paddarna är ritade med tonerna 36-51 på kanal 10 (pad 1 nere till vänster), den vanliga fabrikslayouten för trummor; vredens nummer är okända: vrid på ett vred och koppla det från \"Andra meddelanden från enheten\" under bilden. Egna inställningar och de andra bankerna flyttar numren. Inget på MPD218 kan tändas över MIDI enligt bruksanvisningen."
+ },
+ "sources": [
+  {"title": "MPD218 User Guide v1.0 (layout only; no MIDI numbers)", "url": "https://cdn.inmusicbrands.com/akai/attachments/MPD218/MPD218-UserGuide-v1.0.pdf", "pages": "3-5, 18"}
+ ],
+ "ports": [
+  {"id": "main", "match": ["^MPD218$"], "label": "MPD218"}
+ ],
+ "size": [184, 122],
+ "lights": {},
+ "labels": [{"text": "MPD218", "x": 8, "y": 116}],
+ "controls": [
+  {"kind": "knob", "type": "cc", "channel": null, "number": null, "x": 9, "y": 9, "w": 18, "h": 18, "dx": 24, "count": 2, "labels": ["Knob 1", "Knob 2"]},
+  {"kind": "knob", "type": "cc", "channel": null, "number": null, "x": 9, "y": 33, "w": 18, "h": 18, "dx": 24, "count": 2, "labels": ["Knob 3", "Knob 4"]},
+  {"kind": "knob", "type": "cc", "channel": null, "number": null, "x": 9, "y": 57, "w": 18, "h": 18, "dx": 24, "count": 2, "labels": ["Knob 5", "Knob 6"]},
+  {"kind": "button", "type": null, "x": 6, "y": 84, "w": 18, "h": 9, "dx": 21, "count": 3, "labels": ["Ctrl Bank", "Prog Select", "Pad Bank"]},
+  {"kind": "button", "type": null, "x": 6, "y": 98, "w": 18, "h": 9, "dx": 21, "count": 3, "labels": ["Full Level", "NR Config", "Note Repeat"]},
+  {"kind": "pad", "type": "note", "channel": 10, "x": 76, "y": 6, "w": 24, "h": 24, "dx": 26, "numbers": [48, 49, 50, 51], "labels": ["Pad 13", "Pad 14", "Pad 15", "Pad 16"]},
+  {"kind": "pad", "type": "note", "channel": 10, "x": 76, "y": 32, "w": 24, "h": 24, "dx": 26, "numbers": [44, 45, 46, 47], "labels": ["Pad 9", "Pad 10", "Pad 11", "Pad 12"]},
+  {"kind": "pad", "type": "note", "channel": 10, "x": 76, "y": 58, "w": 24, "h": 24, "dx": 26, "numbers": [40, 41, 42, 43], "labels": ["Pad 5", "Pad 6", "Pad 7", "Pad 8"]},
+  {"kind": "pad", "type": "note", "channel": 10, "x": 76, "y": 84, "w": 24, "h": 24, "dx": 26, "numbers": [36, 37, 38, 39], "labels": ["Pad 1", "Pad 2", "Pad 3", "Pad 4"]}
+ ]
+}

@@ -1,0 +1,537 @@
+/* Lightshaders – the shared controls (phase 12, "Ruler, squared": docs/product/ui-style.md, "Controls").
+
+   Loaded right after tokens.css and fonts.css, before every page's stylesheet. The only definitions of buttons,
+   fields, selects, toggles, checkboxes, segmented controls, sliders, menus, tooltips, cards, chips and tags, tables,
+   dialogs, toasts, notices and the status dot. A page's own stylesheet places these (layout only); a page that needs
+   a variant asks for a modifier class here (one writer: Builder A, through the lead).
+
+   States, the same everywhere:
+   - hover: --surface-2 (rows, ghost parts) or a --dim border (outlined parts);
+   - on / chosen / current: red (a filled toggle, a red edge, a red icon or dot); a chosen segment: --surface-2,
+     weight 600 and a 2 px red line at its bottom. Red text alone means an error (.err) or a destructive action;
+   - focus (keyboard): fields: the border turns --accent and a 3 px --ring surrounds it. Everything else (buttons,
+     toggles, checkboxes, radios, slider thumbs, segments, rows): a 2 px --accent outline 2 px outside it; on a red
+     fill the outline is --text. Never the ring alone;
+   - disabled: 45 % opacity, no pointer.
+   Outlines of controls (buttons, icon buttons, chips, filters, the .seg group, fields, selects): --line-strong.
+   On touch screens (pointer: coarse) every control is at least 44 px (--tap) in both directions.
+   Every value is a token from tokens.css. Tooltips: section 21, drawn by tips.js. Contents:
+     1 base and focus   2 text styles   3 buttons   4 fields and selects   5 checkboxes and radios   6 toggles
+     7 segmented controls and tabs   8 chips, filters, tags, badges   9 sliders   10 menus   11 errors
+     12 cards   13 tables   14 dialogs and sheets   15 toasts, notices, banners, page states   16 status dots
+     17 icons   18 reduced motion   19 touch screens   20 forced colours (Windows contrast themes)   21 hover help */
+
+/* ================================================================ 1 base and focus */
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+button { cursor: pointer; }
+:focus { outline: none; }
+/* the keyboard focus of everything but fields: a 2 px red outline, 2 px outside the part */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* the browser's own scrolling keeps a focused part clear of the phone's fixed tab bar and dock (and at 200 % zoom) */
+html { scroll-padding-bottom: calc(var(--tap) + 24px); }
+@media (max-width: 899px) { html { scroll-padding-top: var(--sp-4); scroll-padding-bottom: calc(220px + env(safe-area-inset-bottom, 0px)); } }
+::selection { background: var(--accent); color: var(--on-accent); }
+
+/* ================================================================ 2 text styles
+   .page-title        Space Grotesk 600 22 px (the view's heading)
+   .sub-title         Space Grotesk 600 18 px (a section head)
+   .mini-title        DM Mono 12 px capitals, --dim (a group label)
+   .eyebrow           DM Mono 12 px capitals, --dim (the line over a headline)
+   .hint              13 px --dim (help under a control)
+   .num, output       DM Mono with tabular figures (values that change)
+   .num-input         a text input for a number (or [inputmode=numeric|decimal]): DM Mono, tabular figures */
+.page-title { margin: 0; font-family: var(--font-head); font-weight: 600; font-size: var(--fs-22); line-height: 1.15; letter-spacing: -0.01em; }
+.sub-title { margin: 0 0 var(--sp-3); padding: 0; font-family: var(--font-head); font-weight: 600; font-size: var(--fs-18); line-height: 1.2; letter-spacing: -0.005em; }
+.mini-title, .eyebrow {
+  margin: var(--sp-5) 0 var(--sp-2); font-family: var(--font-mono); font-weight: 500; font-size: var(--fs-12);
+  letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--dim); line-height: 1.3;
+}
+.eyebrow { margin: 0; }
+.hint { color: var(--dim); font-size: var(--fs-13); line-height: 1.45; }
+.num, output { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }   /* (.num-input: section 4, after the fields) */
+kbd, .kbd { font-family: var(--font-mono); font-size: var(--fs-12); padding: 0 4px; border: 1px solid var(--line); border-radius: var(--r-s); }
+
+/* ================================================================ 3 buttons
+   .btn               secondary: outlined, --bg fill (the default)
+   .btn-primary       primary: red fill (one per area: Save, GO, Start)
+   .btn-ghost         secondary, as .btn (kept for the existing markup)
+   .btn-tertiary      text only, --dim
+   .btn-danger        destructive: red text on an outlined button (never a red fill)
+   .btn-danger-ghost  as .btn-danger (kept for the existing markup)
+   .btn-toggle        a toggle button: aria-pressed="true" fills it red (Calm)
+   .btn-small         28 px high, 13 px text (44 px on touch screens)      .btn-wide   the full width
+   .icon-only         a square outlined icon button (36 px; 44 px on touch screens)
+   .icon-only.icon-small  28 px, beside .btn-small (44 px on touch screens)
+   .icon-danger       an icon button for a destructive action: red on hover and focus
+   .link-btn          a button that reads as a link: underlined text */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  min-height: var(--tap); padding: 0 var(--sp-4);
+  border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--bg); color: var(--text);
+  font-family: var(--font-text); font-weight: 500; font-size: var(--fs-14); line-height: 1.2; text-decoration: none;
+  white-space: nowrap; transition: background var(--dur), border-color var(--dur), color var(--dur);
+}
+.btn:hover { border-color: var(--dim); }
+.btn:active { background: var(--surface-2); }
+.btn:focus-visible, .icon-only:focus-visible, .chip:focus-visible, .filter:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* on a red fill the outline is the text colour, so it doesn't merge with the fill */
+:is(.btn-primary, .btn-toggle[aria-pressed="true"], .icon-only[aria-pressed="true"], .btn-power.is-off):focus-visible { outline-color: var(--text); }
+.btn .ic { width: 16px; height: 16px; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn-primary:hover { background: var(--accent); border-color: var(--accent); filter: brightness(1.06); }
+.btn-primary:active { background: var(--accent); filter: brightness(0.94); }
+.btn-ghost { background: var(--bg); }
+.btn-tertiary { border-color: transparent; background: transparent; color: var(--dim); padding: 0 var(--sp-2); }
+.btn-tertiary:hover { border-color: transparent; color: var(--text); background: var(--surface-2); }
+.btn-danger, .btn-danger-ghost { color: var(--accent); }
+.btn-danger:hover, .btn-danger-ghost:hover { border-color: var(--accent); }
+.btn-toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn-small { min-height: var(--control-h-s); padding: 0 var(--sp-3); font-size: var(--fs-13); gap: 6px; }
+.btn-small .ic { width: 14px; height: 14px; }
+.btn-wide { width: 100%; }
+.btn:disabled, .btn[aria-disabled="true"], .icon-only:disabled, .icon-only[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+.btn:disabled:hover, .btn[aria-disabled="true"]:hover { border-color: var(--line-strong); filter: none; }
+.btn-primary:disabled:hover, .btn-primary[aria-disabled="true"]:hover { border-color: var(--accent); }
+
+.icon-only {
+  display: inline-grid; place-items: center; flex: none; width: var(--tap); height: var(--tap); padding: 0;
+  border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--bg); color: var(--text);
+  transition: background var(--dur), border-color var(--dur), color var(--dur);
+}
+.icon-only .ic { width: 18px; height: 18px; }
+.icon-only.icon-small { width: var(--control-h-s); height: var(--control-h-s); }
+.icon-only.icon-small .ic { width: 16px; height: 16px; }
+.icon-only:hover { border-color: var(--dim); }
+.icon-only[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.icon-danger:hover, .icon-danger:focus-visible { color: var(--accent); }
+.icon-only:disabled:hover { border-color: var(--line-strong); color: var(--text); }
+
+.link-btn {
+  display: inline; padding: 0; min-height: 0; border: 0; background: none;
+  color: var(--text); font: inherit; font-weight: 500; text-align: left;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--dim);
+}
+.link-btn:hover { text-decoration-color: var(--text); }
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+/* ================================================================ 4 fields and selects
+   .field             a label around a caption (span) and its input/select/textarea: the caption above
+   .field-row         two fields side by side
+   .field-big         the name of an effect: a larger field
+   .input             an input or select outside a .field, styled the same
+   Bare text-like inputs, selects and textareas get the look at zero specificity (:where), so a page's own rule wins.
+   Not inside the self-contained widgets (.ge graph editor, .ns node studio, .v3d 3D view, .cp colour picker): they bring
+   their own (Builder B converts them). */
+.field { display: flex; flex-direction: column; gap: 6px; margin-top: var(--sp-4); min-width: 0; font-size: var(--fs-13); font-weight: 500; color: var(--text); }
+.field > span:first-child { color: var(--text); }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+:where(input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="time"], input[type="date"],
+  input[type="email"], input[type="url"], input[type="password"], input[type="tel"], select, textarea):not(:where(.ge *, .ns *, .v3d *, .cp *)),
+.input, .field :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea) {
+  min-height: var(--tap); padding: 0 var(--sp-3); width: 100%; min-width: 0;
+  border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--bg); color: var(--text);
+  font-family: var(--font-text); font-weight: 400; font-size: var(--fs-14); line-height: 1.3;
+  transition: border-color var(--dur);
+}
+:where(textarea), .field textarea { padding: var(--sp-2) var(--sp-3); line-height: 1.5; min-height: 80px; resize: vertical; }
+:where(input[type="number"], input[type="time"], input[type="date"]), .field input[type="number"], .field input[type="time"] {
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+}
+:where(input, select, textarea):hover:not(:disabled):not(:focus-visible):not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]) { border-color: var(--dim); }
+:where(input, select, textarea):focus-visible, .input:focus-visible,
+.field :where(input, select, textarea):focus-visible {
+  border-color: var(--accent); outline: 3px solid var(--ring); outline-offset: 0;
+}
+/* (the base rules above are kept at a class's weight or lower, so these focus rules always win over them) */
+:where(input, select, textarea)::placeholder { color: var(--dim); opacity: 1; }
+:where(input, select, textarea):disabled { opacity: 0.45; cursor: not-allowed; }
+/* selects: no native arrow; a caret drawn in the text colour */
+:where(select):not(:where(.ge *, .ns *, .v3d *, .cp *)), .field select, select.input {
+  appearance: none; -webkit-appearance: none; padding-right: 30px; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 15px) 50%, calc(100% - 11px) 50%; background-size: 4px 4px, 4px 4px; background-repeat: no-repeat;
+}
+:where(select) option, :where(select) optgroup { background: var(--bg); color: var(--text); }
+.field-big input { font-family: var(--font-head); font-weight: 600; font-size: var(--fs-22); min-height: 48px; }
+/* a number typed as text: DM Mono, tabular figures. After the field rules above, at least as strong, so it wins */
+.num-input, [inputmode="numeric"], [inputmode="decimal"],
+.field :is(.num-input, [inputmode="numeric"], [inputmode="decimal"]) { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.form-error { margin: var(--sp-2) 0 0; }   /* + the .err look (section 11) */
+
+/* ================================================================ 5 checkboxes and radios: 16 px, 2 px corners, red when on */
+input[type="checkbox"], input[type="radio"] { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); cursor: pointer; flex: none; }
+input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible, input[type="color"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.check { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); font-size: var(--fs-14); cursor: pointer; }
+input[type="color"] { cursor: pointer; }
+
+/* ================================================================ 6 toggles: 34 x 18, square; on = a red track, the knob right
+   Markup: a <button aria-pressed> (or role="switch" aria-checked) holding
+     <span class="switch" aria-hidden="true"><span class="switch-knob"></span></span> [<span class="switch-state">On</span>]
+   .toggle-row        the full-width row: text (a label and a .hint) on the left, the switch on the right */
+.switch {
+  position: relative; display: inline-block; flex: none; width: 34px; height: 18px;
+  border: 1px solid var(--line-strong); border-radius: var(--r-toggle); background: var(--surface-2);
+  transition: background var(--dur), border-color var(--dur);
+}
+.switch-knob {
+  position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: var(--r-s);
+  background: var(--dim); transition: transform var(--dur) var(--ease), background var(--dur);
+}
+[aria-pressed="true"] .switch, [aria-checked="true"] .switch { background: var(--accent); border-color: var(--accent); }
+[aria-pressed="true"] .switch-knob, [aria-checked="true"] .switch-knob { transform: translateX(16px); background: var(--on-accent); }
+.switch-state {
+  font-family: var(--font-mono); font-size: var(--fs-12); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--dim);
+  font-variant-numeric: tabular-nums; min-width: 3ch;
+}
+[aria-pressed="true"] .switch-state, [aria-checked="true"] .switch-state { color: var(--text); }
+:disabled .switch, [aria-disabled="true"] .switch { opacity: 0.45; }
+
+.toggle-row, .music-toggle {
+  width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: var(--sp-3);
+  padding: var(--sp-3) 0; min-height: var(--tap); text-align: left;
+  background: transparent; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 0;
+}
+.toggle-text, .music-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: var(--fs-14); font-weight: 500; }
+.toggle-text .hint, .music-text .hint { font-weight: 400; }
+.toggle-row:focus-visible, .music-toggle:focus-visible { outline-offset: 2px; }
+.toggle-row .switch, .music-toggle .switch { grid-column: 2; }
+.toggle-row .switch-state, .music-toggle .switch-state { grid-column: 3; text-align: right; }
+.toggle-row:hover .switch, .music-toggle:hover .switch { border-color: var(--dim); }
+[aria-pressed="true"]:hover .switch { border-color: var(--accent); }
+
+/* ================================================================ 7 segmented controls and tabs
+   .seg               an outlined group of buttons (role radio + aria-checked) or links (.seg-link + aria-current);
+                      the chosen item: --surface-2, --text, weight 600 and a 2 px red line at its bottom (inside it).
+                      Phones: a group of up to three stays on one row, four or more go two by two
+   .view-switch       a .seg in a page head (the sub-views of a section)
+   .tabs              underlined tabs ([role="tab"] + aria-selected): the chosen one --text with a 2 px red line */
+.seg {
+  display: inline-flex; flex-wrap: wrap; align-items: stretch; width: fit-content; max-width: 100%;
+  margin-bottom: var(--sp-3); border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--bg);
+}
+.seg > button, .seg > .seg-link {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: calc(var(--tap) - 2px); padding: 0 var(--sp-3); margin: 0;
+  position: relative; border: 0; border-right: 1px solid var(--line); border-radius: 0; background: transparent;
+  color: var(--dim); font-family: var(--font-text); font-weight: 500; font-size: var(--fs-13); text-decoration: none; white-space: nowrap;
+  transition: background var(--dur), color var(--dur);
+}
+.seg > :last-child { border-right: 0; border-radius: 0 var(--r-s) var(--r-s) 0; }
+.seg > :first-child { border-radius: var(--r-s) 0 0 var(--r-s); }
+.seg > :only-child { border-radius: var(--r-s); }
+.seg > button:hover, .seg > .seg-link:hover { color: var(--text); background: var(--surface); }
+.seg > :is([aria-checked="true"], [aria-pressed="true"], [aria-current="page"], [aria-current="true"], [aria-selected="true"]) {
+  background: var(--surface-2); color: var(--text); font-weight: 600;
+}
+.seg > :is([aria-checked="true"], [aria-pressed="true"], [aria-current="page"], [aria-current="true"], [aria-selected="true"])::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent); pointer-events: none;
+}
+.seg > button:focus-visible, .seg > .seg-link:focus-visible { position: relative; z-index: 2; outline: 2px solid var(--accent); outline-offset: 2px; }
+.view-switch { margin: 0; }
+@media (max-width: 520px) {                 /* phones: the group the full width; up to three on one row */
+  .seg:not(.view-switch) { width: 100%; display: flex; flex-wrap: nowrap; }
+  .seg:not(.view-switch) > * { flex: 1 1 0; min-width: 0; padding: 0 var(--sp-2); white-space: normal; text-align: center; }
+  .seg:not(.view-switch):has(> :nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; }
+  .seg:not(.view-switch):has(> :nth-child(4)) > * { border-radius: 0; }
+  .seg:not(.view-switch):has(> :nth-child(4)) > :nth-child(2n) { border-right: 0; }
+  .seg:not(.view-switch):has(> :nth-child(4)) > :not(:nth-last-child(-n + 2)) { border-bottom: 1px solid var(--line); }
+}
+
+.tabs { display: flex; gap: var(--sp-5); margin-bottom: var(--sp-5); border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs [role="tab"] {
+  min-height: var(--tap); padding: 0 0 2px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: transparent;
+  color: var(--dim); font-weight: 500; font-size: var(--fs-14); white-space: nowrap;
+}
+.tabs [role="tab"]:hover { color: var(--text); }
+.tabs [role="tab"][aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+
+/* ================================================================ 8 chips, filters, tags, badges
+   .chip              a small outlined button (a palette, a city, a genre); .chip-dots its colour square
+   .chips             a wrapping row of chips; .chips-small smaller ones
+   .filter            a filter button (aria-pressed): pressed = --surface-2, --text
+   .tag               a small mono label (3D, yours, calm)
+   .badge             as .tag, filled --surface-2 */
+.chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.chip, .filter {
+  display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--control-h-s); padding: 0 10px;
+  border: 1px solid var(--line-strong); border-radius: var(--r-s); background: var(--bg); color: var(--text);
+  font-family: var(--font-text); font-weight: 500; font-size: var(--fs-13); white-space: nowrap;
+  transition: background var(--dur), border-color var(--dur), color var(--dur);
+}
+.chip:hover, .filter:hover { background: var(--surface-2); }
+.chip { padding-left: 4px; }
+.chip.plain { padding-left: 10px; }
+.chip-dots { width: 20px; height: 20px; flex: none; border-radius: var(--r-s); outline: 1px solid var(--line); outline-offset: -1px; }
+.chips-small { margin-top: var(--sp-3); }
+.chips-small .chip { min-height: 26px; font-size: var(--fs-13); }
+.filter[aria-pressed="true"] { background: var(--surface-2); border-color: var(--text); color: var(--text); font-weight: 600; }
+
+.tags { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+.tag, .badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; border: 1px solid var(--line); border-radius: var(--r-s);
+  font-family: var(--font-mono); font-size: var(--fs-12); font-weight: 400; line-height: 1.4; color: var(--dim); white-space: nowrap;
+}
+.badge { background: var(--surface-2); border-color: var(--surface-2); color: var(--text); }
+.tag.is-on, .badge.is-on { color: var(--text); border-color: var(--accent); background: var(--bg); }   /* "on": a red edge and a dot, the text stays */
+.tag.is-on::before, .badge.is-on::before { /* a status dot */ content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
+
+/* ================================================================ 9 sliders (slider.js sets them up; see its header)
+   input[type="range"]           a 2 px track, red fill to the value (--val), a 14 px square thumb with a 2 px red border
+   .rng                          slider.js's wrapper (full form): the value tag above the thumb, the marks below; 44 px
+   .rng-tag, .rng-marks, .rng-mark  the tag and the marks
+   data-slider="compact"         fill only, 24 px high (node cards, dense rows)
+   data-slider="vertical"        upright, fill from the bottom; give it a height
+   data-slider="fader"           upright with a wide thumb (28 x 14) for a finger
+   Upright by hand (a layout that turns a slider): writing-mode: vertical-lr; direction: rtl; --rng-dir: to top. */
+input[type="range"] {
+  --val: 50%;
+  --rng-dir: to right;
+  -webkit-appearance: none; appearance: none;
+  display: block; width: 100%; height: 24px; margin: 0; padding: 0; background: transparent; cursor: pointer;
+  touch-action: pan-y;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  block-size: 2px; border: 0; border-radius: 0;
+  background: linear-gradient(var(--rng-dir), var(--accent) 0 var(--val), var(--surface-2) var(--val) 100%);
+}
+input[type="range"]::-moz-range-track { block-size: 2px; border: 0; background: var(--surface-2); }
+input[type="range"]::-moz-range-progress { block-size: 2px; background: var(--accent); }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; box-sizing: border-box; margin-block-start: -6px;
+  width: 14px; height: 14px; border: 2px solid var(--accent); border-radius: var(--r-s); background: var(--bg);
+  transition: background var(--dur);
+}
+input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box; width: 14px; height: 14px; border: 2px solid var(--accent); border-radius: var(--r-s); background: var(--bg);
+}
+input[type="range"]:active::-webkit-slider-thumb { background: var(--accent); }
+input[type="range"]:active::-moz-range-thumb { background: var(--accent); }
+input[type="range"]:focus-visible { outline: none; }
+input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--accent); outline-offset: 2px; }
+input[type="range"]:focus-visible::-moz-range-thumb { outline: 2px solid var(--accent); outline-offset: 2px; }
+input[type="range"]:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* the full form, top to bottom: the tag (0-16 px), the track in a 24 px band (12-36 px), the marks (32-48 px) */
+.rng { position: relative; display: block; flex: 1 1 auto; width: 100%; min-width: 0; height: 48px; container-type: inline-size; }
+.rng > input[type="range"] { position: absolute; left: 0; top: 12px; width: 100%; height: 24px; }
+.rng-tag {          /* centred over the thumb; near the ends it stops at the slider's edge (100cqw: the .rng's width) */
+  --thumb-x: calc(7px + (100cqw - 14px) * var(--frac, 0.5));
+  position: absolute; top: 0; left: var(--thumb-x);
+  transform: translateX(clamp(calc(var(--thumb-x) * -1), -50%, calc(100cqw - var(--thumb-x) - 100%)));
+  padding: 0 5px; border-radius: var(--r-s); background: var(--accent); color: var(--on-accent);
+  font: 500 var(--fs-12)/16px var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none;
+}
+.rng-marks { position: absolute; left: 7px; right: 7px; top: 32px; height: 16px; pointer-events: none; }
+.rng.no-marks { height: 36px; }             /* data-marks="off": the tag and the track only */
+.rng-mark {
+  position: absolute; top: 0; left: calc(var(--at) * 100%); transform: translateX(calc(var(--at) * -100%));
+  padding-top: 4px; font: 400 var(--fs-12)/12px var(--font-mono); color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.rng-mark::before {                         /* the tick, on the mark's own position */
+  content: ""; position: absolute; top: 0; left: calc(var(--at) * 100%); width: 1px; height: 3px; background: var(--line-strong);
+  transform: translateX(calc(var(--at) * -1px));
+}
+.rng.is-disabled .rng-tag { background: var(--dim); }
+.rng.is-disabled { opacity: 0.6; }
+
+input[type="range"][data-slider="compact"] { height: 24px; }
+input[type="range"]:is([data-slider="vertical"], [data-slider="fader"]) {
+  --rng-dir: to top; writing-mode: vertical-lr; direction: rtl; width: 24px; height: 140px; touch-action: none;
+}
+input[type="range"][data-slider="fader"] { width: 36px; }
+input[type="range"][data-slider="fader"]::-webkit-slider-thumb { width: 28px; height: 14px; margin-block-start: -6px; }
+input[type="range"][data-slider="fader"]::-moz-range-thumb { width: 28px; height: 14px; }
+input[type="range"][data-slider="fader"]::-webkit-slider-runnable-track { block-size: 2px; }
+
+/* ================================================================ 10 menus
+   .menu              a bordered list (role="menu"); .menu-item rows (30 px, 2 px corners; 44 px on touch screens),
+                      .menu-key a shortcut (DM Mono, right), .menu-sep a 1 px line, .menu-item.danger red text;
+                      aria-checked="true" on an item puts a red check before it */
+.menu {
+  min-width: 200px; padding: var(--sp-1); background: var(--bg); color: var(--text);
+  border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--menu-drop);
+  max-height: min(70vh, 520px); overflow-y: auto; scrollbar-width: thin;
+}
+.menu-item, .menu > button {
+  display: flex; align-items: center; gap: var(--sp-2); width: 100%; min-height: var(--row-h); padding: 4px var(--sp-2);
+  border: 0; border-radius: var(--r-s); background: none; color: var(--text); font: inherit; font-size: var(--fs-13); text-align: left; cursor: pointer;
+}
+.menu-item:hover, .menu > button:hover, .menu-item:focus-visible, .menu > button:focus-visible { background: var(--surface-2); outline: none; }
+.menu-item:focus-visible, .menu > button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }   /* (inside: the menu clips) */
+.menu-key { margin-left: auto; padding-left: var(--sp-4); font-family: var(--font-mono); font-size: var(--fs-12); color: var(--dim); }
+.menu-sep { height: 1px; margin: var(--sp-1) 0; background: var(--line); }
+.menu-item.danger, .menu > button.danger { color: var(--accent); }
+.menu-item[aria-disabled="true"], .menu > button[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+
+
+/* ================================================================ 11 errors
+   .err               error text: red, weight 600, with a "!" in front (not read out). For a message that something
+                      failed or is wrong; never for "on" or "live" (those are a red dot, fill or icon).
+   .form-error        a field's error under it: the same */
+.err, .form-error { color: var(--accent); font-weight: 600; font-size: var(--fs-13); }
+.err::before, .form-error:not(:empty)::before {
+  content: "!"; content: "!" / ""; display: inline-block; min-width: 1ch; margin-right: 6px; font-family: var(--font-mono); font-weight: 700;
+}
+
+/* ================================================================ 12 cards
+   .card              outlined, 4 px corners, 12-16 px inside; [aria-pressed|aria-current="true"] or .is-playing / .is-current:
+                      the current or playing card: a 2 px red edge (the border and a 1 px outline inside it, no shift) */
+.card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-1); width: 100%; min-width: 0;
+  padding: var(--sp-3); text-align: left; background: var(--bg); color: var(--text);
+  border: 1px solid var(--line); border-radius: var(--r);
+  transition: border-color var(--dur);
+}
+button.card:hover, a.card:hover { border-color: var(--dim); }
+.card[aria-pressed="true"], .card[aria-current="true"], .card.is-current, .card.is-playing {
+  border-color: var(--accent); outline: 1px solid var(--accent); outline-offset: -2px;
+}
+/* a current or chosen card with the keyboard focus: the focus outline outside it, in --text (the red edge stays) */
+.card:is([aria-pressed="true"], [aria-current="true"], [aria-checked="true"], .is-current, .is-playing):focus-visible {
+  outline: 2px solid var(--text); outline-offset: 2px;
+}
+.card-name { font-family: var(--font-head); font-weight: 600; font-size: var(--fs-15); line-height: 1.25; overflow-wrap: anywhere; }
+.card-meta, .card-desc { color: var(--dim); font-size: var(--fs-13); line-height: 1.4; }
+.card-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 600px) { .card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.card-grid > li { position: relative; min-width: 0; }
+
+/* ================================================================ 13 tables: mono capitals in the head, a line under every row */
+.table { width: 100%; border-collapse: collapse; font-size: var(--fs-13); }
+.table th {
+  text-align: left; padding: var(--sp-2) var(--sp-3) var(--sp-2) 0; border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono); font-weight: 500; font-size: var(--fs-12); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--dim);
+}
+.table td { padding: var(--sp-2) var(--sp-3) var(--sp-2) 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.table td.num, .table .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* ================================================================ 14 dialogs and sheets
+   .dialog / .proj-dialog   a modal <dialog> in the middle: bordered, 4 px corners; inside .dialog-body (or its <form>),
+                            h2, .dialog-text (--dim), .dialog-actions (buttons, right-aligned)
+   .sheet                   a modal <dialog> on the right, the full height (Settings), with .sheet-head */
+:is(.dialog, .proj-dialog) {
+  width: min(92vw, 480px); max-height: min(90vh, 760px); padding: 0; overflow: auto;
+  border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); color: var(--text);
+}
+:is(.dialog, .proj-dialog, .sheet)::backdrop { background: var(--scrim); }
+:is(.dialog, .proj-dialog) form, :is(.dialog, .proj-dialog) .dialog-body, .proj-dialog-body {
+  padding: var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-3);
+}
+:is(.dialog, .proj-dialog) h2 { margin: 0; font-family: var(--font-head); font-weight: 600; font-size: var(--fs-18); line-height: 1.25; }
+.dialog-text, .proj-dialog-text { margin: 0; color: var(--dim); max-width: 60ch; font-size: var(--fs-14); }
+.dialog-note, .proj-dialog-note { color: var(--text); }
+:is(.dialog, .proj-dialog) .field { margin: 0; }
+:is(.dialog, .proj-dialog) .form-error { margin: 0; }
+.dialog-actions, .proj-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); margin-top: var(--sp-2); }
+
+.sheet {
+  width: min(100vw, 560px); max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0 0 0 auto;
+  padding: 0; border: 0; border-left: 1px solid var(--line); border-radius: 0; background: var(--bg); color: var(--text);
+  overflow-y: auto; overscroll-behavior: contain;
+}
+.sheet-head {
+  position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+  padding: calc(var(--sp-3) + env(safe-area-inset-top, 0px)) var(--sp-6) var(--sp-3); background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.sheet-head h2 { margin: 0; font-family: var(--font-head); font-weight: 600; font-size: var(--fs-22); line-height: 1.2; }
+
+/* ================================================================ 15 toasts, notices, banners, page states
+   .toast             a message at the bottom (role="status"): inverted; .toast.error with a red mark
+   .banner            a line of state or a notice on a page (the simulator, a preview): a 2 px --line-strong line on its
+                      left, --text; .banner-night, .banner-offline
+   .live-notice       "this changes the real lights" (Quick effect only): the same, the line red
+   .empty             nothing to show yet (--dim)
+   .loading           waiting for data: --dim with a moving bar under it
+   .error-state       a page that couldn't load: the message and a way to retry */
+.toast {
+  position: fixed; left: 50%; bottom: calc(150px + env(safe-area-inset-bottom, 0px)); z-index: 1100;
+  transform: translateX(-50%); max-width: min(92vw, 520px); padding: 10px var(--sp-4);
+  border-radius: var(--r); background: var(--text); color: var(--bg); font-size: var(--fs-14); font-weight: 500; line-height: 1.4;
+}
+.toast.error { border-left: 4px solid var(--accent); padding-left: var(--sp-3); }
+.banner, .live-notice {
+  margin: var(--sp-3) 0 0; padding: var(--sp-2) 0 var(--sp-2) var(--sp-3);
+  border-left: 2px solid var(--line-strong); color: var(--text); font-size: var(--fs-14);
+}
+.live-notice { border-left-color: var(--accent); background: var(--surface); padding-right: var(--sp-3); max-width: 76ch; }
+.empty { color: var(--dim); font-size: var(--fs-14); }
+.loading { color: var(--dim); font-size: var(--fs-14); }
+.loading::after {
+  content: ""; display: block; width: 64px; height: 2px; margin-top: var(--sp-2);
+  background: linear-gradient(to right, var(--accent) 0 30%, var(--surface-2) 30% 100%); background-size: 200% 100%;
+  animation: loading-bar 1.1s linear infinite;
+}
+@keyframes loading-bar { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.error-state { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-3); padding: var(--sp-4); border: 1px solid var(--line); border-radius: var(--r); }
+.error-state p { margin: 0; }
+
+/* ================================================================ 16 status dots: the only round parts
+   .dot               8 px; .dot.is-on red (on the lights, live), .dot.is-off hollow, .dot.is-wait blinking */
+.dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--dim); }
+.dot.is-on { background: var(--accent); }
+.dot.is-off { background: transparent; border: 1px solid var(--dim); }
+.dot.is-wait { animation: dot-blink 1.4s ease-in-out infinite; }
+@keyframes dot-blink { 50% { opacity: 0.3; } }
+
+/* ================================================================ 17 icons: the sprite in index.html (24 px grid, 1.75 px stroke, no fills) */
+.ic { width: 18px; height: 18px; flex: none; display: inline-block; vertical-align: -0.2em; }
+
+/* ================================================================ 18 reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation: none !important; }
+}
+
+/* ================================================================ 19 touch screens: every control at least 44 px */
+@media (pointer: coarse) {
+  .btn-small, .chip, .chips-small .chip, .filter, .menu-item, .menu > button { min-height: var(--tap); }
+  .chip, .filter { min-width: var(--tap); justify-content: center; }
+  /* the full slider: the input takes the wrapper's whole height (48 px), so a finger anywhere on the band moves it */
+  .rng > input[type="range"], .rng.no-marks > input[type="range"] { top: 0; height: 100%; }
+  .rng.no-marks { height: 48px; }
+  .icon-only.icon-small { width: var(--tap); height: var(--tap); }
+  /* compact sliders outside the node studio's cards (3D settings, layer levels): a finger-sized hit area */
+  input[type="range"][data-slider="compact"]:not(:where(.ge-node *)) { height: var(--tap); }
+}
+
+/* ================================================================ 20 forced colours (Windows contrast themes)
+   The system colours replace ours; the parts drawn with backgrounds get borders or system colours back. */
+@media (forced-colors: active) {
+  .seg > :is([aria-checked="true"], [aria-pressed="true"], [aria-current="page"], [aria-current="true"], [aria-selected="true"]) {
+    forced-color-adjust: none; background: Highlight; color: HighlightText;
+  }
+  .seg > :is([aria-checked="true"], [aria-pressed="true"], [aria-current="page"], [aria-current="true"], [aria-selected="true"])::after { background: HighlightText; }
+  .btn-toggle[aria-pressed="true"], .icon-only[aria-pressed="true"], .filter[aria-pressed="true"], .btn-primary {
+    forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight;
+  }
+  .switch { border-color: ButtonText; }
+  .switch-knob { forced-color-adjust: none; background: ButtonText; }
+  [aria-pressed="true"] .switch, [aria-checked="true"] .switch { forced-color-adjust: none; background: Highlight; border-color: Highlight; }
+  [aria-pressed="true"] .switch-knob, [aria-checked="true"] .switch-knob { background: HighlightText; }
+  input[type="range"] { forced-color-adjust: none; }
+  input[type="range"]::-webkit-slider-runnable-track { background: linear-gradient(var(--rng-dir), Highlight 0 var(--val), GrayText var(--val) 100%); }
+  input[type="range"]::-moz-range-track { background: GrayText; }
+  input[type="range"]::-moz-range-progress { background: Highlight; }
+  input[type="range"]::-webkit-slider-thumb { border-color: Highlight; background: Canvas; }
+  input[type="range"]::-moz-range-thumb { border-color: Highlight; background: Canvas; }
+  .rng-tag { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  :where(select):not(:where(.ge *, .ns *, .v3d *, .cp *)), .field select, select.input {
+    forced-color-adjust: none; background-color: Field; color: FieldText; border-color: ButtonText;
+  }
+  .chip-dots { forced-color-adjust: none; outline-color: CanvasText; }
+  .dot, .dot.is-on, .tag.is-on::before { forced-color-adjust: none; background: CanvasText; }
+  .dot.is-off { background: transparent; border-color: CanvasText; }
+  .card.is-playing, .card.is-current, .card[aria-pressed="true"], .card[aria-current="true"] { outline-color: Highlight; border-color: Highlight; }
+  .tabs [role="tab"][aria-selected="true"] { border-bottom-color: Highlight; }
+}
+
+/* ================================================================ 21 hover help (tips.js): inverted, never takes the pointer */
+.tip {
+  position: fixed; inset: auto; left: 0; top: 0; z-index: 1000; margin: 0; pointer-events: none;
+  width: max-content; max-width: min(300px, calc(100vw - 8px)); padding: 6px 10px; border: 0; border-radius: var(--r-s); overflow: hidden;
+  background: var(--text); color: var(--bg); font-size: var(--fs-13); font-weight: 400; line-height: 1.4; text-align: left; overflow-wrap: anywhere;
+}
+.tip[hidden] { display: none; }
+.tip p { margin: 0; }
+.tip.is-both .tip-title { margin-bottom: 2px; font-weight: 600; }
+@media (forced-colors: active) { .tip { border: 1px solid CanvasText; } }

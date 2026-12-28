@@ -1,0 +1,28 @@
+{
+ "format": "roomlights.midi-profile", "version": 1,
+ "id": "akai-lpd8-mk2", "name": "LPD8 mk2", "maker": "Akai",
+ "verified": false,
+ "factory": {"en": "Program 1 as stored on the device: the numbers depend on what the LPD8 mk2 editor last sent to it.", "sv": "Program 1 som det är sparat i enheten: numren beror på vad LPD8 mk2-editorn senast skickade till den."},
+ "note": {
+  "en": "Akai's user guide lists 8 velocity-sensitive RGB-lit pads, 8 knobs (K1-K8) and 4 buttons (Program, Note, Prog Chng, CC), and says every note, CC and program change number is set in the LPD8 mk2 editor and stored in one of 4 programs. No Akai document found gives the factory numbers, so none is drawn: move a pad or knob and bind it from \"Other messages\" below the picture. The pads' on and off colours are part of each program, set in the editor; Akai documents no MIDI message that sets a pad's colour from the computer, so Lightshaders doesn't light them (pad colours here have no effect). The pads send notes in Note mode, the default according to the guide. Not confirmed: the Windows name, the arrangement of the drawing (pads 1-4 drawn as the bottom row, knobs K1-K4 as the top row) and the order of the buttons.",
+  "sv": "Akais bruksanvisning listar 8 anslagskänsliga paddar med RGB-ljus, 8 vred (K1-K8) och 4 knappar (Program, Note, Prog Chng, CC), och säger att varje ton-, CC- och programbytesnummer ställs in i LPD8 mk2-editorn och sparas i ett av 4 program. Inget Akai-dokument som hittats anger fabriksnumren, så inga är ritade: rör en pad eller ett vred och koppla det från \"Andra meddelanden\" under bilden. Paddarnas färger för på och av ingår i varje program och ställs in i editorn; Akai dokumenterar inget MIDI-meddelande som sätter en pads färg från datorn, så Lightshaders tänder dem inte (padfärger har ingen verkan här). Paddarna skickar toner i läget Note, standardläget enligt bruksanvisningen. Inte bekräftat: namnet i Windows, hur bilden är ordnad (pad 1-4 ritade som nedre raden, vred K1-K4 som övre raden) och knapparnas ordning."
+ },
+ "sources": [
+  {"title": "LPD8 mk2 User Guide, Akai's text as copied by ManualsLib (features, operation, specifications; no MIDI numbers)", "url": "https://www.manualslib.com/manual/2871060/Akai-Lpd8-Mk2.html", "pages": "3-5, 18"},
+  {"title": "Akai Pro LPD8 MK2 | Frequently Asked Questions (pad colours set in the Program editor)", "url": "https://support.akaipro.com/en/support/solutions/articles/69000812405-akai-pro-lpd8-mk2-frequently-asked-questions"},
+  {"title": "LPD8 MKII | How To Use 16 Pads and Knobs in MPC Beats (pads and knobs assigned in the editor)", "url": "https://support.akaipro.com/en/support/solutions/articles/69000867977-lpd8-mkii-how-to-use-16-pads-and-knobs-in-mpc-beats"}
+ ],
+ "ports": [
+  {"id": "main", "match": ["^LPD8 mk2$", "^LPD8mk2$", "^LPD8 MKII$"], "label": "LPD8 mk2"}
+ ],
+ "size": [204, 58],
+ "lights": {},
+ "labels": [{"text": "LPD8 mk2", "x": 120, "y": 49}],
+ "controls": [
+  {"kind": "button", "type": null, "x": 5, "y": 6, "w": 18, "h": 8, "dy": 11, "count": 4, "labels": ["Program", "Note", "Prog Chng", "CC"], "verified": false},
+  {"kind": "pad", "type": "note", "channel": null, "number": null, "x": 30, "y": 6, "w": 18, "h": 18, "dx": 20, "count": 4, "labels": ["Pad 5", "Pad 6", "Pad 7", "Pad 8"], "verified": false},
+  {"kind": "pad", "type": "note", "channel": null, "number": null, "x": 30, "y": 28, "w": 18, "h": 18, "dx": 20, "count": 4, "labels": ["Pad 1", "Pad 2", "Pad 3", "Pad 4"], "verified": false},
+  {"kind": "knob", "type": "cc", "channel": null, "number": null, "x": 118, "y": 7, "w": 14, "h": 14, "dx": 20, "count": 4, "labels": ["K1", "K2", "K3", "K4"], "verified": false},
+  {"kind": "knob", "type": "cc", "channel": null, "number": null, "x": 118, "y": 27, "w": 14, "h": 14, "dx": 20, "count": 4, "labels": ["K5", "K6", "K7", "K8"], "verified": false}
+ ]
+}

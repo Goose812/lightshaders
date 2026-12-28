@@ -1,0 +1,31 @@
+{
+ "format": "roomlights.midi-profile", "version": 1,
+ "id": "akai-mpd226", "name": "MPD226", "maker": "Akai",
+ "verified": false,
+ "factory": {"en": "Factory preset 1, pad bank A and control bank A.", "sv": "Fabriksinställning 1, paddbank A och kontrollbank A."},
+ "note": {
+  "en": "Akai's user guide refers to a \"Preset Documentation\" that is no longer on Akai's site, so no number here is confirmed by Akai. The pads are drawn with notes 36-51 on channel 10 (pad 1 bottom left), the common factory drum layout; the knobs', faders' and switches' numbers aren't known: move one and bind it from \"Other messages from this device\" below the picture (the MPD226's display also shows each control's assignment in Edit mode). The pad colours are a setting of the preset; the guide doesn't say they can be set over MIDI, so none are sent.",
+  "sv": "Akais bruksanvisning hänvisar till en \"Preset Documentation\" som inte längre finns på Akais webbplats, så inget nummer här är bekräftat av Akai. Paddarna är ritade med tonerna 36-51 på kanal 10 (pad 1 nere till vänster), den vanliga fabrikslayouten för trummor; numren på vreden, reglagen och knapparna är okända: rör en och koppla den från \"Andra meddelanden från enheten\" under bilden (MPD226:ans display visar också varje kontrolls inställning i Edit-läget). Paddarnas färger är en inställning i presetet; bruksanvisningen säger inte att de kan ställas över MIDI, så inga skickas."
+ },
+ "sources": [
+  {"title": "MPD226 User Guide v1.1 (layout and editable settings; no factory numbers)", "url": "https://cdn.inmusicbrands.com/akai/attachments/MPD226/MPD226-User_Guide-v1.1.pdf", "pages": "4-11, 54"}
+ ],
+ "ports": [
+  {"id": "main", "match": ["^MPD226$"], "label": "MPD226 (USB port A)"},
+  {"id": "b", "match": ["^MIDIIN2 \\(MPD226\\)$"], "label": "MPD226 USB port B"}
+ ],
+ "size": [250, 150],
+ "lights": {},
+ "labels": [{"text": "MPD226", "x": 8, "y": 10}],
+ "controls": [
+  {"kind": "pad", "type": "note", "channel": 10, "x": 8, "y": 18, "w": 26, "h": 26, "dx": 29, "numbers": [48, 49, 50, 51], "labels": ["Pad 13", "Pad 14", "Pad 15", "Pad 16"]},
+  {"kind": "pad", "type": "note", "channel": 10, "x": 8, "y": 47, "w": 26, "h": 26, "dx": 29, "numbers": [44, 45, 46, 47], "labels": ["Pad 9", "Pad 10", "Pad 11", "Pad 12"]},
+  {"kind": "pad", "type": "note", "channel": 10, "x": 8, "y": 76, "w": 26, "h": 26, "dx": 29, "numbers": [40, 41, 42, 43], "labels": ["Pad 5", "Pad 6", "Pad 7", "Pad 8"]},
+  {"kind": "pad", "type": "note", "channel": 10, "x": 8, "y": 105, "w": 26, "h": 26, "dx": 29, "numbers": [36, 37, 38, 39], "labels": ["Pad 1", "Pad 2", "Pad 3", "Pad 4"]},
+  {"kind": "button", "type": null, "x": 128, "y": 30, "w": 18, "h": 9, "dy": 14, "count": 4, "labels": ["Full Level", "16 Level", "Tap Tempo", "Note Repeat"]},
+  {"kind": "knob", "type": "cc", "channel": null, "number": null, "x": 156, "y": 14, "w": 18, "h": 18, "dx": 22, "count": 4, "labels": ["Knob 1", "Knob 2", "Knob 3", "Knob 4"]},
+  {"kind": "fader", "type": "cc", "channel": null, "number": null, "x": 161, "y": 40, "w": 8, "h": 52, "dx": 22, "count": 4, "labels": ["Fader 1", "Fader 2", "Fader 3", "Fader 4"]},
+  {"kind": "button", "type": "cc", "channel": null, "number": null, "x": 156, "y": 100, "w": 18, "h": 9, "dx": 22, "count": 4, "labels": ["Switch 1", "Switch 2", "Switch 3", "Switch 4"]},
+  {"kind": "button", "type": null, "x": 156, "y": 120, "w": 18, "h": 9, "dx": 22, "count": 4, "labels": ["Time Div (sends nothing)", "Stop", "Play", "Rec"]}
+ ]
+}

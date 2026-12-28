@@ -1,0 +1,34 @@
+{
+ "format": "roomlights.midi-profile", "version": 1,
+ "id": "korg-nanokontrol2", "name": "nanoKONTROL2", "maker": "Korg",
+ "verified": false,
+ "factory": {"en": "CC mode, factory scene, global channel 1.", "sv": "CC-läge, fabriksscenen, global kanal 1."},
+ "note": {
+  "en": "Korg's documents describe what each control can send but list no factory numbers. The numbers here are the commonly reported CC-mode defaults; they are the same as the control numbers Korg documents for its native mode. The S, M, R and transport buttons light over MIDI only after the LED mode is set to External (in Korg's KONTROL Editor; Lightshaders never changes the device's settings): then 127 lights a button and 0 darkens it, steady.",
+  "sv": "Korgs dokument beskriver vad varje kontroll kan skicka men anger inga fabriksnummer. Numren här är de standardvärden för CC-läget som brukar anges; de är samma som kontrollnumren Korg dokumenterar för sitt native-läge. Knapparna S, M, R och transportknapparna tänds över MIDI först när LED-läget är ställt på External (i Korgs KONTROL Editor; Lightshaders ändrar aldrig enhetens inställningar): då tänder 127 en knapp och 0 släcker den, fast sken."
+ },
+ "sources": [
+  {"title": "nanoKONTROL2 Parameter Guide (LED Mode, button settings)", "url": "https://cdn.korg.com/us/support/download/files/c8d0cd6808e12d3672845cadcdbbfe9b.pdf", "pages": "4-9, 14"},
+  {"title": "nanoKONTROL2 Owner's Manual (port names, layout)", "url": "https://cdn.korg.com/us/support/download/files/b61f4da2e9b32e7825edc729e7d71a0d.pdf", "pages": "3"},
+  {"title": "nanoKONTROL2 MIDI Implementation 1.00 (native-mode control numbers, section 4)", "url": "https://cdn.korg.com/us/support/download/files/aeb2862daf0cb7db826d8c62f51ec28d.txt", "pages": "sections 1, 4"}
+ ],
+ "ports": [
+  {"id": "main", "match": ["^nanoKONTROL2$", "^nanoKONTROL2 [0-9]+ SLIDER/KNOB$", "^nanoKONTROL2 [0-9]+ CTRL$"], "out": [["SLIDER/KNOB$", "CTRL"]], "label": "nanoKONTROL2"}
+ ],
+ "size": [300, 98],
+ "lights": {
+  "led": {"kind": "single", "colour": "#ff3a2a", "on": 127, "off": 0}
+ },
+ "labels": [{"text": "nanoKONTROL2", "x": 8, "y": 90}],
+ "controls": [
+  {"kind": "button", "type": "cc", "channel": 1, "x": 8, "y": 14, "w": 15, "h": 7, "dx": 18, "numbers": [58, 59], "labels": ["Track ◀", "Track ▶"]},
+  {"kind": "button", "type": "cc", "channel": 1, "number": 46, "label": "Cycle", "light": "led", "x": 8, "y": 32, "w": 15, "h": 7},
+  {"kind": "button", "type": "cc", "channel": 1, "x": 44, "y": 32, "w": 15, "h": 7, "dx": 18, "numbers": [60, 61, 62], "labels": ["Marker Set", "Marker ◀", "Marker ▶"]},
+  {"kind": "button", "type": "cc", "channel": 1, "light": "led", "x": 8, "y": 52, "w": 15, "h": 9, "dx": 18, "numbers": [43, 44, 42, 41, 45], "labels": ["Rewind", "Fast forward", "Stop", "Play", "Record"]},
+  {"kind": "knob", "type": "cc", "channel": 1, "x": 108, "y": 4, "w": 14, "h": 14, "dx": 24, "numbers": [16, 17, 18, 19, 20, 21, 22, 23], "label": "Knob {i}"},
+  {"kind": "button", "type": "cc", "channel": 1, "light": "led", "x": 104, "y": 28, "w": 9, "h": 8, "dx": 24, "numbers": [32, 33, 34, 35, 36, 37, 38, 39], "label": "S {i}"},
+  {"kind": "button", "type": "cc", "channel": 1, "light": "led", "x": 104, "y": 44, "w": 9, "h": 8, "dx": 24, "numbers": [48, 49, 50, 51, 52, 53, 54, 55], "label": "M {i}"},
+  {"kind": "button", "type": "cc", "channel": 1, "light": "led", "x": 104, "y": 60, "w": 9, "h": 8, "dx": 24, "numbers": [64, 65, 66, 67, 68, 69, 70, 71], "label": "R {i}"},
+  {"kind": "fader", "type": "cc", "channel": 1, "x": 117, "y": 24, "w": 6, "h": 62, "dx": 24, "numbers": [0, 1, 2, 3, 4, 5, 6, 7], "label": "Slider {i}"}
+ ]
+}

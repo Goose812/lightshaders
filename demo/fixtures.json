@@ -1,0 +1,472 @@
+[
+ {
+  "id": "c-club-spot",
+  "name": "Club spot, colour and gobo wheel (13 ch)",
+  "channels": [
+   {
+    "attr": "pan"
+   },
+   {
+    "attr": "pan",
+    "fine": true
+   },
+   {
+    "attr": "tilt"
+   },
+   {
+    "attr": "tilt",
+    "fine": true
+   },
+   {
+    "attr": "pan_tilt_speed",
+    "home": 0
+   },
+   "dimmer",
+   {
+    "attr": "shutter",
+    "ranges": [
+     {
+      "from": 0,
+      "to": 9,
+      "kind": "closed",
+      "name": "Closed"
+     },
+     {
+      "from": 10,
+      "to": 19,
+      "kind": "open",
+      "name": "Open"
+     },
+     {
+      "from": 20,
+      "to": 255,
+      "kind": "strobe",
+      "name": "Strobe, slow to fast"
+     }
+    ]
+   },
+   {
+    "attr": "color_wheel",
+    "ranges": [
+     {
+      "from": 0,
+      "to": 9,
+      "kind": "slot",
+      "name": "White",
+      "color": "#ffffff"
+     },
+     {
+      "from": 10,
+      "to": 19,
+      "kind": "slot",
+      "name": "Red",
+      "color": "#ff1a1a"
+     },
+     {
+      "from": 20,
+      "to": 29,
+      "kind": "slot",
+      "name": "Orange",
+      "color": "#ff7a00"
+     },
+     {
+      "from": 30,
+      "to": 39,
+      "kind": "slot",
+      "name": "Yellow",
+      "color": "#ffe600"
+     },
+     {
+      "from": 40,
+      "to": 49,
+      "kind": "slot",
+      "name": "Green",
+      "color": "#19ff3c"
+     },
+     {
+      "from": 50,
+      "to": 59,
+      "kind": "slot",
+      "name": "Cyan",
+      "color": "#00e1ff"
+     },
+     {
+      "from": 60,
+      "to": 69,
+      "kind": "slot",
+      "name": "Blue",
+      "color": "#1e3cff"
+     },
+     {
+      "from": 70,
+      "to": 79,
+      "kind": "slot",
+      "name": "Magenta",
+      "color": "#ff2bd6"
+     }
+    ]
+   },
+   {
+    "attr": "gobo",
+    "ranges": [
+     {
+      "from": 0,
+      "to": 9,
+      "kind": "slot",
+      "name": "Open"
+     },
+     {
+      "from": 10,
+      "to": 19,
+      "kind": "slot",
+      "name": "Dots"
+     },
+     {
+      "from": 20,
+      "to": 29,
+      "kind": "slot",
+      "name": "Bars"
+     },
+     {
+      "from": 30,
+      "to": 39,
+      "kind": "slot",
+      "name": "Spiral"
+     },
+     {
+      "from": 40,
+      "to": 49,
+      "kind": "slot",
+      "name": "Triangles"
+     },
+     {
+      "from": 50,
+      "to": 59,
+      "kind": "slot",
+      "name": "Breakup"
+     }
+    ]
+   },
+   {
+    "attr": "gobo_rotation",
+    "ranges": [
+     {
+      "from": 0,
+      "to": 9,
+      "kind": "off",
+      "name": "Still"
+     },
+     {
+      "from": 10,
+      "to": 255,
+      "kind": "rotate",
+      "name": "Slow to fast"
+     }
+    ]
+   },
+   {
+    "attr": "prism",
+    "ranges": [
+     {
+      "from": 0,
+      "to": 127,
+      "kind": "off",
+      "name": "No prism"
+     },
+     {
+      "from": 128,
+      "to": 255,
+      "kind": "slot",
+      "name": "Prism"
+     }
+    ]
+   },
+   {
+    "attr": "focus",
+    "home": 128
+   },
+   {
+    "attr": "control",
+    "name": "Reset, lamp"
+   }
+  ],
+  "cells": 1,
+  "physical": {
+   "pan": [
+    -270.0,
+    270.0
+   ],
+   "tilt": [
+    -135.0,
+    135.0
+   ],
+   "beam": 13.0,
+   "lens": 0.05,
+   "soft": false,
+   "speed": [
+    240.0,
+    160.0
+   ]
+  }
+ },
+ {
+  "id": "c-club-wash",
+  "name": "Club wash, RGBW and zoom (13 ch)",
+  "channels": [
+   {
+    "attr": "pan"
+   },
+   {
+    "attr": "pan",
+    "fine": true
+   },
+   {
+    "attr": "tilt"
+   },
+   {
+    "attr": "tilt",
+    "fine": true
+   },
+   {
+    "attr": "pan_tilt_speed",
+    "home": 0
+   },
+   "dimmer",
+   {
+    "attr": "shutter",
+    "ranges": [
+     {
+      "from": 0,
+      "to": 9,
+      "kind": "closed",
+      "name": "Closed"
+     },
+     {
+      "from": 10,
+      "to": 19,
+      "kind": "open",
+      "name": "Open"
+     },
+     {
+      "from": 20,
+      "to": 255,
+      "kind": "strobe",
+      "name": "Strobe, slow to fast"
+     }
+    ]
+   },
+   "red",
+   "green",
+   "blue",
+   "white",
+   {
+    "attr": "zoom",
+    "home": 90
+   },
+   {
+    "attr": "control",
+    "name": "Reset"
+   }
+  ],
+  "cells": 1,
+  "physical": {
+   "pan": [
+    -270.0,
+    270.0
+   ],
+   "tilt": [
+    -115.0,
+    115.0
+   ],
+   "zoom": [
+    10.0,
+    45.0
+   ],
+   "lens": 0.09,
+   "soft": true,
+   "speed": [
+    220.0,
+    150.0
+   ]
+  }
+ },
+ {
+  "id": "c-club-beam",
+  "name": "Club beam, RGBW (12 ch)",
+  "channels": [
+   {
+    "attr": "pan"
+   },
+   {
+    "attr": "pan",
+    "fine": true
+   },
+   {
+    "attr": "tilt"
+   },
+   {
+    "attr": "tilt",
+    "fine": true
+   },
+   {
+    "attr": "pan_tilt_speed",
+    "home": 0
+   },
+   "dimmer",
+   {
+    "attr": "shutter",
+    "ranges": [
+     {
+      "from": 0,
+      "to": 9,
+      "kind": "closed",
+      "name": "Closed"
+     },
+     {
+      "from": 10,
+      "to": 19,
+      "kind": "open",
+      "name": "Open"
+     },
+     {
+      "from": 20,
+      "to": 255,
+      "kind": "strobe",
+      "name": "Strobe, slow to fast"
+     }
+    ]
+   },
+   "red",
+   "green",
+   "blue",
+   "white",
+   {
+    "attr": "control",
+    "name": "Reset"
+   }
+  ],
+  "cells": 1,
+  "physical": {
+   "pan": [
+    -270.0,
+    270.0
+   ],
+   "tilt": [
+    -115.0,
+    115.0
+   ],
+   "beam": 5.0,
+   "lens": 0.06,
+   "soft": false,
+   "speed": [
+    300.0,
+    220.0
+   ]
+  }
+ },
+ {
+  "id": "c-club-uplight",
+  "name": "Uplight, RGBWAUV (6 ch)",
+  "channels": [
+   "red",
+   "green",
+   "blue",
+   "white",
+   "amber",
+   "uv"
+  ],
+  "cells": 1,
+  "physical": {
+   "beam": 38.0,
+   "lens": 0.06,
+   "soft": true
+  }
+ },
+ {
+  "id": "c-club-blinder",
+  "name": "Blinder, warm white (1 ch)",
+  "channels": [
+   "dimmer"
+  ],
+  "cells": 1,
+  "physical": {
+   "beam": 60.0,
+   "lens": 0.1,
+   "soft": true
+  }
+ },
+ {
+  "id": "c-club-strobe",
+  "name": "LED strobe, dimmer and strobe (4 ch)",
+  "channels": [
+   {
+    "attr": "dimmer",
+    "name": "Dimmer/strobe",
+    "ranges": [
+     {
+      "from": 0,
+      "to": 127,
+      "kind": "dimmer",
+      "name": "Dimmer"
+     },
+     {
+      "from": 128,
+      "to": 255,
+      "kind": "strobe",
+      "name": "Strobe, slow to fast"
+     }
+    ]
+   },
+   "red",
+   "green",
+   "blue"
+  ],
+  "cells": 1,
+  "physical": {
+   "beam": 100.0,
+   "lens": 0.12,
+   "soft": true
+  }
+ },
+ {
+  "id": "c-club-smoke",
+  "name": "Smoke machine (2 ch)",
+  "channels": [
+   {
+    "attr": "fog",
+    "name": "Smoke"
+   },
+   {
+    "fixed": 0,
+    "name": "Fan"
+   }
+  ],
+  "cells": 1
+ },
+ {
+  "id": "c-club-hazer",
+  "name": "Hazer (2 ch)",
+  "channels": [
+   {
+    "attr": "fog",
+    "name": "Haze"
+   },
+   {
+    "fixed": 0,
+    "name": "Fan"
+   }
+  ],
+  "cells": 1
+ },
+ {
+  "id": "c-club-co2",
+  "name": "CO2 jet, valve closed (1 ch)",
+  "channels": [
+   {
+    "fixed": 0,
+    "name": "Valve"
+   }
+  ],
+  "cells": 1
+ }
+]

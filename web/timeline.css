@@ -1,0 +1,508 @@
+/* Lightshaders – the Timeline tab (phase 5, web/timeline.js): shows, tracks, clips, cues, the transport and GO;
+   an operator remote on phones. Phase 12, "Ruler, squared" (docs/product/ui-style.md): follows the light/dark
+   theme; buttons, fields and the segmented target are controls.css's. Red marks what is live or chosen: GO (the
+   primary button), the playhead, the selected clip or cue, the transport while the show runs on the lights. Times are
+   DM Mono with tabular figures. Nothing blinks: a hold is a steady outline, never a pulse. Clip colours are the
+   effects' own (swatches). */
+
+.view-timeline [aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+
+.tl-head-bar .tl-sub { margin: 0; flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-save > .save-state { min-width: 10.5em; text-align: right; }        /* (all its texts: the buttons beside it stand still) */
+.tl-save { margin-left: auto; }
+.tl-save-err { margin: 0; }
+.tl-old, .tl-remote-note { margin: 0 0 var(--sp-4); }
+.tl-col-title { margin: 0; font-size: var(--fs-15); }
+
+/* ------------------------------------------------------------ the transport */
+.tl-transport {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 10px 14px;
+  border: 1px solid var(--line); border-radius: var(--r); background: var(--surface);
+}
+.tl-transport.is-lights { border-color: var(--accent); outline: 1px solid var(--accent); outline-offset: -2px; }   /* playing on the lights: a 2 px red edge */
+.tl-tbtns { display: inline-flex; gap: 6px; }
+.tl-tbtn .ic { width: 18px; height: 18px; }
+/* Play and Pause the same width, so nothing after them shifts when one becomes the other */
+.tl-tbtn.tl-play { min-width: 6.6em; justify-content: center; }
+.tl-go {
+  min-width: 132px; min-height: 52px; padding: 0 26px;
+  font-family: var(--font-head); font-size: var(--fs-22); font-weight: 600; letter-spacing: 0.06em;
+}
+/* holding at a cue: a steady red line around GO */
+.tl-go.is-holding { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* keyboard focus on GO: the text colour and dashed, so it never reads as the hold line */
+.view-timeline .tl-go:focus-visible { outline: 2px dashed var(--text); outline-offset: 6px; }
+.tl-ignored { flex: 0 1 auto; min-width: 0; margin: 2px 0 0; color: var(--text); font-size: var(--fs-13); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-ignored:empty { display: none; }
+.tl-time { display: flex; align-items: baseline; gap: 4px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tl-time-now { font-size: var(--fs-28); font-weight: 500; letter-spacing: -0.01em; line-height: 1; min-width: 5.2ch; }
+.tl-time-len { color: var(--dim); font-size: var(--fs-14); }
+/* timecode: "TC" after the time while the show on the lights follows timecode (controls.css .tag.is-on: a red edge
+   and a red dot, the text stays --text) */
+.tl-time-tc { align-self: center; margin-left: 4px; }
+.tl-time-tc[hidden] { display: none; }
+/* Cue | Next, a fixed share each, more for what comes next (long names end in "…"), the status row under them across the whole width:
+   nothing on the line sizes the columns, so NEXT stays put whatever the cue or the state says */
+.tl-cues { min-width: 0; flex: 1 1 220px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 0 18px; }
+.tl-cue { margin: 0; min-width: 0; display: flex; align-items: baseline; white-space: nowrap; font-weight: 600; font-size: var(--fs-14); }
+.tl-cue .tl-cue-l { flex: none; }
+.tl-cue .tl-cue-v { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tl-cue .tl-cue-v-hold { flex: none; margin-left: 0.3em; }
+.tl-cue-v-hold:empty { display: none; }
+.tl-cue-l { color: var(--dim); font-family: var(--font-mono); font-weight: 500; font-size: var(--fs-12); letter-spacing: var(--track-caps); text-transform: uppercase; margin-right: 8px; }
+.tl-state { grid-column: 1 / -1; margin: 2px 0 0; color: var(--dim); font-size: var(--fs-13); }
+.tl-state.is-holding { color: var(--text); font-weight: 600; }
+.tl-target { margin: 0 0 0 auto; }
+.tl-target button[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+
+.tl-where { margin: 0; color: var(--dim); font-size: var(--fs-13); }
+.tl-where.is-lights { color: var(--text); }
+.tl-where .link-btn { min-height: 0; padding: 0 2px; }
+/* the row under the transport: where it plays, a stopped show, Night, an ignored press; room kept so the grid stays put */
+.tl-notes { display: flex; flex-direction: column; justify-content: center; gap: 6px; min-height: 40px; }
+.tl-notes .live-notice { margin: 0; padding-top: 6px; padding-bottom: 6px; }
+.tl-stopped, .tl-night { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0; }
+.tl-stopped[hidden], .tl-night[hidden] { display: none; }
+.tl-stopped-text, .tl-night-text { flex: 1 1 260px; }
+.tl-phone-hint { margin: 0; font-size: var(--fs-13); }
+
+/* ------------------------------------------------------------ the three columns */
+.tl-editor { display: flex; flex-direction: column; gap: 10px; }
+.tl-grid { display: grid; grid-template-columns: 210px minmax(0, 1fr) 280px; gap: var(--sp-4); min-height: 0; }
+.tl-left, .tl-right, .tl-centre { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.tl-left { gap: var(--sp-4); }
+.tl-col-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.tl-new .ic { width: 16px; height: 16px; }
+
+/* shows */
+.tl-shows-sec { flex: 0 0 auto; max-height: 42%; display: flex; flex-direction: column; min-height: 0; }
+.tl-shows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); overflow-y: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.tl-show-btn {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 0; width: 100%; padding: 7px 8px 7px 9px; text-align: left;
+  background: none; border: 0; border-left: 2px solid transparent; border-bottom: 1px solid var(--line); color: var(--text); font: inherit; cursor: pointer;
+}
+.tl-show-btn:hover { background: var(--surface); }
+.tl-show-btn[aria-current="true"] { border-left-color: var(--accent); background: var(--surface-2); }
+.tl-show-btn:focus-visible { outline-offset: -2px; }
+.tl-show-name { font-family: var(--font-head); font-weight: 600; font-size: var(--fs-14); overflow-wrap: anywhere; }
+.tl-show-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--dim); font-family: var(--font-mono); font-size: var(--fs-12); font-variant-numeric: tabular-nums; }
+/* unsaved changes: a status dot in the text colour (red is for live) */
+.tl-dirty-dot { display: inline-block; width: 7px; height: 7px; margin-left: 7px; border-radius: 50%; background: var(--text); vertical-align: 2px; }
+.tl-show-acts { display: flex; flex-wrap: wrap; gap: 0 14px; }
+.tl-show-acts .link-btn { min-height: 34px; padding: 4px 0; font-size: var(--fs-13); }
+/* destructive: red at rest, the underline goes red on hover */
+.view-timeline .tl-danger { color: var(--accent); text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.view-timeline .tl-danger:hover { text-decoration-color: var(--accent); }
+.tl-shows-empty { margin: 6px 0; }
+
+/* the effects you can drop */
+.tl-fx-sec { flex: 1 1 0; min-height: 120px; display: flex; flex-direction: column; }
+.tl-fx-hint { margin: 2px 0 6px; font-size: var(--fs-13); line-height: 1.4; }
+.tl-fx { list-style: none; margin: 0; padding: 0; overflow-y: auto; min-height: 0; flex: 1; border-top: 1px solid var(--line); scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.tl-fx-ul { list-style: none; margin: 0; padding: 0; }
+.tl-fx-gt { margin: 10px 0 4px; }
+.tl-fx-btn {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 4px 6px; text-align: left;
+  background: none; border: 0; border-radius: var(--r-s); color: var(--text); font: inherit; font-size: var(--fs-13); cursor: grab;
+}
+.tl-fx-btn:hover { background: var(--surface-2); }
+.tl-fx-btn:active { cursor: grabbing; }
+.tl-fx-btn:focus-visible { outline-offset: -2px; }
+.tl-fx-sw { flex: none; width: 26px; height: 12px; border-radius: var(--r-s); background: var(--stage); outline: 1px solid var(--line); outline-offset: -1px; }
+.tl-fx-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-head); font-weight: 500; font-size: var(--fs-14); }
+.tl-fx-tag { flex: none; font-family: var(--font-mono); font-size: 11px; color: var(--dim); }
+
+/* ------------------------------------------------------------ the timeline */
+.tl-centre { gap: 8px; }
+.tl-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.tl-tools-r { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tl-tools .map-icon .ic { width: 16px; height: 16px; }
+.tl-zoom-glyph { font-size: var(--fs-18); line-height: 1; font-weight: 500; }
+.tl-addcue .ic { width: 16px; height: 16px; }
+.tl-tools .map-keys-pop { width: min(420px, 80vw); }
+
+.tl-scroll {
+  position: relative; flex: 1; min-height: 0; overflow: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface);
+  scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; overscroll-behavior: contain;
+}
+.tl-inner { display: flex; width: max-content; min-width: 100%; min-height: 100%; }
+.tl-heads { position: sticky; left: 0; z-index: 8; flex: none; width: var(--hw); background: var(--bg); border-right: 1px solid var(--line); }
+.tl-corner {
+  position: sticky; top: 0; z-index: 9; height: var(--rh); display: flex; align-items: center; justify-content: space-between;
+  gap: 6px; padding: 0 6px 0 10px; background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.tl-corner-title { font-family: var(--font-mono); font-size: var(--fs-12); font-weight: 500; letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--dim); }
+.view-timeline .tl-addtrack { width: 30px; height: 30px; }
+.tl-addtrack .ic { width: 16px; height: 16px; }
+.tl-head {
+  position: relative; height: var(--th); display: flex; flex-direction: column; justify-content: center; gap: 3px;
+  padding: 3px 6px 3px 7px; border-bottom: 1px solid var(--line); border-left: 4px solid var(--gc, var(--line-strong));   /* the group's colour */
+}
+.tl-head.is-sel { background: var(--surface-2); }
+/* the track an effect goes to when pressed in the Library: a red line inside the group colour */
+.tl-head.is-target::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--accent); pointer-events: none; }
+/* a track whose group is gone: an error (dashed red edge, "! Missing group" beside the name), not the target's solid line */
+.tl-head.is-missing { border-left-color: var(--accent); border-left-style: dashed; }
+.tl-head.is-muted .tl-hname, .tl-head.is-unsolo .tl-hname { color: var(--dim); }
+.tl-head-hint { height: auto; min-height: 40px; border-left-color: transparent; border-bottom: 0; padding: 8px 10px; }
+.tl-head-hint .hint { font-size: var(--fs-13); line-height: 1.35; }
+.tl-hrow { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.tl-hcol { display: none; }
+.tl-hname {
+  flex: 1; min-width: 0; height: 22px; padding: 0 4px; border: 1px solid transparent; border-radius: var(--r-s); background: transparent; color: var(--text);
+  font: inherit; font-size: var(--fs-13); font-weight: 600;
+}
+.tl-hname:hover { border-color: var(--line-strong); }
+.tl-hname:focus-visible { border-color: var(--accent); outline: 3px solid var(--ring); outline-offset: 0; background: var(--bg); }
+.tl-hgroup {
+  flex: 1; min-width: 0; height: 24px; min-height: 0; padding: 0 2px; border: 1px solid var(--line-strong); border-radius: var(--r-s); background: var(--bg); color: var(--text);
+  font: inherit; font-size: var(--fs-13);
+}
+.tl-hgroup[aria-invalid="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.tl-hgroup:focus-visible { border-color: var(--accent); outline: 3px solid var(--ring); outline-offset: 0; }
+/* mute and solo: small square toggles (mute fills in the text colour, solo red: it is what plays) */
+.tl-hbtn {
+  flex: none; width: 26px; height: 24px; padding: 0; border: 1px solid var(--line-strong); border-radius: var(--r-s); background: var(--bg); color: var(--dim);
+  font-family: var(--font-mono); font-size: var(--fs-12); font-weight: 500; line-height: 1;
+}
+.tl-hbtn:hover { color: var(--text); border-color: var(--text); }
+.tl-hmute[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+.tl-hsolo[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tl-hbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tl-hsolo[aria-pressed="true"]:focus-visible { outline-color: var(--text); }
+/* touch: a 44 x 44 px hit area around each (the track head's height is fixed, so the area reaches past the button) */
+@media (pointer: coarse) {
+  .tl-hbtn { position: relative; width: 34px; }
+  .tl-hbtn::before { content: ""; position: absolute; left: 50%; top: 50%; width: var(--tap); height: var(--tap); transform: translate(-50%, -50%); }
+}
+/* the head is narrow: only the .err mark ("!") shows beside the name; the words stay for screen readers and the
+   group menu under it says "Missing group: <id>" in the error colour */
+.tl-hwarn { flex: none; font-size: 0; color: var(--accent); }
+.tl-hwarn::before { font-size: var(--fs-13); margin-right: 0; }
+
+.tl-body { position: relative; flex: none; }
+.tl-ruler {
+  position: sticky; top: 0; z-index: 6; height: var(--rh); background-color: var(--bg); border-bottom: 1px solid var(--line);
+  background-image:
+    repeating-linear-gradient(to right, var(--line-strong) 0 1px, transparent 1px var(--major, 100px)),
+    repeating-linear-gradient(to right, var(--line-strong) 0 1px, transparent 1px var(--minor, 20px));
+  background-size: 100% 12px, 100% 5px; background-position: left bottom, left bottom; background-repeat: no-repeat;
+}
+.tl-ruler-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.tl-tick { position: absolute; top: 3px; padding-left: 4px; font-family: var(--font-mono); font-size: var(--fs-12); color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tl-ruler-hit { position: absolute; inset: 0; cursor: pointer; }
+.tl-ruler-hit:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.tl-cue-layer { position: absolute; left: 0; right: 0; bottom: 0; height: 20px; pointer-events: none; }
+.tl-cue-mark {
+  position: absolute; bottom: 0; height: 19px; max-width: 150px; padding: 0 6px 0 5px; pointer-events: auto; cursor: grab;
+  display: flex; align-items: center; background: var(--bg); border-left: 2px solid var(--text); color: var(--text);
+  font-family: var(--font-mono); font-size: var(--fs-12); font-weight: 500; line-height: 1; white-space: nowrap; overflow: hidden; touch-action: none;
+}
+.tl-cue-mark:hover { background: var(--surface-2); }
+.tl-cue-mark.is-hold { border-left-style: double; border-left-width: 4px; }
+.tl-cue-hold { color: var(--text); margin-right: 4px; font-weight: 600; }
+.tl-cue-flag { overflow: hidden; text-overflow: ellipsis; }
+.tl-cue-mark.is-sel { background: var(--accent); color: var(--on-accent); border-left-color: var(--accent); }
+.tl-cue-mark.is-sel .tl-cue-hold { color: var(--on-accent); }
+.tl-cue-mark:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tl-knob {
+  position: absolute; top: 0; left: -6px; width: 12px; height: 9px; pointer-events: none;
+  background: var(--accent); clip-path: polygon(0 0, 100% 0, 50% 100%);       /* the playhead's head: a triangle */
+}
+
+.tl-lanes { position: relative; }
+.tl-lane { position: relative; height: var(--th); border-bottom: 1px solid var(--line); }
+.tl-lane.is-sel { background: var(--surface-2); }
+.tl-lane.is-missing .tl-clip { opacity: 0.32; }
+.tl-lane.is-missing { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, transparent) 0 6px, transparent 6px 14px); }
+.tl-lane.is-muted .tl-clip, .tl-lane.is-unsolo .tl-clip { opacity: 0.32; }
+.tl-lane-new { height: 40px; border-bottom: 0; }
+
+/* a clip: the effect's colours (a swatch, at half strength) in an outlined box; the envelope over them */
+.tl-clip {
+  position: absolute; top: 5px; bottom: 5px; overflow: hidden; background: var(--bg); border: 1px solid var(--line-strong); border-radius: var(--r-s);
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.is-dragging .tl-clip, .is-dragging .tl-cue-mark { cursor: grabbing; }
+.tl-clip-bg { position: absolute; inset: 0; opacity: 0.5; background: var(--stage); }
+.tl-env { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.tl-env path { fill: color-mix(in srgb, var(--text) 10%, transparent); stroke: var(--text); stroke-width: 1.5px; }
+/* the name sits bottom-left on a chip, clear of the envelope line and the fade handles */
+.tl-clip-name {
+  position: absolute; z-index: 1; left: 4px; bottom: 3px; max-width: calc(100% - 8px); padding: 1px 6px; border-radius: var(--r-s);
+  font-family: var(--font-head); font-size: var(--fs-13); font-weight: 600; line-height: 1.3; background: var(--bg); color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+}
+.tl-clip.is-sel { border-color: var(--accent); outline: 1px solid var(--accent); outline-offset: -2px; z-index: 2; }
+.tl-clip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; z-index: 3; }
+.tl-clip.is-missing {
+  background: repeating-linear-gradient(135deg, var(--surface-2) 0 6px, var(--surface) 6px 12px);
+  border-style: dashed; border-color: var(--accent);
+}
+.tl-clip.is-missing .tl-clip-bg { display: none; }
+.tl-clip.is-missing .tl-clip-name { color: var(--accent); }
+.tl-h { position: absolute; z-index: 4; }
+.tl-h-l, .tl-h-r { top: 0; bottom: 0; width: 7px; cursor: ew-resize; }
+.tl-h-l { left: 0; } .tl-h-r { right: 0; }
+.tl-clip:hover .tl-h-l, .tl-clip:hover .tl-h-r, .tl-clip.is-sel .tl-h-l, .tl-clip.is-sel .tl-h-r { background: color-mix(in srgb, var(--text) 18%, transparent); }
+.tl-h-fi, .tl-h-fo { top: 1px; width: 9px; height: 9px; background: var(--bg); border: 1px solid var(--text); border-radius: var(--r-s); cursor: col-resize; display: none; }
+.tl-h-fi { margin-left: -1px; } .tl-h-fo { margin-right: -1px; }
+.tl-clip:hover .tl-h-fi, .tl-clip:hover .tl-h-fo, .tl-clip.is-sel .tl-h-fi, .tl-clip.is-sel .tl-h-fo { display: block; }
+.tl-clip.is-narrow .tl-h-fi, .tl-clip.is-narrow .tl-h-fo, .tl-clip.is-narrow .tl-clip-name { display: none; }
+/* two clips at once on a track crossfade: an X over the overlap */
+.tl-xfade {
+  --x-ink: color-mix(in srgb, var(--text) 55%, transparent);
+  position: absolute; top: 5px; bottom: 5px; z-index: 3; pointer-events: none; border-left: 1px solid var(--x-ink); border-right: 1px solid var(--x-ink);
+  background:
+    linear-gradient(to top right, transparent calc(50% - 0.8px), var(--x-ink) 50%, transparent calc(50% + 0.8px)),
+    linear-gradient(to bottom right, transparent calc(50% - 0.8px), var(--x-ink) 50%, transparent calc(50% + 0.8px));
+}
+
+.tl-cue-lines { position: absolute; top: var(--rh); left: 0; right: 0; bottom: 0; z-index: 4; pointer-events: none; }
+.tl-cue-line { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--line-strong); }
+.tl-cue-line.is-hold { border-left: 2px dotted var(--text); }
+.tl-cue-line.is-sel { border-left: 1px solid var(--accent); }
+.tl-playhead { position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; z-index: 7; background: var(--accent); pointer-events: none; will-change: transform; }
+.tl-drop { position: absolute; width: 2px; height: var(--th); margin-left: -1px; z-index: 7; background: var(--text); pointer-events: none; }
+.tl-pop { position: absolute; top: calc(var(--rh) + 4px); z-index: 10; white-space: nowrap; min-height: 36px; }
+
+.tl-show-state[hidden] { display: none; }
+.tl-show-state p { font-size: var(--fs-15); }
+/* a mouse click selects without the keyboard focus ring (the selection shows it) */
+.tl-ptr .tl-clip:focus-visible, .tl-ptr .tl-cue-mark:focus-visible, .tl-ptr .tl-ruler-hit:focus-visible { outline: none; }
+.tl-ptr .tl-clip.is-sel:focus-visible { outline: 1px solid var(--accent); outline-offset: -2px; }
+.tl-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; border: 1px solid var(--line); border-radius: var(--r); padding: var(--sp-6); }
+.tl-empty p { margin: 0; font-family: var(--font-head); font-size: var(--fs-18); font-weight: 600; }
+
+/* ------------------------------------------------------------ the preview and the inspector */
+.tl-right { gap: 14px; }
+.tl-preview-sec { flex: none; display: flex; flex-direction: column; gap: 6px; }
+.tl-preview { position: relative; height: clamp(170px, 28vh, 320px); overflow: hidden; border: 1px solid var(--line); border-radius: var(--r); background: var(--stage); }
+.tl-preview .v3d-host { position: absolute; inset: 0; height: 100%; }
+.tl-preview-note { margin: 0; font-size: var(--fs-13); line-height: 1.4; }
+/* a failing clip: calm, plain text (the server retries it), never red or blinking */
+/* one line that never widens the cue columns (width 0, then the full row) nor grows the transport */
+.tl-state-row { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 12px; min-width: 0; overflow: hidden; }
+/* everything on the line can shrink, cut off with "…" (the full text is in the tooltip) */
+.tl-state-row .tl-state { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-state-row.has-err .tl-state { max-width: 50%; }
+.tl-state-err { margin: 2px 0 0; color: var(--text); font-size: var(--fs-13); overflow-wrap: anywhere; }
+.tl-state-row .tl-state-err { flex: 1 1 0; min-width: 30%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-state-err:empty { display: none; }
+.tl-r-err { margin-top: 4px; }
+.tl-insp-sec { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.tl-insp-sec .tl-col-title { margin-bottom: 4px; }
+.tl-insp .insp-kind { margin: 6px 0 8px; }
+.tl-insp .insp-meta { margin: 10px 0 0; }
+.tl-insp-hint { margin: 6px 0 0; font-size: var(--fs-13); }
+.tl-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; margin-top: 8px; }
+.tl-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; margin-top: 8px; font-size: var(--fs-13); font-weight: 500; }
+.tl-fields .tl-field { margin-top: 0; }
+/* the fields: controls.css's field look (bare inputs and selects), the height of a desktop control */
+.tl-num, .tl-text, .tl-sel { min-height: var(--control-h); }
+.tl-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.tl-num[aria-invalid="true"] { border-color: var(--accent); }
+.tl-ferr { margin: 2px 0 0; font-size: var(--fs-13); font-weight: 600; }
+.tl-check { margin-top: 12px; font-size: var(--fs-13); }
+.tl-tc-read { margin: 8px 0 0; font-family: var(--font-mono); font-size: var(--fs-13); font-variant-numeric: tabular-nums; color: var(--text); }
+.tl-miss { margin: 0 0 6px; font-size: var(--fs-13); }
+.tl-insp-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.tl-insp-acts .ic { width: 15px; height: 15px; }
+
+/* ------------------------------------------------------------ desktop: the tab fills the window, like the Editor */
+@media (min-width: 900px) {
+  html[data-view="timeline"] main { padding: 0; height: 100vh; overflow: hidden; }
+  .view-timeline:not([hidden]) { display: flex; flex-direction: column; height: 100vh; }
+  /* the head is the shared .view-head (shell.css, tokens.css): var(--head-h) high, var(--head-pt) above its 36 px row,
+     the page's side gutter var(--page-x) */
+  .view-timeline .tl-head-bar {
+    box-sizing: border-box; margin: 0; min-height: var(--head-h);
+    padding: var(--head-pt) var(--page-x) calc(var(--head-h) - var(--head-pt) - var(--control-h) - 1px);
+  }
+  .view-timeline .tl-old, .view-timeline .tl-remote-note { margin: var(--sp-4) var(--page-x); }
+  .tl-editor:not([hidden]) { flex: 1; min-height: 0; padding: var(--sp-3) var(--page-x) var(--sp-4); }
+  .tl-grid { flex: 1; }
+}
+/* up to 1520 px the transport buttons are icons only (their names stay for screen readers), so the cue line keeps room
+   for "Fortsätt från <cue>" and the Swedish target names */
+@media (min-width: 1401px) and (max-width: 1520px) {
+  .tl-tbtn .tl-tbtn-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .view-timeline .tl-tbtn { padding: 0 10px; }
+  .tl-tbtn.tl-play { min-width: 0; }
+}
+@media (min-width: 900px) and (max-width: 1400px) {
+  .tl-grid { grid-template-columns: 190px minmax(0, 1fr) 250px; gap: 12px; }
+  .tl-transport { gap: 8px 14px; padding: 8px 10px; }
+  .tl-tbtn .tl-tbtn-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .view-timeline .tl-tbtn { padding: 0 10px; }
+  .tl-tbtn.tl-play { min-width: 0; }
+  .tl-go { min-width: 110px; }
+  .tl-time-now { font-size: var(--fs-22); }
+}
+@media (min-width: 1700px) {
+  .tl-grid { grid-template-columns: 240px minmax(0, 1fr) 340px; gap: var(--sp-5); }
+  .tl-preview { height: clamp(220px, 32vh, 380px); }
+}
+/* a short window: the shows list and the preview give up some height */
+@media (min-width: 900px) and (max-height: 820px) {
+  .tl-editor:not([hidden]) { padding-top: var(--sp-2); gap: 8px; }
+  .tl-preview { height: clamp(150px, 24vh, 240px); }
+  .tl-go { min-height: 44px; }
+}
+
+/* ------------------------------------------------------------ phones: the operator remote */
+@media (max-width: 899px) {
+  .view-timeline .tl-head-bar { margin-bottom: 10px; }
+  .view-timeline .tl-sub, .tl-phone-hint { display: none; }
+  /* the remote: GO, Back and Stop are the screen; brightness, Calm and Turn off live on the other tabs */
+  html[data-view="timeline"] .sidebar .dock { display: none; }
+  html[data-view="timeline"] body { padding-bottom: calc(59px + env(safe-area-inset-bottom, 0px)); }
+  /* the end of the remote scrolls clear of the tab bar (58 px + its line) */
+  .tl-remote { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+}
+.tl-remote { display: flex; flex-direction: column; gap: 12px; max-width: 560px; }
+.tl-r-btns { display: flex; flex-direction: column; gap: 10px; }
+.tl-r-btns[hidden], .tl-r-panel[hidden] { display: none; }
+/* a fixed slot under Back/Stop: an ignored press, or a stopped show with Resume (GO never moves) */
+.tl-r-slot { display: flex; flex-direction: column; gap: 6px; min-height: 44px; justify-content: center; }
+/* nothing to say: the slot takes no room (GO, Back and Stop above it never move; only the time panel below does) */
+.tl-r-slot:not(:has(.tl-r-ignored:not(:empty), .tl-stopped:not([hidden]))) { min-height: 0; margin-top: -12px; }
+.tl-r-ignored { margin: 0; font-size: var(--fs-14); }
+.tl-r-ignored:empty { display: none; }
+.tl-r-slot .tl-stopped { padding: 6px 10px; gap: 6px 12px; }
+.tl-r-slot .tl-stopped-text { flex: 1 1 160px; font-size: var(--fs-14); }
+.tl-remote[hidden] { display: none; }
+.tl-r-note { margin: 0; }
+.tl-r-field { margin-top: 0; }
+.tl-r-field[hidden] { display: none; }
+.tl-r-panel { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.tl-r-time { margin: 0; font-family: var(--font-mono); font-size: 40px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.tl-r-cue { margin: 0; font-family: var(--font-head); font-size: var(--fs-18); font-weight: 600; overflow-wrap: anywhere; }
+.tl-r-cue.is-next { color: var(--dim); font-family: var(--font-text); font-weight: 500; font-size: var(--fs-15); }
+.tl-r-state { margin: 4px 0 0; color: var(--dim); min-height: 2.6em; font-size: var(--fs-14); }
+.tl-r-len { color: var(--dim); font-size: 0.45em; font-weight: 400; }
+.tl-r-state.is-holding { color: var(--text); font-weight: 600; }
+.view-timeline .tl-r-go { width: 100%; min-height: 104px; font-size: 44px; }
+.tl-r-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.view-timeline .tl-r-btn { min-height: 64px; font-size: var(--fs-15); }
+.tl-r-btn .ic { width: 20px; height: 20px; }
+.tl-r-hint { margin: 0; }
+.tl-r-hint[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-go, .tl-tbtn, .tl-r-btn { transition: none; }
+}
+
+/* a cue that turns Calm on or off until the show stops (phase 10): a moon, struck through for off */
+.tl-cue-calm { position: relative; display: inline-flex; vertical-align: -2px; margin-right: 4px; color: var(--text); }
+.tl-cue-calm .ic { width: 11px; height: 11px; }
+.tl-cue-calm.is-off::after { content: ""; position: absolute; left: -1px; right: -1px; top: 50%; border-top: 1px solid currentColor; transform: rotate(-45deg); }
+.tl-cue-mark.is-sel .tl-cue-calm { color: var(--on-accent); }
+.tl-calm-hint { margin: 0; }
+
+/* ------------------------------------------------------------ the projection track (phase 13): clips that recall scenes */
+/* the Scenes list under the Effects: the same rows; the swatch is the scene's look (its first surface's feed) */
+.tl-src-sec { flex: 1 1 0; min-height: 110px; }
+.tl-src-sec[hidden] { display: none; }
+.tl-src-none { padding: 8px 2px; font-size: var(--fs-13); line-height: 1.4; }
+.tl-src-none .link-btn { font-size: var(--fs-13); }
+/* a feed's look: the stage (it shows light), with the thumbnail, the colour, or a mark for a pattern or a camera;
+   black: the plain stage */
+.tl-src-sw { background-color: var(--stage); background-size: cover; background-position: center; background-repeat: no-repeat; }
+.tl-fx-btn .tl-src-sw { width: 34px; height: 20px; }
+.tl-src-sw.is-pattern {
+  background-image:
+    repeating-linear-gradient(to right, var(--stage-line) 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(to bottom, var(--stage-line) 0 1px, transparent 1px 6px);
+  background-size: auto; background-repeat: repeat;
+}
+.tl-src-sw.is-black { outline: 1px solid var(--line); outline-offset: -1px; }
+.tl-src-sw.is-camera { background-image: radial-gradient(circle at 50% 50%, var(--stage-dim) 0 2px, transparent 2.5px); background-size: auto; }
+/* on a clip: the thumbnail repeats along it like a film strip, stronger than an effect's swatch */
+.tl-clip.is-scene .tl-clip-bg { opacity: 0.85; background-size: auto 100%; background-repeat: repeat-x; background-position: left center; }
+.tl-clip.is-scene .tl-clip-bg.is-pattern, .tl-clip.is-scene .tl-clip-bg.is-camera { background-size: auto; background-repeat: repeat; }
+/* the projection track: a double line on the left of its head (an effect track shows its group's colour there) */
+.tl-head.is-proj { border-left-style: double; border-left-color: var(--dim); }
+.tl-hkind { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dim);
+  font-family: var(--font-mono); font-size: var(--fs-12); }
+.tl-lane.is-proj { background: var(--bg); }
+.tl-lane.is-proj.is-sel { background: var(--surface-2); }
+/* the inspector: the scene's look above its menu, its mapping beside it */
+.tl-src-prev { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; }
+.tl-src-big { flex: none; width: 96px; height: 54px; border-radius: var(--r-s); outline: 1px solid var(--line); outline-offset: -1px; }
+.tl-src-prev-kind { color: var(--dim); font-family: var(--font-mono); font-size: var(--fs-12); }
+.tl-media-hint { margin: 8px 0 0; font-size: var(--fs-13); line-height: 1.4; }
+/* "Add a track": the house menu, under the + of the track heads (fixed: the timeline scrolls) */
+.tl-menu { position: fixed; z-index: 60; max-width: min(320px, 90vw); }
+.tl-menu .menu-item { text-align: left; }
+
+/* the film of a show (web/film.js) */
+.tl-preview-head { margin: 0; }
+.film-dialog { width: min(720px, calc(100vw - 2 * var(--sp-4))); max-height: calc(100dvh - 2 * var(--sp-4)); overflow: auto; }
+.film-form { display: grid; gap: var(--sp-3); }
+.film-form .field-row { margin: 0; }
+.film-form .hint { margin: 0; }
+.film-stage { position: relative; width: 100%; overflow: hidden; border: 1px solid var(--line); background: var(--bg); }
+.film-stage.is-tall { width: auto; height: min(56dvh, 640px); margin: 0 auto; }
+.film-stage .v3d { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; border: 0; pointer-events: none; }
+.film-stage .v3d > :not(canvas) { display: none; }
+.film-stage canvas { width: 100%; height: 100%; }
+.film-video { display: block; width: 100%; max-height: 56dvh; background: var(--stage); }
+.film-video[hidden], .film-stage[hidden] { display: none; }
+.film-run { display: grid; gap: var(--sp-2); }
+.film-run .hint { margin: 0; font-variant-numeric: tabular-nums; }
+.film-run progress { width: 100%; height: 6px; accent-color: var(--accent); }
+.film-sound { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+.film-file { min-width: 0; color: var(--dim); font-size: var(--fs-14); overflow-wrap: anywhere; }
+
+/* recordings (web/recording.js) */
+.rec-dialog { width: min(760px, calc(100vw - 2 * var(--sp-4))); max-height: calc(100dvh - 2 * var(--sp-4)); overflow: auto; }
+.rec-in { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-6); }
+/* its top stands still whatever it holds; on a screen high enough only the list scrolls */
+@media (min-width: 641px) and (min-height: 640px) {
+  .rec-dialog[open] { --rec-top: min(10vh, 88px); display: flex; margin-top: var(--rec-top); max-height: calc(100dvh - var(--rec-top) - var(--sp-4)); overflow: hidden; }
+  .rec-in { flex: 1; min-height: 0; }
+  .rec-in > .rec-saved { display: flex; flex-direction: column; min-height: 0; }
+  .rec-saved > .rec-list { overflow: auto; scrollbar-gutter: stable; margin-right: calc(-1 * var(--sp-4)); }        /* (its bar in the margin) */
+}
+.rec-in > *, .rec-in .hint, .rec-in .form-error { margin: 0; min-width: 0; }
+.rec-in > .rec-say { min-height: 1.5em; margin: calc(-1 * var(--sp-2)) 0; }        /* (its line is there from the start) */
+.rec-new { display: grid; border: 1px solid var(--line); border-radius: var(--r); }
+.rec-way.is-text { grid-template-columns: minmax(0, 1fr); }
+.rec-dialog .dot, .tl-recs .dot { display: inline-block; margin-right: var(--sp-2); }
+.rec-dialog .dot[hidden], .tl-recs .dot[hidden] { display: none; }
+.rec-way { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: var(--sp-3); align-items: center; padding: var(--sp-3); }
+.rec-way + .rec-way, .rec-making { border-top: 1px solid var(--line); }
+.rec-way-text { display: grid; gap: var(--sp-2); justify-items: start; }
+.rec-way-text .hint { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.rec-dialog .rec-hold { display: flex; flex-direction: row; align-items: center; gap: var(--sp-3); }
+.rec-dialog .rec-hold[hidden] { display: none; }
+.rec-hold input { width: 64px; margin: 0; }
+.rec-making { display: grid; gap: var(--sp-2); padding: var(--sp-3); }
+.rec-making[hidden] { display: none; }
+.rec-making-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); font-variant-numeric: tabular-nums; }
+.rec-dialog progress { width: 100%; height: 6px; accent-color: var(--accent); }
+.rec-list-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-2); }
+.rec-list-head .sub-title { margin: 0; font-size: var(--fs-15); }
+.rec-in .rec-why { margin: 0 0 var(--sp-2); }
+.rec-why[hidden] { display: none; }
+.rec-list { list-style: none; margin: 0; padding: 0; }
+.rec-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-2) var(--sp-3); align-items: start; padding: var(--sp-3) 0; border-top: 1px solid var(--line); }
+.rec-row progress { grid-column: 1 / -1; }
+.rec-row progress[hidden] { display: none; }
+.rec-what { display: grid; gap: 2px; min-width: 0; }
+.rec-name { font-weight: 600; overflow-wrap: anywhere; }
+.rec-meta, .rec-note { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.rec-note[hidden] { display: none; }
+.rec-act { display: flex; align-items: center; gap: var(--sp-2); }
+.rec-act .rec-play { min-width: 72px; }
+.rec-more > summary { list-style: none; }
+.rec-more > summary::-webkit-details-marker { display: none; }
+.rec-menu { position: fixed; z-index: 5; min-width: 180px; }        /* (recording.js places it: the list scrolls) */
+.rec-menu [hidden] { display: none; }
+@media (max-width: 640px) {
+  .rec-way, .rec-row { grid-template-columns: minmax(0, 1fr); }
+  .rec-way-text { justify-items: stretch; }
+  .rec-act { justify-content: flex-end; }
+  .rec-act .rec-loop { margin-right: auto; }
+}

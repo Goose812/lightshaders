@@ -1,0 +1,707 @@
+{
+ "version": 1,
+ "name": "Centre Ripples",
+ "description": "A soft ring spreads from the centre of the room every bar, each in the next album colour (world space).",
+ "nodes": [
+  {
+   "id": "time",
+   "type": "time",
+   "x": 40,
+   "y": 40,
+   "params": {}
+  },
+  {
+   "id": "p0",
+   "type": "divide",
+   "x": 290,
+   "y": 40,
+   "params": {
+    "b": 8
+   }
+  },
+  {
+   "id": "q",
+   "type": "add",
+   "x": 540,
+   "y": 40,
+   "params": {
+    "b": 0.5
+   }
+  },
+  {
+   "id": "ph0",
+   "type": "frac",
+   "x": 790,
+   "y": 40,
+   "params": {}
+  },
+  {
+   "id": "ph1",
+   "type": "frac",
+   "x": 790,
+   "y": 148,
+   "params": {}
+  },
+  {
+   "id": "rad0",
+   "type": "multiply",
+   "x": 1040,
+   "y": 40,
+   "params": {
+    "b": 4.4
+   }
+  },
+  {
+   "id": "ring0",
+   "type": "ring",
+   "x": 1290,
+   "y": 40,
+   "params": {
+    "width": 0.3,
+    "tail": 0.45
+   }
+  },
+  {
+   "id": "fade0",
+   "type": "remap",
+   "x": 1290,
+   "y": 220,
+   "params": {
+    "out_min": 1.0,
+    "out_max": 0.45
+   }
+  },
+  {
+   "id": "born0",
+   "type": "smoothstep",
+   "x": 40,
+   "y": 1268,
+   "params": {
+    "min": 0,
+    "max": 0.6
+   }
+  },
+  {
+   "id": "amt0a",
+   "type": "multiply",
+   "x": 40,
+   "y": 1424,
+   "params": {}
+  },
+  {
+   "id": "amt0",
+   "type": "multiply",
+   "x": 290,
+   "y": 1268,
+   "params": {}
+  },
+  {
+   "id": "fl0",
+   "type": "floor",
+   "x": 1290,
+   "y": 448,
+   "params": {}
+  },
+  {
+   "id": "idx0",
+   "type": "remap",
+   "x": 40,
+   "y": 1556,
+   "params": {
+    "in_min": 0,
+    "in_max": 1,
+    "out_min": 0,
+    "out_max": 2
+   }
+  },
+  {
+   "id": "col0",
+   "type": "album_colour",
+   "x": 290,
+   "y": 1400,
+   "params": {}
+  },
+  {
+   "id": "lit0",
+   "type": "multiply",
+   "x": 540,
+   "y": 1268,
+   "params": {}
+  },
+  {
+   "id": "rad1",
+   "type": "multiply",
+   "x": 1040,
+   "y": 172,
+   "params": {
+    "b": 4.4
+   }
+  },
+  {
+   "id": "ring1",
+   "type": "ring",
+   "x": 1290,
+   "y": 556,
+   "params": {
+    "width": 0.3,
+    "tail": 0.45
+   }
+  },
+  {
+   "id": "fade1",
+   "type": "remap",
+   "x": 1290,
+   "y": 736,
+   "params": {
+    "out_min": 1.0,
+    "out_max": 0.45
+   }
+  },
+  {
+   "id": "born1",
+   "type": "smoothstep",
+   "x": 40,
+   "y": 1784,
+   "params": {
+    "min": 0,
+    "max": 0.6
+   }
+  },
+  {
+   "id": "amt1a",
+   "type": "multiply",
+   "x": 40,
+   "y": 1940,
+   "params": {}
+  },
+  {
+   "id": "amt1",
+   "type": "multiply",
+   "x": 290,
+   "y": 1532,
+   "params": {}
+  },
+  {
+   "id": "fl1",
+   "type": "floor",
+   "x": 1290,
+   "y": 964,
+   "params": {}
+  },
+  {
+   "id": "idx1",
+   "type": "remap",
+   "x": 40,
+   "y": 2072,
+   "params": {
+    "in_min": 0,
+    "in_max": 1,
+    "out_min": 1,
+    "out_max": 3
+   }
+  },
+  {
+   "id": "col1",
+   "type": "album_colour",
+   "x": 290,
+   "y": 1664,
+   "params": {}
+  },
+  {
+   "id": "lit1",
+   "type": "multiply",
+   "x": 540,
+   "y": 1400,
+   "params": {}
+  },
+  {
+   "id": "rings",
+   "type": "add",
+   "x": 790,
+   "y": 1268,
+   "params": {}
+  },
+  {
+   "id": "dist",
+   "type": "distance_to",
+   "x": 1290,
+   "y": 1072,
+   "params": {}
+  },
+  {
+   "id": "bgx",
+   "type": "multiply",
+   "x": 40,
+   "y": 2300,
+   "params": {
+    "b": 0.12
+   }
+  },
+  {
+   "id": "drift",
+   "type": "multiply",
+   "x": 40,
+   "y": 2432,
+   "params": {
+    "b": 0.015
+   }
+  },
+  {
+   "id": "bgx2",
+   "type": "add",
+   "x": 290,
+   "y": 1796,
+   "params": {}
+  },
+  {
+   "id": "bgcol",
+   "type": "palette",
+   "x": 540,
+   "y": 1532,
+   "params": {}
+  },
+  {
+   "id": "bg",
+   "type": "multiply",
+   "x": 790,
+   "y": 1400,
+   "params": {
+    "b": 0.07
+   }
+  },
+  {
+   "id": "sum",
+   "type": "add",
+   "x": 1040,
+   "y": 1268,
+   "params": {}
+  },
+  {
+   "id": "out",
+   "type": "output",
+   "x": 1290,
+   "y": 1268,
+   "params": {
+    "space": "world",
+    "origin": "room-centre",
+    "origin_xyz": [
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "time",
+    "beats"
+   ],
+   "to": [
+    "p0",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "p0",
+    "result"
+   ],
+   "to": [
+    "q",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "p0",
+    "result"
+   ],
+   "to": [
+    "ph0",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "q",
+    "result"
+   ],
+   "to": [
+    "ph1",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "ph0",
+    "result"
+   ],
+   "to": [
+    "rad0",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "rad0",
+    "result"
+   ],
+   "to": [
+    "ring0",
+    "radius"
+   ]
+  },
+  {
+   "from": [
+    "ph0",
+    "result"
+   ],
+   "to": [
+    "fade0",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "rad0",
+    "result"
+   ],
+   "to": [
+    "born0",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "ring0",
+    "ring"
+   ],
+   "to": [
+    "amt0a",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "fade0",
+    "result"
+   ],
+   "to": [
+    "amt0a",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "amt0a",
+    "result"
+   ],
+   "to": [
+    "amt0",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "born0",
+    "result"
+   ],
+   "to": [
+    "amt0",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "p0",
+    "result"
+   ],
+   "to": [
+    "fl0",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "fl0",
+    "result"
+   ],
+   "to": [
+    "idx0",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "idx0",
+    "result"
+   ],
+   "to": [
+    "col0",
+    "index"
+   ]
+  },
+  {
+   "from": [
+    "col0",
+    "color"
+   ],
+   "to": [
+    "lit0",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "amt0",
+    "result"
+   ],
+   "to": [
+    "lit0",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "ph1",
+    "result"
+   ],
+   "to": [
+    "rad1",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "rad1",
+    "result"
+   ],
+   "to": [
+    "ring1",
+    "radius"
+   ]
+  },
+  {
+   "from": [
+    "ph1",
+    "result"
+   ],
+   "to": [
+    "fade1",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "rad1",
+    "result"
+   ],
+   "to": [
+    "born1",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "ring1",
+    "ring"
+   ],
+   "to": [
+    "amt1a",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "fade1",
+    "result"
+   ],
+   "to": [
+    "amt1a",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "amt1a",
+    "result"
+   ],
+   "to": [
+    "amt1",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "born1",
+    "result"
+   ],
+   "to": [
+    "amt1",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "q",
+    "result"
+   ],
+   "to": [
+    "fl1",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "fl1",
+    "result"
+   ],
+   "to": [
+    "idx1",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "idx1",
+    "result"
+   ],
+   "to": [
+    "col1",
+    "index"
+   ]
+  },
+  {
+   "from": [
+    "col1",
+    "color"
+   ],
+   "to": [
+    "lit1",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "amt1",
+    "result"
+   ],
+   "to": [
+    "lit1",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "lit0",
+    "result"
+   ],
+   "to": [
+    "rings",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "lit1",
+    "result"
+   ],
+   "to": [
+    "rings",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "dist",
+    "distance"
+   ],
+   "to": [
+    "bgx",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "time",
+    "time"
+   ],
+   "to": [
+    "drift",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "bgx",
+    "result"
+   ],
+   "to": [
+    "bgx2",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "drift",
+    "result"
+   ],
+   "to": [
+    "bgx2",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "bgx2",
+    "result"
+   ],
+   "to": [
+    "bgcol",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "bgcol",
+    "color"
+   ],
+   "to": [
+    "bg",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "rings",
+    "result"
+   ],
+   "to": [
+    "sum",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "bg",
+    "result"
+   ],
+   "to": [
+    "sum",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "sum",
+    "result"
+   ],
+   "to": [
+    "out",
+    "color"
+   ]
+  }
+ ]
+}

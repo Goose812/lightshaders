@@ -1,0 +1,141 @@
+/* Lightshaders – design tokens (phase 12, "Ruler, squared": docs/product/ui-style.md).
+
+   Loaded first, before every other stylesheet. The only file with the interface's colour values: every other
+   stylesheet and script uses these names (scripts through theme.js, `theme.color('--line')`).
+
+   The mode is set on <html> by the inline script in index.html's <head> (before the first paint) and by theme.js
+   when Settings › Appearance changes: data-theme="light" or "dark". Without it (no JavaScript) the light values
+   apply.
+
+   Rules for the rest of the app (tests/test_style.py checks them):
+   - colours: only through these tokens; LED, swatch and preview colours (light, not chrome) stay literal and carry
+     a `colour-ok` comment;
+   - corners: 0, var(--r), var(--r-s) (var(--r-toggle) for the toggle's track), 50 % only for status dots;
+   - borders 1 px; the current or playing card shows a 2 px red edge (a 1 px border and a 1 px outline inside it);
+     no shadows except var(--menu-drop) on menus.
+   - red text means an error or a destructive action. "Live", "on" and "sending" are a red fill, a red dot or a red
+     icon, never red text alone. Every control's outline is --line-strong; --line is for dividers, cards and tables. */
+
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* ---- colours (ui-style.md, "Colours") */
+  --bg: #FFFFFF;                     /* page, cards, fields, menus */
+  --surface: #F6F6F7;                /* sidebar, bars, wells */
+  --surface-2: #EDEDEF;              /* hover rows, the chosen segment, chips, slider tracks */
+  --line: #E2E3E6;                   /* every border and divider (1 px) */
+  --text: #0B0B0C;                   /* text, icons */
+  --dim: #5A5D66;                    /* labels, secondary text, scale marks */
+  --accent: #E0182D;                 /* on, chosen, current, live; slider fill; focus; destructive text */
+  --on-accent: #FFFFFF;              /* text and marks on red */
+  --ring: rgb(224 24 45 / 0.22);     /* the focus ring, 3 px outside the accent border */
+
+  /* ---- colours added in phase 12 (not in the spec's table; see the phase 12 report) */
+  --line-strong: #85888F;            /* the outline of fields, checkboxes and an off toggle: 3:1 on --bg, --surface, --surface-2 */
+  --mark-off: #A9ABB2;               /* the two unlit bars of the product mark (brand/lightshaders-mark.svg) */
+  --scrim: rgb(11 11 12 / 0.32);     /* behind a modal dialog */
+  --menu-drop: 0 1px 2px rgb(11 11 12 / 0.08);   /* the only shadow: menus, light mode */
+
+  /* the LED preview's own stage: dark in both modes, because it shows light (like the homepage's preview) */
+  --stage: #0A0A0C;
+  --stage-text: #F3F3F4;
+  --stage-dim: #A0A2AA;
+  --stage-line: rgb(255 255 255 / 0.13);
+  --stage-grid: rgb(255 255 255 / 0.05);
+  --stage-beam: rgb(255 255 255 / 0.18);
+  --stage-tube: rgb(255 255 255 / 0.07);
+  --stage-cable: rgb(244 242 233 / 0.09);
+  --stage-accent: #FF4D57;           /* red drawn on the dark stage (labels, marks): the dark accent, in both modes */
+
+  /* the 16 colours a program in the Assistant's terminal can ask for (4.5:1 on --bg, but for black and white) */
+  --term-black: #0B0B0C;        --term-black-2: #5A5D66;
+  --term-red: #C3142A;          --term-red-2: #E0182D;
+  --term-green: #1B7A3D;        --term-green-2: #12803A;
+  --term-yellow: #8A6100;       --term-yellow-2: #956800;
+  --term-blue: #1F5FBF;         --term-blue-2: #2A6BD0;
+  --term-magenta: #8B3FA8;      --term-magenta-2: #9C4BBB;
+  --term-cyan: #0E7480;         --term-cyan-2: #0F7C89;
+  --term-white: #A9ABB2;        --term-white-2: #EDEDEF;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0B0B0C;
+  --surface: #161618;
+  --surface-2: #212124;
+  --line: #2C2D31;
+  --text: #F3F3F4;
+  --dim: #A0A2AA;
+  --accent: #FF4D57;
+  --on-accent: #0B0B0C;
+  --ring: rgb(255 77 87 / 0.30);
+
+  --line-strong: #6B6E76;
+  --mark-off: #4A4C53;
+  --stage-accent: #FF4D57;           /* (the same in both modes) */
+  --scrim: rgb(0 0 0 / 0.6);
+  --menu-drop: none;
+
+  --term-black: #212124;        --term-black-2: #7E818A;
+  --term-red: #FF6B73;          --term-red-2: #FF8A90;
+  --term-green: #57C17B;        --term-green-2: #7AD697;
+  --term-yellow: #DDB14A;       --term-yellow-2: #EBC670;
+  --term-blue: #7AA7F0;         --term-blue-2: #9CC0F7;
+  --term-magenta: #C98BE0;      --term-magenta-2: #DBA8EE;
+  --term-cyan: #56BDCB;         --term-cyan-2: #7DD3DF;
+  --term-white: #C9CAD0;        --term-white-2: #F3F3F4;
+}
+
+:root {
+  /* ---- type (ui-style.md, "Type"): self-hosted from web/vendor/fonts/ (fonts.css) */
+  --font-head: "Space Grotesk", system-ui, sans-serif;               /* headings and names, 500/600 */
+  --font-text: "Inter", system-ui, "Segoe UI", sans-serif;          /* text and controls, 400/500/600 */
+  --font-mono: "DM Mono", ui-monospace, Consolas, monospace;        /* values, units, addresses, scale marks */
+  --fs-12: 12px;            /* mono labels in capitals, scale marks, tags */
+  --fs-13: 13px;            /* small text, hints, small buttons */
+  --fs-14: 14px;            /* body text and controls */
+  --fs-15: 15px;            /* list names, card names */
+  --fs-18: 18px;            /* section heads */
+  --fs-22: 22px;            /* page titles */
+  --fs-28: 28px;            /* the Live headline */
+  --track-caps: 0.07em;     /* letter spacing of mono capitals (0.06-0.08 em) */
+
+  /* ---- geometry (ui-style.md, "Geometry") */
+  --r: 4px;                 /* cards, fields, buttons, menus, segmented controls, the sidebar's current item */
+  --r-s: 2px;               /* chips, menu rows, tooltips, checkboxes, slider thumbs and tags, thumbnails, toggle knobs */
+  --r-toggle: 3px;          /* the toggle's track (34 x 18) */
+  --border-current: 2px;    /* the current or playing card's red edge (1 px border + 1 px outline inside it) */
+
+  /* ---- spacing: a 4 px base */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --gutter: 20px;           /* the page's side margin on phones */
+
+  /* ---- control heights */
+  --control-h: 36px;        /* buttons, fields, selects, segmented controls on a desktop */
+  --control-h-s: 28px;      /* small buttons, chips */
+  --row-h: 30px;            /* menu rows */
+  --tap: 44px;              /* the minimum height of anything pressed: 44 px on touch screens, --control-h with a mouse */
+
+  /* ---- the page head (.view-head, shell.css): the same height and place on every view */
+  --head-h: 68px;           /* on a desktop: the head's height, its 1 px bottom line included */
+  --head-pt: 16px;          /* above its row of title and controls (36 px high); below it: the rest, 15 px */
+  --page-x: 40px;           /* main's side padding on a desktop; 32 px with the sidebar folded (shell.css) */
+
+  /* ---- motion */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur: 0.15s;
+  --pulse: 0;               /* the beat, 0..1, written by app.js while Music sync runs (the now-playing cover) */
+}
+
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  :root { --tap: var(--control-h); }
+}

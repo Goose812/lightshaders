@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b0c"><!-- colour-ok: the browser's bar before theme.js sets it to --surface (= manifest theme_color) -->
+  <meta name="color-scheme" content="light dark">
+  <!-- light or dark before the first paint (the choice in localStorage, else the system's): no flash of the wrong mode,
+       and the browser's bar in the sidebar's tone (--surface) from the start. theme.js keeps both up to date afterwards
+       (Settings › Appearance, a change in the system setting). -->
+  <script>(function () { var c = 'system'; try { c = localStorage.getItem('roomlights.theme') || 'system'; } catch (e) {}
+    try { var q = new URLSearchParams(location.search).get('theme'); if (q === 'light' || q === 'dark') c = q; } catch (e) {}   /* ?theme=: this page only (theme.js) */
+    var d = c === 'light' || c === 'dark' ? c : (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', d);
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = d === 'dark' ? '#161618' : '#F6F6F7'; })();</script><!-- colour-ok: --surface of tokens.css -->
+  <title>Lightshaders</title>
+  <!-- Claude and other AI tools: the API guide (rules, making effects, connecting sensors) is at /llms.txt -->
+  <link rel="help" type="text/plain" href="/llms.txt" title="API guide">
+  <link rel="icon" href="brand/lightshaders-mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <!-- installable as an app window of its own (appwindow.js; Docs: "Open it as an app") -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <!-- the fonts are served by this server (web/vendor/fonts, OFL): the app loads nothing from the internet -->
+  <link rel="preload" href="vendor/fonts/inter-400-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/fonts/space-grotesk-400-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="controls.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="view3d.css">
+  <link rel="stylesheet" href="graph.css">
+  <link rel="stylesheet" href="node-studio.css">
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="projects.css">
+  <link rel="stylesheet" href="mapping.css">
+  <link rel="stylesheet" href="offlimits.css">
+  <link rel="stylesheet" href="projection.css">
+  <link rel="stylesheet" href="inputs.css">
+  <link rel="stylesheet" href="timeline.css">
+  <link rel="stylesheet" href="outputs.css">
+  <link rel="stylesheet" href="docs.css">
+  <link rel="stylesheet" href="colorpicker.css">
+  <link rel="stylesheet" href="assistant.css">
+  <link rel="stylesheet" href="programmer.css">
+  <link rel="stylesheet" href="playback.css">
+</head>
+<body>
+  <!-- the icons (phase 12, ui-style.md "Icons"): a 24 px grid, 1.75 px strokes in currentColor, round ends and joins,
+       no fills; 41 symbols plus the product mark (i-mark, three bars with the middle one lit, as web/brand/lightshaders-mark.svg) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l1-4.5L16 4.5a2.12 2.12 0 0 1 3 3L8.5 18z"/><path d="M14 6.5l3.5 3.5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="1"/><path d="M15.5 8.5V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v9.5a1 1 0 0 0 1 1h3.5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 2.5h3.4l.5 2.6 1.6.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.6 2.6.5v3.4l-2.6.5-.7 1.6 1.5 2.2-2.4 2.4-2.2-1.5-1.6.7-.5 2.6h-3.4l-.5-2.6-1.6-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.6-2.6-.5v-3.4l2.6-.5.7-1.6-1.5-2.2 2.4-2.4 2.2 1.5 1.6-.7z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-live" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></symbol>
+    <symbol id="i-library" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol>
+    <symbol id="i-editor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5h6.5v5H3.5zM14 14h6.5v5H14zM10 7.5h1.5a2 2 0 0 1 2 2v5a2 2 0 0 0 .5 1"/></symbol>
+    <symbol id="i-setup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5zM9 4v13.5M15 6.5V20"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></symbol>
+    <symbol id="i-cursor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4l12.5 7.5-5.5 1.5 3 5.5-2.2 1.2-3-5.5-4 3.8z"/></symbol>
+    <symbol id="i-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M3.5 17.5h3v3h-3zM17.5 3.5h3v3h-3z"/></symbol>
+    <symbol id="i-path" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 17V9h8.5v7h6.5V7"/><circle cx="4.5" cy="19" r="2"/><circle cx="19.5" cy="5" r="2"/></symbol>
+    <symbol id="i-ring" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.5"/></symbol>
+    <symbol id="i-vertical" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3.5h16M12 9v6M10 5.5h4V9h-4zM10 15h4v3.5h-4z"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.6v.7M12 17h.01"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></symbol>
+    <symbol id="i-window" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H4v15h15v-6M14 4h6v6M20 4l-9 9"/></symbol>
+    <symbol id="i-rail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M9 4v16M15.5 9.5L13 12l2.5 2.5"/></symbol>
+    <symbol id="i-inputs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v16M12 4v16M18 4v16M4 15h4M10 9h4M16 13h4"/></symbol>
+    <symbol id="i-outputs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h6M10 12h10M16 8l4 4-4 4"/></symbol>
+    <symbol id="i-docs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8.5L19 7.5V21H6zM14 3v5h5M9 12h6M9 15.5h6M9 19h3.5"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></symbol>
+    <symbol id="i-timeline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M4 12h16M4 17h7M18 4v16"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="1"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14M18 5v14L8 12z"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8M6.5 6.5a8 8 0 1 0 11 0"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l8.5 4.5L12 13 3.5 8.5zM3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-assistant" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11h-9l-4 4v-4H4zM8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></symbol>
+    <symbol id="i-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path style="stroke: var(--mark-off)" d="M4 18L9 6M15 18L20 6"/><path d="M9.5 18L14.5 6"/></symbol>
+  </svg>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+  <p class="conn pop-conn" id="popConn" role="status" hidden></p>
+
+  <div class="shell">
+    <div class="sidebar">
+      <div class="brand">
+        <svg class="brand-mark" aria-hidden="true"><use href="#i-mark"/></svg>
+        <div class="brand-text">
+          <h1 data-i18n="appTitle">Lightshaders</h1>
+        </div>
+        <button type="button" class="icon-only rail-btn" id="railBtn" aria-pressed="false" aria-label="Fold the sidebar" title="Fold the sidebar"><svg class="ic" aria-hidden="true"><use href="#i-rail"/></svg></button>
+      </div>
+
+      <nav class="nav" data-i18n-attr="aria-label:nav_label" aria-label="Sections">
+        <a class="nav-link" href="#live" data-route="live"><svg class="ic" aria-hidden="true"><use href="#i-live"/></svg><span data-i18n="nav_live">Live</span></a>
+        <a class="nav-link nav-prog" href="#programmer" data-route="programmer"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg><span data-i18n="nav_programmer">Programmer</span></a>
+        <a class="nav-link" href="#library" data-route="library"><svg class="ic" aria-hidden="true"><use href="#i-library"/></svg><span data-i18n="nav_library">Library</span></a>
+        <a class="nav-link" href="#editor" data-route="editor"><svg class="ic" aria-hidden="true"><use href="#i-editor"/></svg><span data-i18n="nav_editor">Editor</span></a>
+        <a class="nav-link" href="#timeline" data-route="timeline"><svg class="ic" aria-hidden="true"><use href="#i-timeline"/></svg><span data-i18n="nav_timeline">Timeline</span></a>
+        <a class="nav-link" href="#setup" data-route="setup"><svg class="ic" aria-hidden="true"><use href="#i-setup"/></svg><span data-i18n="nav_setup">Setup</span></a>
+        <!-- phones: Programmer and the last three tabs open from More; on a desktop they are tabs like the rest (outputs.css) -->
+        <button type="button" class="nav-link nav-more" id="navMore" aria-expanded="false" aria-controls="navExtra"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg><span data-i18n="nav_more">More</span></button>
+        <div class="nav-extra" id="navExtra">
+          <!-- phones only: on a desktop it is the second tab (programmer.css) -->
+          <a class="nav-link nav-prog-more" href="#programmer" data-route="programmer"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg><span data-i18n="nav_programmer">Programmer</span></a>
+          <a class="nav-link" href="#inputs" data-route="inputs"><svg class="ic" aria-hidden="true"><use href="#i-inputs"/></svg><span data-i18n="nav_inputs">Inputs</span></a>
+          <a class="nav-link" href="#outputs" data-route="outputs"><svg class="ic" aria-hidden="true"><use href="#i-outputs"/></svg><span data-i18n="nav_outputs">Outputs</span></a>
+          <a class="nav-link" href="#docs" data-route="docs"><svg class="ic" aria-hidden="true"><use href="#i-docs"/></svg><span data-i18n="nav_docs">Docs</span></a>
+          <!-- opens the panel beside the page (assistant.js); hidden until the server says it has one -->
+          <button type="button" class="nav-link asst-btn" id="asstBtn" aria-expanded="false" aria-controls="assistant" hidden><svg class="ic" aria-hidden="true"><use href="#i-assistant"/></svg><span data-i18n="nav_assistant">Assistant</span></button>
+        </div>
+      </nav>
+
+      <div class="dock" role="group" aria-label="Brightness and power" data-i18n-attr="aria-label:dock_label">
+        <div class="dock-inner">
+        <div class="dock-bright">
+          <div class="dock-label">
+            <label for="brightness" data-i18n="brightness">Brightness</label>
+            <output id="brightnessOut" for="brightness">80 %</output>
+          </div>
+          <input type="range" id="brightness" min="0" max="100" step="1" value="80" data-unit="&#160;%">
+        </div>
+        <button type="button" class="btn btn-toggle btn-calm" id="calmBtn" aria-pressed="true" title="No strobes or flashes" data-i18n-attr="title:calm_hint"><svg class="ic calm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg> <span class="calm-text" data-i18n="calm">Calm</span></button>
+        <button type="button" class="btn btn-power" id="offBtn"><svg class="ic" aria-hidden="true"><use href="#i-power"/></svg> <span id="offBtnText">Turn off</span></button>
+        </div>
+      </div>
+
+      <div class="side-foot">
+        <p class="conn" id="conn" data-state="connecting">
+          <span class="conn-dot" aria-hidden="true"></span><span id="connText">Connecting…</span>
+        </p>
+        <button type="button" class="btn btn-ghost btn-small" id="langBtn"><span id="langBtnText" lang="sv">Svenska</span></button>
+        <button type="button" class="icon-only" id="popBtn" data-i18n-attr="aria-label:own_window;title:own_window" aria-label="Open this page in a window of its own" title="Open this page in a window of its own"><svg class="ic" aria-hidden="true"><use href="#i-window"/></svg></button>
+        <button type="button" class="icon-only" id="settingsBtn" aria-haspopup="dialog" data-i18n-attr="aria-label:settings;title:settings" aria-label="Settings" title="Settings"><svg class="ic"><use href="#i-gear"/></svg></button>
+      </div>
+    </div>
+
+    <main id="main" tabindex="-1">
+      <!-- ============ Live -->
+      <section class="view view-live" id="view-live" data-view="live" aria-labelledby="liveHeading">
+        <h2 class="sr-only" id="liveHeading" tabindex="-1" data-i18n="nav_live">Live</h2>
+        <!-- cue lists (playback.js): only while the project on the lights has any -->
+        <section class="pb-box" id="playbackBox" hidden aria-labelledby="pbHeading"></section>
+        <div class="live-grid">
+          <section class="preview live-stage" aria-labelledby="previewHeading">
+            <h3 class="sr-only" id="previewHeading" data-i18n="preview_heading">Live preview</h3>
+            <p class="now-line" id="nowLine"></p>
+            <div class="preview-frame" data-hint="Drag to look around" data-i18n-attr="data-hint:preview_hint">
+              <canvas id="preview" role="img" data-i18n-attr="aria-label:preview_label" aria-label="Live preview of the strips"></canvas>
+            </div>
+            <p class="last-change">
+              <span id="lastChange"></span>
+              <button type="button" class="link-btn" id="nameNudge" data-i18n="add_name" hidden>Add your name</button>
+            </p>
+            <p class="banner banner-offline" id="offlineNote" hidden>
+              <span class="bang" aria-hidden="true">!</span>
+              <span id="offlineText"></span>
+              <button type="button" class="link-btn" id="offlineShow" data-i18n="offline_show">Show lights</button>
+            </p>
+            <p class="banner" id="madeNote" hidden><span id="madeNoteText"></span> <button type="button" class="link-btn" id="madeNoteGo" data-i18n="made_up_go">See Setup</button></p>
+            <p class="banner" id="wledNote" hidden data-i18n="wled_active">WLED is in control. Pick anything below to take over again.</p>
+            <p class="banner" id="supplyNote" hidden></p>
+            <p class="banner" id="showNote" hidden><span id="showNoteText"></span> <button type="button" class="link-btn" id="showNoteOpen"></button></p>
+            <p class="banner" id="recNote" hidden><span id="recNoteText"></span> <button type="button" class="link-btn" id="recNoteOpen"></button></p>
+            <p class="banner" id="progNote" hidden><span id="progNoteText"></span> <button type="button" class="link-btn" id="progNoteOff"></button></p>
+            <p class="banner" id="lookNote" hidden><span id="lookNoteText"></span> <button type="button" class="link-btn" id="lookNoteStop"></button></p>
+            <p class="banner" id="limitsNote" hidden><span id="limitsNoteText"></span> <button type="button" class="link-btn" id="limitsNoteOpen" data-help="offlimits.open"></button></p>
+            <p class="banner banner-night" id="calmNote" hidden>
+              <svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg>
+              <span id="calmNoteText"></span>
+              <button type="button" class="link-btn" id="calmNoteOpen"></button>
+            </p>
+            <p class="banner banner-night" id="nightNote" hidden>
+              <svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg>
+              <span id="nightText"></span>
+              <button type="button" class="link-btn" id="nightLight"></button>
+              <button type="button" class="link-btn" id="nightOff" hidden></button>
+            </p>
+          </section>
+          <div class="live-side">
+          <section class="music" id="musicBox" aria-labelledby="musicLabel">
+            <button type="button" class="music-toggle" id="musicToggle" aria-pressed="false" aria-describedby="musicHint">
+              <span class="music-text">
+                <span class="music-label" id="musicLabel" data-i18n="music_sync">Music sync</span>
+                <span class="music-hint" id="musicHint" data-i18n="music_hint">Lights follow what's playing in the room</span>
+              </span>
+              <span class="switch" aria-hidden="true"><span class="switch-knob"></span></span>
+              <span class="switch-state" id="musicState">Off</span>
+            </button>
+
+            <article class="now-playing" id="musicCard" hidden aria-labelledby="songTitle">
+              <div class="cover-wrap">
+                <img id="cover" class="cover" alt="" width="120" height="120" hidden>
+                <div class="cover-fallback" id="coverFallback" aria-hidden="true"><svg class="cover-mark"><use href="#i-mark"/></svg></div>
+              </div>
+              <div class="np-body">
+                <p class="eyebrow" data-i18n="now_playing">Now playing</p>
+                <h3 class="np-title" id="songTitle"></h3>
+                <p class="np-sub" id="songSub"></p>
+                <div id="songSwatches"></div>
+                <dl class="facts" id="songFacts"></dl>
+                <div class="meter" aria-hidden="true" hidden><span class="meter-label" data-i18n="mic_level">Mic level</span><span class="meter-bar"><span id="meterFill"></span></span></div>
+              </div>
+            </article>
+
+            <div class="own-colours" role="group" aria-labelledby="ownLabel">
+              <button type="button" class="toggle-row" id="ownToggle" aria-pressed="false" aria-describedby="ownHint">
+                <span class="toggle-text">
+                  <span id="ownLabel" data-i18n="own_colours">My own colours</span>
+                  <span class="hint" id="ownHint" data-i18n="own_hint">Music sync picks the scene for each song, but only shows your colours</span>
+                </span>
+                <span class="switch" aria-hidden="true"><span class="switch-knob"></span></span>
+                <span class="switch-state" id="ownState">Off</span>
+              </button>
+              <div class="own-body" id="ownBody" hidden>
+                <div class="color-list" id="ownList"></div>
+                <div class="chips chips-small" id="ownChips" role="group" data-i18n-attr="aria-label:quick_palettes" aria-label="Quick palettes"></div>
+              </div>
+            </div>
+          </section>
+          <!-- Live's tap tempo (tap.js) -->
+          <section class="layers-box tap-box" id="tapBox" hidden aria-labelledby="tapHeading"></section>
+          <!-- Live's layers (layers.js): only while the project on the lights has groups -->
+          <section class="layers-box" id="layersBox" hidden aria-labelledby="layersHeading"></section>
+          <!-- Live's Projection panel (projection-editor.js, ProjectionLive): only while the open project has a projection setup -->
+          <section class="pj-live-box" id="pjLiveBox" hidden></section>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ Library -->
+      <section class="view view-library" id="view-library" data-view="library" aria-labelledby="libHeading" hidden>
+        <header class="view-head">
+          <h2 class="view-title" id="libHeading" data-i18n="nav_library">Library</h2>
+          <div class="seg view-switch" id="libViews" role="group" data-i18n-attr="aria-label:lib_views" aria-label="Library views">
+            <a class="seg-link" href="#library" data-sub="all" data-i18n="view_all">All effects</a>
+            <a class="seg-link" href="#library/pool" data-sub="pool" data-i18n="view_pool">Music pool</a>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn" id="studioBtn" data-i18n-attr="title:new_studio_hint"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> <span data-i18n="new_studio">New in the node studio</span></button>
+            <button type="button" class="btn btn-ghost" id="quickNewBtn" data-i18n-attr="title:new_quick_hint"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> <span data-i18n="new_quick">New quick effect</span></button>
+            <button type="button" class="btn btn-ghost" id="importFxBtn"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg> <span data-i18n="import_fx">Import an effect…</span></button>
+          </div>
+        </header>
+        <div class="panel" id="panel-library">
+          <p class="panel-intro" data-i18n="library_intro">Everything the lights can show. Music sync picks from the pool, by genre.</p>
+          <div class="filters" id="libFilters" role="group" data-i18n-attr="aria-label:filter" aria-label="Filter"></div>
+          <ul class="fx-list" id="fxList"></ul>
+          <p class="empty" id="fxEmpty" hidden data-i18n="fx_empty">Nothing here yet.</p>
+        </div>
+        <div class="panel pool-view" id="panel-pool" hidden>
+          <p class="panel-intro" id="poolIntro" data-i18n="pool_intro">For each song, Music sync picks one of the effects here that suit its genre. Effects without genres are only used when none of the others suits the song. Calm mode only uses the calm ones.</p>
+          <p class="pool-summary" id="poolSummary" aria-live="polite"></p>
+          <h3 class="sub-title pool-head" id="poolInHeading"><span data-i18n="pool_in">In the pool</span> <span class="pool-count" id="poolInCount"></span></h3>
+          <ul class="fx-list pool-list" id="poolIn" aria-labelledby="poolInHeading"></ul>
+          <p class="empty" id="poolInEmpty" hidden data-i18n="pool_in_empty">Nothing in the pool yet: switch an effect on below.</p>
+          <h3 class="sub-title pool-head" id="poolOutHeading"><span data-i18n="pool_out">Not in the pool</span> <span class="pool-count" id="poolOutCount"></span></h3>
+          <ul class="fx-list pool-list pool-out" id="poolOut" aria-labelledby="poolOutHeading"></ul>
+          <p class="empty" id="poolOutEmpty" hidden data-i18n="pool_out_empty">Every music effect is in the pool.</p>
+        </div>
+      </section>
+
+      <!-- ============ Editor -->
+      <section class="view view-editor" id="view-editor" data-view="editor" aria-labelledby="edHeading" hidden>
+        <header class="view-head view-head-tight">
+          <h2 class="view-title" id="edHeading" data-i18n="nav_editor">Editor</h2>
+          <div class="seg view-switch" role="group" data-i18n-attr="aria-label:ed_views" aria-label="Editors">
+            <a class="seg-link" href="#editor" data-sub="studio" data-i18n="ed_studio">Node studio</a>
+            <a class="seg-link" href="#editor/quick" data-sub="quick" data-i18n="ed_quick">Quick effect</a>
+          </div>
+          <p class="editor-sub" id="editorSub" aria-live="polite"></p>
+        </header>
+        <div class="editor-studio" id="editorStudio">
+          <div class="editor-empty" id="editorEmpty" hidden>
+            <p class="editor-closed-note" id="editorClosedNote" role="status" hidden></p>
+            <p data-i18n="editor_empty">No effect open in the node studio.</p>
+            <button type="button" class="btn btn-primary" id="editorNewBtn" data-i18n="editor_new">Start a new one</button>
+            <a class="link-btn" href="#library" data-i18n="editor_from_lib">or open one from the Library</a>
+          </div>
+        </div>
+        <div class="panel editor-quick" id="panel-maker" hidden>
+          <p class="live-notice" id="makerIntro" data-i18n="maker_intro">Live: every change here shows on the lights right away. Save to keep it in the library.</p>
+          <p class="maker-editing" id="makerEditing" hidden></p>
+          <label class="field field-big">
+            <span data-i18n="fx_name">Name</span>
+            <input type="text" id="fxName" maxlength="40" autocomplete="off" data-i18n-attr="placeholder:fx_name_ph" placeholder="e.g. Friday tide">
+          </label>
+
+          <div class="quick-cols">
+          <div class="quick-left">
+          <h3 class="sub-title group" id="sceneHeading" data-i18n="base_animation">Base animation</h3>
+          <ul class="card-grid scene-grid" id="sceneGrid" aria-labelledby="sceneHeading"></ul>
+          </div>
+          <div class="quick-right">
+
+          <fieldset class="group">
+            <legend class="sub-title" data-i18n="colours">Colours</legend>
+            <div class="seg" id="sourcePicker" role="radiogroup" data-i18n-attr="aria-label:colour_source" aria-label="Where the colours come from"></div>
+            <div id="fixedColours">
+              <div class="color-list" id="colorList"></div>
+              <h4 class="mini-title" id="paletteHeading" data-i18n="quick_palettes">Quick palettes</h4>
+              <div class="chips" id="paletteChips" role="group" aria-labelledby="paletteHeading"></div>
+            </div>
+            <p class="hint" id="sourceHint"></p>
+          </fieldset>
+
+          <div class="group sliders">
+            <div class="slider-row">
+              <label for="speed" data-i18n="speed">Speed</label>
+              <output id="speedOut" for="speed">50</output>
+              <input type="range" id="speed" min="0" max="100" step="1" value="50">
+            </div>
+            <div class="slider-row">
+              <label for="energy" data-i18n="energy">Energy</label>
+              <output id="energyOut" for="energy">50</output>
+              <input type="range" id="energy" min="0" max="100" step="1" value="50">
+            </div>
+          </div>
+
+          <div class="group">
+            <button type="button" class="toggle-row" id="audioToggle" aria-pressed="false" aria-describedby="audioHint">
+              <span class="toggle-text">
+                <span data-i18n="audio">React to sound</span>
+                <span class="hint" id="audioHint" data-i18n="audio_hint">Listens through the cube's microphone</span>
+              </span>
+              <span class="switch" aria-hidden="true"><span class="switch-knob"></span></span>
+              <span class="switch-state" id="audioState">Off</span>
+            </button>
+          </div>
+
+          <div class="group" id="makerPool">
+            <h3 class="sub-title" data-i18n="music_pool">Music pool</h3>
+            <button type="button" class="toggle-row" id="fxPoolToggle" aria-pressed="true">
+              <span class="toggle-text">
+                <span data-i18n="in_pool">Music sync can pick it</span>
+                <span class="hint" data-i18n="in_pool_hint">For songs in the genres below. Without genres it is only used for songs that no other effect in the pool suits</span>
+              </span>
+              <span class="switch" aria-hidden="true"><span class="switch-knob"></span></span>
+              <span class="switch-state" id="fxPoolState">On</span>
+            </button>
+            <label class="field">
+              <span data-i18n="genres">Genres it suits</span>
+              <input type="text" id="fxGenres" maxlength="200" autocomplete="off" data-i18n-attr="placeholder:genres_ph" placeholder="e.g. jazz, soul, house">
+            </label>
+            <div class="chips chips-small" id="genreChips"></div>
+          </div>
+
+          <div class="group maker-actions">
+            <button type="button" class="btn btn-primary" id="fxSave" data-i18n="save_fx">Save to library</button>
+            <button type="button" class="btn btn-ghost" id="fxNew" data-i18n="start_over">Start over</button>
+          </div>
+          </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ Timeline (web/timeline.js builds it): the open project's shows, the transport, GO; a remote on phones -->
+      <section class="view view-programmer" id="view-programmer" data-view="programmer" aria-labelledby="pgHeading" hidden></section>
+
+      <section class="view view-timeline" id="view-timeline" data-view="timeline" aria-labelledby="tlHeading" hidden></section>
+
+      <!-- ============ Setup (web/projects.js builds it): the open project; Devices / Mapping (mapping.js) / Groups (groups.js) / Off limits (offlimits.js) -->
+      <section class="view view-setup" id="view-setup" data-view="setup" aria-labelledby="setupHeading" hidden></section>
+
+      <!-- ============ Inputs (web/inputs.js builds it): controls + the on-screen controller / MIDI devices / People / Music -->
+      <section class="view view-inputs" id="view-inputs" data-view="inputs" aria-labelledby="inpHeading" hidden></section>
+
+      <!-- ============ Outputs (web/outputs.js builds it): pixels / OSC / MIDI / power / budget -->
+      <section class="view view-outputs" id="view-outputs" data-view="outputs" aria-labelledby="outHeading" hidden></section>
+
+      <!-- ============ Docs (docs.js) -->
+      <section class="view view-docs" id="view-docs" data-view="docs" aria-labelledby="docsHeading" hidden>
+        <div class="view-head">
+          <h2 class="view-title" id="docsHeading" data-i18n="nav_docs">Docs</h2>
+          <div class="head-actions"><button type="button" class="btn btn-ghost" id="docsPrint">Print this page</button></div>
+        </div>
+        <div class="docs"><div id="docsRoot"></div></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="sheet" id="settingsDialog" aria-labelledby="settingsTitle">
+        <div class="sheet-head">
+          <h2 id="settingsTitle" data-i18n="settings">Settings</h2>
+          <button type="button" class="icon-only" id="settingsClose" data-i18n-attr="aria-label:close" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="more-body">
+          <div class="group">
+            <label class="field" for="myName">
+              <span data-i18n="your_name">Your name</span>
+              <input type="text" id="myName" maxlength="40" autocomplete="nickname" aria-describedby="myNameHint">
+            </label>
+            <p class="hint" id="myNameHint" data-i18n="your_name_hint">Optional. Shown to the others when you change the lights.</p>
+          </div>
+
+          <!-- light or dark, per browser (theme.js; never sent to the server) -->
+          <section class="group appearance" aria-labelledby="themeHeading">
+            <h3 class="sub-title" id="themeHeading" data-i18n="appearance">Appearance</h3>
+            <div class="seg" id="themePicker" role="radiogroup" aria-labelledby="themeHeading" aria-describedby="themeHint">
+              <button type="button" role="radio" aria-checked="false" data-choice="system" data-i18n="theme_system">System</button>
+              <button type="button" role="radio" aria-checked="false" data-choice="light" data-i18n="theme_light">Light</button>
+              <button type="button" role="radio" aria-checked="false" data-choice="dark" data-i18n="theme_dark">Dark</button>
+            </div>
+            <p class="hint" id="themeHint" data-i18n="theme_hint">System follows the setting of this device. The choice is kept in this browser only.</p>
+            <button type="button" class="toggle-row" id="tipsToggle" aria-pressed="true">
+              <span class="toggle-text">
+                <span data-i18n="tips">Hover help</span>
+                <span class="hint" data-i18n="tips_hint">Rest the pointer on something to see what it does. Kept in this browser only</span>
+              </span>
+              <span class="switch" aria-hidden="true"><span class="switch-knob"></span></span>
+              <span class="switch-state" id="tipsState">On</span>
+            </button>
+          </section>
+
+          <div class="group">
+            <button type="button" class="btn btn-wide" id="wledBtn" aria-describedby="wledHint">
+              <span data-i18n="wled_title">Give back to WLED</span>
+            </button>
+            <p class="hint" id="wledHint" data-i18n="wled_hint">Let WLED's own effects and presets take over.</p>
+          </div>
+
+          <!-- what others on the network open (state.install.address); not in the office, whose people have it already -->
+          <section class="group" id="otherGroup" aria-labelledby="otherHeading" hidden>
+            <h3 class="sub-title" id="otherHeading" data-i18n="other_heading">On a phone or another computer</h3>
+            <p class="other-address"><code id="otherAddress" tabindex="0"></code> <button type="button" class="btn btn-small" id="otherCopy" data-i18n="copy_address">Copy</button> <span class="hint" id="otherSay" role="status"></span></p>
+            <p class="hint" data-i18n="other_hint"></p>
+          </section>
+
+          <section class="group lights" id="lightsGroup" aria-labelledby="lightsHeading" tabindex="-1">
+            <h3 class="sub-title" id="lightsHeading" data-i18n="lights_heading">Lights / controllers</h3>
+            <p class="hint" id="remoteNote" hidden data-i18n="remote_note">You're not on the same network as Lightshaders, so controllers and settings can't be changed from here.</p>
+            <h4 class="mini-title" id="yourLightsHeading" data-i18n="your_lights">Your lights</h4>
+            <ul class="devices" id="deviceList" aria-labelledby="yourLightsHeading"></ul>
+            <p class="hint" id="lightsDmx" hidden><span id="lightsDmxText"></span> <button type="button" class="link-btn" id="lightsDmxGo" data-i18n="dmx_open">Open Patch</button></p>
+            <p class="hint" id="lightsWhere" hidden><span data-i18n="lights_where">Lights are added, changed and removed in Setup > Devices.</span> <button type="button" class="link-btn" id="lightsGo" data-i18n="lights_go">Open Setup > Devices</button></p>
+            <h4 class="mini-title" id="foundHeading" data-i18n="found_lights">Found on the network</h4>
+            <ul class="devices" id="foundList" aria-labelledby="foundHeading"></ul>
+            <div class="scan-row" id="scanRow">
+              <button type="button" class="btn" id="scanBtn" aria-describedby="scanStatus">
+                <span class="scan-icon" aria-hidden="true">↻</span> <span id="scanBtnText">Scan again</span>
+              </button>
+              <p class="hint scan-status" id="scanStatus" aria-live="polite"></p>
+            </div>
+          </section>
+
+          <form class="group night" id="nightForm" novalidate>
+            <h3 class="sub-title" id="nightTitle" data-i18n="night">Night</h3>
+            <button type="button" class="toggle-row" id="nightToggle" aria-pressed="true">
+              <span class="toggle-text">
+                <span data-i18n="night_on">Dark at night</span>
+                <span class="hint" data-i18n="night_hint">The lights fade to dark and the cube turns off, then everything comes back in the morning.</span>
+              </span>
+              <span class="switch" aria-hidden="true"><span class="switch-knob"></span></span>
+              <span class="switch-state" id="nightState">On</span>
+            </button>
+            <div class="field-row">
+              <label class="field">
+                <span data-i18n="night_from">From</span>
+                <input type="time" id="nightStart" value="22:00" step="300">
+              </label>
+              <label class="field">
+                <span data-i18n="night_to">Until</span>
+                <input type="time" id="nightEnd" value="08:00" step="300">
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary" data-i18n="save_night">Save night times</button>
+          </form>
+
+          <!-- Calm of the project on the lights (phase 10; web/app.js renderCalmForm) -->
+          <form class="group calm-set" id="calmForm" novalidate>
+            <h3 class="sub-title" id="calmFormTitle" data-i18n="calm">Calm</h3>
+            <button type="button" class="toggle-row" id="calmToggle" aria-pressed="true">
+              <span class="toggle-text">
+                <span data-i18n="calm_set_label">No strobes or flashes</span>
+                <span class="hint" data-i18n="calm_set_hint"></span>
+              </span>
+              <span class="switch" aria-hidden="true"><span class="switch-knob"></span></span>
+              <span class="switch-state" id="calmSetState">On</span>
+            </button>
+            <p class="hint calm-now" id="calmNow" aria-live="polite"></p>
+            <p class="hint" data-i18n="calm_times_hint"></p>
+            <ul class="calm-times" id="calmTimes"></ul>
+            <div class="calm-actions">
+              <button type="button" class="btn btn-small" id="calmAdd"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> <span data-i18n="calm_add">Add a time window</span></button>
+              <button type="submit" class="btn btn-primary" id="calmSave" data-i18n="calm_save">Save Calm</button>
+            </div>
+            <p class="form-error" id="calmError" role="alert" hidden></p>
+          </form>
+
+          <!-- the strobe limit and the delays of the same project (web/venue.js) -->
+          <div id="venueSettings"></div>
+
+          <form class="group settings" id="settingsForm" novalidate>
+            <h3 class="sub-title" data-i18n="place_settings">Place and electricity</h3>
+            <div class="chips" role="group" data-i18n-attr="aria-label:quick_place" aria-label="Quick pick a city" id="cityChips"></div>
+            <label class="field">
+              <span data-i18n="loc_name">Place name</span>
+              <input type="text" id="locName" maxlength="60" autocomplete="off">
+            </label>
+            <div class="field-row">
+              <label class="field">
+                <span data-i18n="lat">Latitude</span>
+                <input type="number" id="lat" step="any" min="-90" max="90" inputmode="decimal">
+              </label>
+              <label class="field">
+                <span data-i18n="lon">Longitude</span>
+                <input type="number" id="lon" step="any" min="-180" max="180" inputmode="decimal">
+              </label>
+            </div>
+            <label class="field">
+              <span data-i18n="price_area">Electricity price area</span>
+              <select id="priceArea">
+                <option value="SE1">SE1</option>
+                <option value="SE2">SE2</option>
+                <option value="SE3">SE3</option>
+                <option value="SE4">SE4</option>
+              </select>
+            </label>
+            <p class="form-error" id="settingsError" role="alert" hidden></p>
+            <button type="submit" class="btn btn-primary" data-i18n="save_settings">Save settings</button>
+          </form>
+
+          <section class="group about" aria-labelledby="aboutHeading">
+            <h3 class="sub-title" id="aboutHeading" data-i18n="about">About</h3>
+            <p class="about-name"><svg class="brand-mark" aria-hidden="true"><use href="#i-mark"/></svg><span data-i18n="appTitle">Lightshaders</span></p>
+            <p class="hint about-by" id="aboutVersion" hidden></p>
+            <p class="hint about-by" data-i18n="about_licence">© 2026 Goose812. Free software: use, change and share it under the GNU GPL, version 3 or later. It comes without any warranty.</p>
+            <p class="hint about-by"><a href="https://github.com/Goose812/lightshaders" target="_blank" rel="noopener" data-i18n="about_source">Source code and licence</a></p>
+          </section>
+
+        </div>
+      </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <div class="sr-only" id="announcer" aria-live="polite"></div>
+
+  <noscript><p class="noscript">Lightshaders needs JavaScript. / Lightshaders behöver JavaScript.</p></noscript>
+  <script src="theme.js" defer></script>
+  <script src="slider.js" defer></script>
+  <script src="install.js" defer></script>
+  <script src="tips-text.js" defer></script>
+  <script src="tips.js" defer></script>
+  <script src="fixture3d.js" defer></script>
+  <script src="stage3d.js" defer></script>
+  <script src="view3d.js" defer></script>
+  <script src="hlsl.js" defer></script>
+  <script src="graph.js" defer></script>
+  <script src="node-studio.js" defer></script>
+  <script src="shapes.js" defer></script>
+  <script src="mapping.js" defer></script>
+  <script src="groups.js" defer></script>
+  <script src="offlimits.js" defer></script>
+  <script src="projection.js" defer></script>
+  <script src="projection-editor.js" defer></script>
+  <script src="saves.js" defer></script>
+  <script src="hands.js" defer></script>
+  <script src="inputs.js" defer></script>
+  <script src="outputs.js" defer></script>
+  <script src="docs.js" defer></script>
+  <script src="timeline.js" defer></script>
+  <script src="ledshader.js" defer></script>
+  <script src="projects.js" defer></script>
+  <script src="colorpicker.js" defer></script>
+  <script src="appwindow.js" defer></script>
+  <script src="layers.js" defer></script>
+  <script src="venue.js" defer></script>
+  <script src="tap.js" defer></script>
+  <script src="film.js" defer></script>
+  <script src="recording.js" defer></script>
+  <script src="assistant.js" defer></script>
+  <script src="playback.js" defer></script>
+  <script src="programmer.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

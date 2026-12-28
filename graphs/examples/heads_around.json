@@ -1,0 +1,218 @@
+{
+ "version": 1,
+ "name": "Heads Around the Room",
+ "description": "Moving heads turn together and sweep their light slowly round the floor, in the album's colours. First turn on \"Effects may aim this head\" for them in Outputs > Patch (Aim, Room Bounds, Wave).",
+ "nodes": [
+  {
+   "id": "wx",
+   "type": "wave",
+   "x": 40,
+   "y": 40,
+   "params": {
+    "frequency": 0.05
+   }
+  },
+  {
+   "id": "wy",
+   "type": "wave",
+   "x": 40,
+   "y": 240,
+   "params": {
+    "frequency": 0.05,
+    "phase": 0.25
+   }
+  },
+  {
+   "id": "where",
+   "type": "make_vector",
+   "x": 290,
+   "y": 40,
+   "params": {
+    "z": 0.0
+   }
+  },
+  {
+   "id": "rb",
+   "type": "room_bounds",
+   "x": 290,
+   "y": 240,
+   "params": {}
+  },
+  {
+   "id": "at",
+   "type": "lerp",
+   "x": 540,
+   "y": 40,
+   "params": {}
+  },
+  {
+   "id": "down",
+   "type": "vector",
+   "x": 540,
+   "y": 240,
+   "params": {
+    "value": [
+     0,
+     0,
+     2.5
+    ]
+   }
+  },
+  {
+   "id": "spot",
+   "type": "add",
+   "x": 790,
+   "y": 40,
+   "params": {}
+  },
+  {
+   "id": "aim",
+   "type": "aim",
+   "x": 1040,
+   "y": 40,
+   "params": {}
+  },
+  {
+   "id": "t",
+   "type": "time",
+   "x": 290,
+   "y": 440,
+   "params": {}
+  },
+  {
+   "id": "slow",
+   "type": "multiply",
+   "x": 540,
+   "y": 440,
+   "params": {
+    "b": 0.02
+   }
+  },
+  {
+   "id": "col",
+   "type": "palette",
+   "x": 790,
+   "y": 440,
+   "params": {}
+  },
+  {
+   "id": "out",
+   "type": "output",
+   "x": 1040,
+   "y": 440,
+   "params": {}
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "wx",
+    "result"
+   ],
+   "to": [
+    "where",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "wy",
+    "result"
+   ],
+   "to": [
+    "where",
+    "y"
+   ]
+  },
+  {
+   "from": [
+    "where",
+    "vector"
+   ],
+   "to": [
+    "at",
+    "alpha"
+   ]
+  },
+  {
+   "from": [
+    "rb",
+    "min"
+   ],
+   "to": [
+    "at",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "rb",
+    "max"
+   ],
+   "to": [
+    "at",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "at",
+    "result"
+   ],
+   "to": [
+    "spot",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "down",
+    "value"
+   ],
+   "to": [
+    "spot",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "spot",
+    "result"
+   ],
+   "to": [
+    "aim",
+    "point"
+   ]
+  },
+  {
+   "from": [
+    "t",
+    "time"
+   ],
+   "to": [
+    "slow",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "slow",
+    "result"
+   ],
+   "to": [
+    "col",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "col",
+    "color"
+   ],
+   "to": [
+    "out",
+    "color"
+   ]
+  }
+ ]
+}

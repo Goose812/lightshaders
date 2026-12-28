@@ -1,0 +1,494 @@
+[
+ {
+  "mac": "v-demo-dj-wall",
+  "name": "DJ wall",
+  "strips": [
+   102,
+   102,
+   102,
+   102,
+   102,
+   102,
+   102,
+   102
+  ],
+  "virtual": true
+ },
+ {
+  "mac": "v-demo-ceiling-tubes",
+  "name": "Ceiling tubes",
+  "strips": [
+   96,
+   96,
+   96,
+   96,
+   96,
+   96,
+   96,
+   96
+  ],
+  "virtual": true
+ },
+ {
+  "mac": "v-demo-booth",
+  "name": "Booth",
+  "strips": [
+   132,
+   132,
+   132,
+   132
+  ],
+  "virtual": true
+ },
+ {
+  "mac": "n-demobar0",
+  "name": "Bar node",
+  "strips": [
+   120
+  ],
+  "protocol": "artnet",
+  "ip": "127.0.0.1",
+  "universe": 0,
+  "channel": 1,
+  "pixel": "GRB",
+  "footprint": 3,
+  "priority": 100
+ },
+ {
+  "mac": "n-demospot1",
+  "name": "Spot 1",
+  "strips": [
+   1
+  ],
+  "universe": "u-demo1",
+  "channel": 1,
+  "fixture": {
+   "profile": "c-club-spot",
+   "cells": 1,
+   "effects": true
+  }
+ },
+ {
+  "mac": "n-demospot2",
+  "name": "Spot 2",
+  "strips": [
+   1
+  ],
+  "universe": "u-demo1",
+  "channel": 14,
+  "fixture": {
+   "profile": "c-club-spot",
+   "cells": 1,
+   "effects": true
+  }
+ },
+ {
+  "mac": "n-demospot3",
+  "name": "Spot 3",
+  "strips": [
+   1
+  ],
+  "universe": "u-demo1",
+  "channel": 27,
+  "fixture": {
+   "profile": "c-club-spot",
+   "cells": 1,
+   "effects": true
+  }
+ },
+ {
+  "mac": "n-demospot4",
+  "name": "Spot 4",
+  "strips": [
+   1
+  ],
+  "universe": "u-demo1",
+  "channel": 40,
+  "fixture": {
+   "profile": "c-club-spot",
+   "cells": 1,
+   "effects": true
+  }
+ },
+ {
+  "mac": "n-demowash1",
+  "name": "Wash 1",
+  "strips": [
+   1
+  ],
+  "universe": "u-demo1",
+  "channel": 53,
+  "fixture": {
+   "profile": "c-club-wash",
+   "cells": 1,
+   "effects": true
+  }
+ },
+ {
+  "mac": "n-demowash2",
+  "name": "Wash 2",
+  "strips": [
+   1
+  ],
+  "universe": "u-demo1",
+  "channel": 66,
+  "fixture": {
+   "profile": "c-club-wash",
+   "cells": 1,
+   "effects": true
+  }
+ },
+ {
+  "mac": "n-demowash3",
+  "name": "Wash 3",
+  "strips": [
+   1
+  ],
+  "universe": "u-demo1",
+  "channel": 79,
+  "fixture": {
+   "profile": "c-club-wash",
+   "cells": 1,
+   "effects": true
+  }
+ },
+ {
+  "mac": "n-demowash4",
+  "name": "Wash 4",
+  "strips": [
+   1
+  ],
+  "universe": "u-demo1",
+  "channel": 92,
+  "fixture": {
+   "profile": "c-club-wash",
+   "cells": 1,
+   "effects": true
+  }
+ },
+ {
+  "mac": "n-demobeam1",
+  "name": "Beam 1",
+  "strips": [
+   1
+  ],
+  "universe": "u-demo1",
+  "channel": 105,
+  "fixture": {
+   "profile": "c-club-beam",
+   "cells": 1,
+   "effects": true
+  }
+ },
+ {
+  "mac": "n-demobeam2",
+  "name": "Beam 2",
+  "strips": [
+   1
+  ],
+  "universe": "u-demo1",
+  "channel": 117,
+  "fixture": {
+   "profile": "c-club-beam",
+   "cells": 1,
+   "effects": true
+  }
+ },
+ {
+  "mac": "n-demopar1",
+  "name": "Par 1",
+  "strips": [
+   1
+  ],
+  "universe": "u-demo2",
+  "channel": 1,
+  "fixture": {
+   "profile": "par8",
+   "channels": [
+    "dimmer",
+    "red",
+    "green",
+    "blue",
+    "white",
+    {
+     "fixed": 0,
+     "name": "Strobe"
+    },
+    {
+     "fixed": 0,
+     "name": "Mode"
+    },
+    {
+     "fixed": 0,
+     "name": "Speed"
+    }
+   ],
+   "cells": 1
+  }
+ },
+ {
+  "mac": "n-demopar2",
+  "name": "Par 2",
+  "strips": [
+   1
+  ],
+  "universe": "u-demo2",
+  "channel": 9,
+  "fixture": {
+   "profile": "par8",
+   "channels": [
+    "dimmer",
+    "red",
+    "green",
+    "blue",
+    "white",
+    {
+     "fixed": 0,
+     "name": "Strobe"
+    },
+    {
+     "fixed": 0,
+     "name": "Mode"
+    },
+    {
+     "fixed": 0,
+     "name": "Speed"
+    }
+   ],
+   "cells": 1
+  }
+ },
+ {
+  "mac": "n-demopar3",
+  "name": "Par 3",
+  "strips": [
+   1
+  ],
+  "universe": "u-demo2",
+  "channel": 17,
+  "fixture": {
+   "profile": "par8",
+   "channels": [
+    "dimmer",
+    "red",
+    "green",
+    "blue",
+    "white",
+    {
+     "fixed": 0,
+     "name": "Strobe"
+    },
+    {
+     "fixed": 0,
+     "name": "Mode"
+    },
+    {
+     "fixed": 0,
+     "name": "Speed"
+    }
+   ],
+   "cells": 1
+  }
+ },
+ {
+  "mac": "n-demopar4",
+  "name": "Par 4",
+  "strips": [
+   1
+  ],
+  "universe": "u-demo2",
+  "channel": 25,
+  "fixture": {
+   "profile": "par8",
+   "channels": [
+    "dimmer",
+    "red",
+    "green",
+    "blue",
+    "white",
+    {
+     "fixed": 0,
+     "name": "Strobe"
+    },
+    {
+     "fixed": 0,
+     "name": "Mode"
+    },
+    {
+     "fixed": 0,
+     "name": "Speed"
+    }
+   ],
+   "cells": 1
+  }
+ },
+ {
+  "mac": "n-demouplight1",
+  "name": "Uplight 1",
+  "strips": [
+   1
+  ],
+  "universe": "u-demo2",
+  "channel": 33,
+  "fixture": {
+   "profile": "c-club-uplight",
+   "cells": 1
+  }
+ },
+ {
+  "mac": "n-demouplight2",
+  "name": "Uplight 2",
+  "strips": [
+   1
+  ],
+  "universe": "u-demo2",
+  "channel": 39,
+  "fixture": {
+   "profile": "c-club-uplight",
+   "cells": 1
+  }
+ },
+ {
+  "mac": "n-demouplight3",
+  "name": "Uplight 3",
+  "strips": [
+   1
+  ],
+  "universe": "u-demo2",
+  "channel": 45,
+  "fixture": {
+   "profile": "c-club-uplight",
+   "cells": 1
+  }
+ },
+ {
+  "mac": "n-demouplight4",
+  "name": "Uplight 4",
+  "strips": [
+   1
+  ],
+  "universe": "u-demo2",
+  "channel": 51,
+  "fixture": {
+   "profile": "c-club-uplight",
+   "cells": 1
+  }
+ },
+ {
+  "mac": "n-demoblinder1",
+  "name": "Blinder 1",
+  "strips": [
+   1
+  ],
+  "universe": "u-demo2",
+  "channel": 57,
+  "fixture": {
+   "profile": "c-club-blinder",
+   "cells": 1
+  }
+ },
+ {
+  "mac": "n-demoblinder2",
+  "name": "Blinder 2",
+  "strips": [
+   1
+  ],
+  "universe": "u-demo2",
+  "channel": 58,
+  "fixture": {
+   "profile": "c-club-blinder",
+   "cells": 1
+  }
+ },
+ {
+  "mac": "n-demostrobe1",
+  "name": "Strobe 1",
+  "strips": [
+   1
+  ],
+  "universe": "u-demo2",
+  "channel": 59,
+  "fixture": {
+   "profile": "c-club-strobe",
+   "cells": 1
+  }
+ },
+ {
+  "mac": "n-demostrobe2",
+  "name": "Strobe 2",
+  "strips": [
+   1
+  ],
+  "universe": "u-demo2",
+  "channel": 63,
+  "fixture": {
+   "profile": "c-club-strobe",
+   "cells": 1
+  }
+ },
+ {
+  "mac": "n-demosmoke1",
+  "name": "Smoke 1",
+  "strips": [
+   1
+  ],
+  "universe": "u-demo2",
+  "channel": 67,
+  "fixture": {
+   "profile": "c-club-smoke",
+   "cells": 1
+  }
+ },
+ {
+  "mac": "n-demosmoke2",
+  "name": "Smoke 2",
+  "strips": [
+   1
+  ],
+  "universe": "u-demo2",
+  "channel": 69,
+  "fixture": {
+   "profile": "c-club-smoke",
+   "cells": 1
+  }
+ },
+ {
+  "mac": "n-demohazer",
+  "name": "Hazer",
+  "strips": [
+   1
+  ],
+  "universe": "u-demo2",
+  "channel": 71,
+  "fixture": {
+   "profile": "c-club-hazer",
+   "cells": 1
+  }
+ },
+ {
+  "mac": "n-democo21",
+  "name": "CO2 1",
+  "strips": [
+   1
+  ],
+  "universe": "u-demo2",
+  "channel": 73,
+  "fixture": {
+   "profile": "c-club-co2",
+   "cells": 1
+  }
+ },
+ {
+  "mac": "n-democo22",
+  "name": "CO2 2",
+  "strips": [
+   1
+  ],
+  "universe": "u-demo2",
+  "channel": 74,
+  "fixture": {
+   "profile": "c-club-co2",
+   "cells": 1
+  }
+ }
+]

@@ -1,0 +1,352 @@
+[
+ {
+  "id": "s-club-night",
+  "name": "Club night",
+  "length": 240.0,
+  "loop": true,
+  "tracks": [
+   {
+    "id": "t-pars",
+    "name": "Pars",
+    "group": "pars",
+    "mute": false,
+    "clips": [
+     {
+      "id": "k-pars-1",
+      "fx": "demo-doors",
+      "start": 0.0,
+      "length": 80.0,
+      "fade_in": 0.0,
+      "fade_out": 5.0,
+      "level": 1.0
+     },
+     {
+      "id": "k-pars-2",
+      "fx": "demo-four-floor",
+      "start": 90.0,
+      "length": 60.0,
+      "fade_in": 0.5,
+      "fade_out": 3.0,
+      "level": 0.8
+     },
+     {
+      "id": "k-pars-3",
+      "fx": "demo-doors",
+      "start": 147.0,
+      "length": 33.0,
+      "fade_in": 3.0,
+      "fade_out": 0.5,
+      "level": 0.4
+     },
+     {
+      "id": "k-pars-4",
+      "fx": "demo-four-floor",
+      "start": 180.0,
+      "length": 54.0,
+      "fade_in": 0.5,
+      "fade_out": 6.0,
+      "level": 0.8
+     }
+    ]
+   },
+   {
+    "id": "t-uplights",
+    "name": "Uplights",
+    "group": "uplights",
+    "mute": false,
+    "clips": [
+     {
+      "id": "k-uplights-1",
+      "fx": "demo-doors",
+      "start": 0.0,
+      "length": 40.0,
+      "fade_in": 0.0,
+      "fade_out": 6.0,
+      "level": 1.0
+     },
+     {
+      "id": "k-uplights-2",
+      "fx": "demo-uplight-climb",
+      "start": 34.0,
+      "length": 206.0,
+      "fade_in": 6.0,
+      "fade_out": 5.0,
+      "level": 1.0
+     }
+    ]
+   },
+   {
+    "id": "t-ceiling",
+    "name": "Ceiling tubes",
+    "group": "ceiling",
+    "mute": false,
+    "clips": [
+     {
+      "id": "k-ceiling-1",
+      "fx": "demo-drifting-pools",
+      "start": 0.0,
+      "length": 40.0,
+      "fade_in": 1.5,
+      "fade_out": 6.0,
+      "level": 0.5
+     },
+     {
+      "id": "k-ceiling-2",
+      "fx": "demo-acid-line",
+      "start": 34.0,
+      "length": 54.0,
+      "fade_in": 6.0,
+      "fade_out": 1.0,
+      "level": 0.8
+     },
+     {
+      "id": "k-ceiling-3",
+      "fx": "demo-four-floor",
+      "start": 90.0,
+      "length": 62.0,
+      "fade_in": 0.5,
+      "fade_out": 4.0,
+      "level": 1.0
+     },
+     {
+      "id": "k-ceiling-4",
+      "fx": "demo-ripples",
+      "start": 148.0,
+      "length": 32.0,
+      "fade_in": 4.0,
+      "fade_out": 0.5,
+      "level": 0.6
+     },
+     {
+      "id": "k-ceiling-5",
+      "fx": "demo-acid-line",
+      "start": 180.0,
+      "length": 60.0,
+      "fade_in": 0.5,
+      "fade_out": 6.0,
+      "level": 1.0
+     }
+    ]
+   },
+   {
+    "id": "t-djwall",
+    "name": "DJ wall",
+    "group": "djwall",
+    "mute": false,
+    "clips": [
+     {
+      "id": "k-djwall-1",
+      "fx": "demo-doors",
+      "start": 0.0,
+      "length": 40.0,
+      "fade_in": 0.0,
+      "fade_out": 6.0,
+      "level": 0.6
+     },
+     {
+      "id": "k-djwall-2",
+      "fx": "demo-level-wall",
+      "start": 34.0,
+      "length": 54.0,
+      "fade_in": 6.0,
+      "fade_out": 1.0,
+      "level": 0.8
+     },
+     {
+      "id": "k-djwall-3",
+      "fx": "demo-level-wall",
+      "start": 90.0,
+      "length": 62.0,
+      "fade_in": 0.5,
+      "fade_out": 4.0,
+      "level": 1.0
+     },
+     {
+      "id": "k-djwall-4",
+      "fx": "demo-curtains",
+      "start": 148.0,
+      "length": 32.0,
+      "fade_in": 4.0,
+      "fade_out": 0.5,
+      "level": 0.5
+     },
+     {
+      "id": "k-djwall-5",
+      "fx": "demo-level-wall",
+      "start": 180.0,
+      "length": 60.0,
+      "fade_in": 0.5,
+      "fade_out": 6.0,
+      "level": 1.0
+     }
+    ]
+   },
+   {
+    "id": "t-booth",
+    "name": "Booth",
+    "group": "booth",
+    "mute": false,
+    "clips": [
+     {
+      "id": "k-booth-1",
+      "fx": "demo-booth-waves",
+      "start": 0.0,
+      "length": 240.0,
+      "fade_in": 1.5,
+      "fade_out": 6.0,
+      "level": 0.8
+     }
+    ]
+   },
+   {
+    "id": "t-heads",
+    "name": "Moving heads",
+    "group": "heads",
+    "mute": false,
+    "clips": [
+     {
+      "id": "k-heads-1",
+      "fx": "demo-doors",
+      "start": 0.0,
+      "length": 36.0,
+      "fade_in": 0.0,
+      "fade_out": 6.0,
+      "level": 0.6
+     },
+     {
+      "id": "k-heads-2",
+      "fx": "demo-heads-circle",
+      "start": 30.0,
+      "length": 50.0,
+      "fade_in": 6.0,
+      "fade_out": 5.0,
+      "level": 0.6
+     },
+     {
+      "id": "k-heads-3",
+      "fx": "demo-heads-fan",
+      "start": 90.0,
+      "length": 64.0,
+      "fade_in": 0.5,
+      "fade_out": 4.0,
+      "level": 1.0
+     },
+     {
+      "id": "k-heads-4",
+      "fx": "demo-heads-haze",
+      "start": 150.0,
+      "length": 30.0,
+      "fade_in": 4.0,
+      "fade_out": 0.5,
+      "level": 1.0
+     },
+     {
+      "id": "k-heads-5",
+      "fx": "demo-heads-circle",
+      "start": 180.0,
+      "length": 56.0,
+      "fade_in": 0.5,
+      "fade_out": 6.0,
+      "level": 1.0
+     }
+    ]
+   },
+   {
+    "id": "t-bar",
+    "name": "Bar",
+    "group": "bar",
+    "mute": false,
+    "clips": [
+     {
+      "id": "k-bar-1",
+      "fx": "demo-doors",
+      "start": 0.0,
+      "length": 240.0,
+      "fade_in": 0.0,
+      "fade_out": 6.0,
+      "level": 0.9
+     }
+    ]
+   },
+   {
+    "id": "t-hits",
+    "name": "Blinders and strobes",
+    "group": "hits",
+    "mute": false,
+    "clips": [
+     {
+      "id": "k-hits-1",
+      "fx": "demo-swell",
+      "start": 75.0,
+      "length": 17.0,
+      "fade_in": 1.0,
+      "fade_out": 1.0,
+      "level": 0.9
+     },
+     {
+      "id": "k-hits-2",
+      "fx": "demo-swell",
+      "start": 165.0,
+      "length": 17.0,
+      "fade_in": 1.0,
+      "fade_out": 1.0,
+      "level": 0.9
+     }
+    ]
+   }
+  ],
+  "cues": [
+   {
+    "id": "q-doors",
+    "name": "Doors",
+    "at": 0.0,
+    "hold": false,
+    "fade": 3.0
+   },
+   {
+    "id": "q-warm-up",
+    "name": "Warm-up",
+    "at": 40.0,
+    "hold": true,
+    "fade": 3.0
+   },
+   {
+    "id": "q-build",
+    "name": "Build",
+    "at": 75.0,
+    "hold": false,
+    "fade": 2.0
+   },
+   {
+    "id": "q-drop",
+    "name": "Drop",
+    "at": 90.0,
+    "hold": false,
+    "fade": 0.3,
+    "jets": 2.0
+   },
+   {
+    "id": "q-breakdown",
+    "name": "Breakdown",
+    "at": 152.0,
+    "hold": true,
+    "fade": 4.0
+   },
+   {
+    "id": "q-second-drop",
+    "name": "Second drop",
+    "at": 180.0,
+    "hold": false,
+    "fade": 0.3,
+    "jets": 2.5
+   },
+   {
+    "id": "q-last-track",
+    "name": "Last track",
+    "at": 225.0,
+    "hold": false,
+    "fade": 4.0
+   }
+  ]
+ }
+]

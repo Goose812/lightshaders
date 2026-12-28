@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <!-- an output window (phase 13): /output.html?project=<pid>&output=<id>. One per projector, full screen on its
+       display. The pixels are drawn here (projection.js, WebGL2); the server only says what plays where and when.
+       The page is always dark (data-theme): a projector shows light, so the bar must not be a white box. -->
+  <title>Projector · Lightshaders</title>
+  <link rel="icon" href="brand/lightshaders-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="controls.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; }
+    /* the projector's black: true black in both modes, not a token (light, not chrome) */
+    body { background: #000; font-family: var(--font-text); font-size: var(--fs-14); color: var(--text); }  /* colour-ok */
+    body.idle, body.idle * { cursor: none; }
+    #out { position: fixed; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; }
+
+    .obar {
+      position: fixed; top: var(--sp-3); left: 50%; transform: translateX(-50%); z-index: 2;
+      display: flex; flex-direction: column; gap: var(--sp-2); max-width: calc(100vw - 2 * var(--sp-3));
+      padding: var(--sp-2) var(--sp-3); background: var(--bg); border: 1px solid var(--line); border-radius: var(--r);
+      transition: opacity var(--dur) var(--ease);
+    }
+    .obar[hidden] { display: none; }
+    .obar-row { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
+    .obar-name { font-family: var(--font-head); font-weight: 600; font-size: var(--fs-15); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 32ch; }
+    .obar-state { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-family: var(--font-mono);
+      font-size: var(--fs-12); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--dim); }
+    .obar-size { font-family: var(--font-mono); font-size: var(--fs-12); color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .obar-sep { width: 1px; align-self: stretch; background: var(--line); }
+    .obar-hint { color: var(--dim); font-size: var(--fs-13); line-height: 1.4; max-width: 60ch; }
+    .obar-err { color: var(--text); font-weight: 600; font-size: var(--fs-13); line-height: 1.4; max-width: 70ch; }
+    .obar-err::before { content: "! "; color: var(--stage-accent); }
+    .obar .menu { position: absolute; top: calc(100% + var(--sp-1)); right: 0; }
+    .obar .menu[hidden] { display: none; }
+    .obar .menu-key { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <canvas id="out" aria-label="Projector"></canvas>
+  <div class="obar" id="bar" role="toolbar" aria-label="Projector window" hidden>
+    <div class="obar-row">
+      <span class="obar-name" id="barName">–</span>
+      <span class="obar-state" id="barState"><span class="dot is-wait" id="barDot"></span><span id="barStateText"></span></span>
+      <span class="obar-size" id="barSize"></span>
+      <span class="obar-sep" aria-hidden="true"></span>
+      <button type="button" class="btn btn-small" id="barFull"></button>
+      <button type="button" class="btn btn-small" id="barScreens" aria-haspopup="menu" aria-expanded="false"></button>
+      <div class="menu" id="barMenu" role="menu" hidden></div>
+    </div>
+    <div class="obar-hint" id="barHint" hidden></div>
+    <div class="obar-err" id="barErr" role="status" hidden></div>
+  </div>
+  <script src="projection.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    // ---- strings (this page only: a handful)
+    const STR = {
+      en: {
+        live: 'Live', connecting: 'Connecting', polling: 'Reconnecting', down: 'Server unreachable', unset: 'No projector',
+        notfound: 'Not found', waiting: 'Waiting for the server',
+        full: 'Full screen', full_on: 'Full screen on {s}', exit: 'Exit full screen', choose: 'Choose a display',
+        hint: 'Drag this window to the projector\'s display and press F for full screen.',
+        no_screens: 'This browser did not allow the list of displays. Drag this window to the projector\'s display and press F.',
+        bad_link: 'This address names no project and projector. Open the projector window from Setup › Projection.',
+        no_project: 'No project named {p} on this server.', no_output: 'No projector named {o} in this project.',
+        failed_1: '1 source could not be opened: {e}', failed_n: '{n} sources could not be opened: {e}',
+        down_long: 'No answer from the server. The window keeps showing the last state and reconnects by itself.',
+        primary: 'main', current: 'this window', output: 'Projector', toolbar: 'Projector window',
+      },
+      sv: {
+        live: 'Live', connecting: 'Ansluter', polling: 'Återansluter', down: 'Servern svarar inte', unset: 'Ingen projektor',
+        notfound: 'Hittades inte', waiting: 'Väntar på servern',
+        full: 'Helskärm', full_on: 'Helskärm på {s}', exit: 'Lämna helskärm', choose: 'Välj skärm',
+        hint: 'Dra fönstret till projektorns skärm och tryck F för helskärm.',
+        no_screens: 'Webbläsaren gav inte tillgång till skärmlistan. Dra fönstret till projektorns skärm och tryck F.',
+        bad_link: 'Adressen anger inget projekt och ingen projektor. Öppna projektorfönstret från Rummet › Projektion.',
+        no_project: 'Inget projekt med namnet {p} på servern.', no_output: 'Ingen projektor med namnet {o} i projektet.',
+        failed_1: '1 källa gick inte att öppna: {e}', failed_n: '{n} källor gick inte att öppna: {e}',
+        down_long: 'Servern svarar inte. Fönstret visar det senaste läget och ansluter igen av sig självt.',
+        primary: 'huvudskärm', current: 'det här fönstret', output: 'Projektor', toolbar: 'Projektorfönster',
+      },
+    };
+    // the app's own choice in this browser (Settings, roomlights.lang), else the browser's language
+    const lang = (() => {
+      let saved = null;
+      try { saved = localStorage.getItem('roomlights.lang'); } catch (e) { /* none kept */ }
+      if (saved === 'sv' || saved === 'en') return saved;
+      const first = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
+      return /^sv\b/i.test(first) ? 'sv' : 'en';
+    })();
+    document.documentElement.lang = lang;
+    const t = (k, v) => (STR[lang][k] || STR.en[k] || k).replace(/\{(\w+)\}/g, (m, n) => (v && v[n] != null ? String(v[n]) : ''));
+    const $ = (id) => document.getElementById(id);
+
+    const q = new URLSearchParams(location.search);
+    const pid = (q.get('project') || '').trim(), oid = (q.get('output') || '').trim();
+    const api = (p) => '/api/projects/' + encodeURIComponent(pid) + '/projection' + p;
+    // (the desktop app fills the display its window is on: there it is dragged, as in a browser without the list)
+    const SCREENS = 'getScreenDetails' in window && !window.LightshadersApp;
+    const KEY = 'lightshaders.output.' + pid + '.' + oid + '.screen';
+    const canvas = $('out');
+    canvas.setAttribute('aria-label', t('output'));
+    $('bar').setAttribute('aria-label', t('toolbar'));
+    // black until the first live state (never the setup feeds for a moment after a reload)
+    const R = window.Projection.renderer(canvas, { output: oid, waitLive: true });
+
+    // this window's own id in the heartbeat (two windows of one output on one PC stay two; a reload keeps it)
+    const WID = (() => {
+      const k = 'lightshaders.window.' + pid + '.' + oid;
+      let w = '';
+      try { w = sessionStorage.getItem(k) || ''; } catch (e) { /* none kept */ }
+      if (!/^[A-Za-z0-9_-]{1,64}$/.test(w)) {
+        w = 'w-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        try { sessionStorage.setItem(k, w); } catch (e) { /* this load only */ }
+      }
+      return w;
+    })();
+    // conn: connecting | live (socket open) | polling (socket down, HTTP answers) | down (no answer)
+    // where: null | 'unset' (no project or output in the address) | 'project' | 'output' (not found)
+    const st = { conn: 'connecting', where: null, doc: null, docRev: null, loading: false, again: false, offset: 0,
+      fps: 0, frames: 0, details: null, missing: false, tried: false, measuring: false, measuredAt: 0 };
+    window.outputWindow = { renderer: R, state: st };      // (for checks from the console and reviewers' scripts)
+
+    // ---- the bar: always dark; on load only when something is wrong; otherwise on mouse or key input
+    let barTimer = 0, idleTimer = 0;
+    function storedScreen() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+    function problem() {
+      if (st.where === 'unset') return t('bad_link');
+      if (st.where === 'project') return t('no_project', { p: pid });
+      if (st.where === 'output') return t('no_output', { o: oid });
+      if (st.conn === 'down') return t('down_long');
+      const s = R.status();
+      const errs = s.errors.filter((e) => !/^(No projector named|Ingen projektor med namnet)/.test(e));
+      if (errs.length) {
+        const e = errs.slice(0, 2).join('; ') + (errs.length > 2 ? ' …' : '');
+        return errs.length === 1 ? t('failed_1', { e }) : t('failed_n', { n: errs.length, e });
+      }
+      return null;
+    }
+    function stateKey() {                                    // what the state badge says, honestly
+      if (st.where === 'unset') return ['unset', 'off'];
+      if (st.where) return ['notfound', 'off'];
+      if (st.conn === 'down') return ['down', 'off'];
+      if (st.conn === 'polling') return ['polling', 'wait'];
+      if (st.conn === 'live' && R.status().live) return ['live', 'on'];
+      if (st.conn === 'live') return ['waiting', 'wait'];
+      return ['connecting', 'wait'];
+    }
+    function paint() {
+      const out = st.doc && Array.isArray(st.doc.outputs) ? st.doc.outputs.find((o) => o && String(o.id) === oid) : null;
+      const name = out && out.name ? String(out.name) : oid || t('output');
+      $('barName').textContent = name;
+      document.title = name + ' · Lightshaders';
+      const [k, dot] = stateKey();
+      $('barStateText').textContent = t(k);
+      $('barDot').className = 'dot is-' + dot;
+      $('barSize').textContent = out ? (out.width + ' × ' + out.height) : '';
+      const full = !!document.fullscreenElement, saved = storedScreen();
+      $('barFull').textContent = full ? t('exit') : saved && st.details ? t('full_on', { s: saved }) : t('full');
+      const wm = SCREENS;
+      $('barScreens').hidden = !wm;
+      $('barScreens').textContent = t('choose');
+      const err = problem(), neutral = st.where === 'unset';   // (a bad link: how to get a good one, not an alarm)
+      $('barHint').hidden = !neutral && wm && !st.noScreens;
+      $('barHint').textContent = neutral ? err : wm ? t('no_screens') : t('hint');
+      $('barErr').hidden = !err || neutral;
+      $('barErr').textContent = neutral ? '' : err || '';
+      return err;
+    }
+    let shownFor = null;                                     // (the problem the bar was last raised for)
+    function check() {                                       // a new problem raises the bar once
+      const err = paint();
+      if (err && err !== shownFor) { shownFor = err; showBar(8000); }
+      if (!err) shownFor = null;
+    }
+    function showBar(ms) {
+      $('bar').hidden = false;
+      paint();
+      clearTimeout(barTimer);
+      barTimer = setTimeout(hideBar, ms || 4000);
+    }
+    function hideBar() {
+      const b = $('bar');
+      if (problem() || !$('barMenu').hidden || b.matches(':hover') || b.contains(document.activeElement) && document.activeElement !== document.body) {
+        barTimer = setTimeout(hideBar, 2000); return;
+      }
+      b.hidden = true;
+    }
+    function wake() {
+      document.body.classList.remove('idle');
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => { if ($('barMenu').hidden) document.body.classList.add('idle'); }, 2000);
+    }
+    document.addEventListener('mousemove', (e) => { wake(); if (e.movementX || e.movementY) showBar(); }, { passive: true });
+    document.addEventListener('pointerdown', (e) => { wake(); if (!$('bar').contains(e.target)) { closeMenu(); showBar(); } });
+    document.addEventListener('keydown', (e) => {
+      wake();
+      if (e.key === 'f' || e.key === 'F') { if (!e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); toggleFull(); } return; }
+      if (e.key === 'Escape') { if (!$('barMenu').hidden) { closeMenu(); $('barScreens').focus(); } else if (!document.fullscreenElement) $('bar').hidden = true; return; }
+      showBar();
+    });
+    document.addEventListener('fullscreenchange', paint);
+    document.addEventListener('visibilitychange', () => {   // (hidden: no frames, so no fps; back: a fresh check)
+      if (document.visibilityState !== 'visible') { st.fps = 0; st.frames = 0; }
+      else { fpsAt = performance.now(); st.frames = 0; }
+      beat();
+    });
+
+    // ---- full screen on a chosen display (Window Management API where the browser has it)
+    function currentScreenLabel() {
+      const d = st.details;
+      if (d && d.currentScreen) return d.currentScreen.label || (d.currentScreen.width + '×' + d.currentScreen.height);
+      return screen.width + '×' + screen.height;
+    }
+    async function screenDetails() {
+      if (st.details || !SCREENS) return st.details;
+      try { st.details = await window.getScreenDetails(); st.noScreens = false; st.details.addEventListener('screenschange', paint); }
+      catch (e) { st.noScreens = true; }
+      paint();
+      return st.details;
+    }
+    async function goFull(scr) {
+      try {
+        await document.documentElement.requestFullscreen(scr ? { screen: scr, navigationUI: 'hide' } : { navigationUI: 'hide' });
+      } catch (e) {
+        try { await document.documentElement.requestFullscreen(); } catch (e2) { /* refused: the bar stays */ }
+      }
+    }
+    async function toggleFull() {
+      if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch (e) { /* ignore */ } return; }
+      const saved = storedScreen();
+      let scr = null;
+      if (saved && SCREENS) {
+        const d = await screenDetails();
+        scr = d ? d.screens.find((s) => s.label === saved) || null : null;
+      }
+      await goFull(scr);
+    }
+    $('barFull').addEventListener('click', toggleFull);
+    function closeMenu() { $('barMenu').hidden = true; $('barScreens').setAttribute('aria-expanded', 'false'); }
+    $('barScreens').addEventListener('click', async () => {
+      const m = $('barMenu');
+      if (!m.hidden) { closeMenu(); return; }
+      const d = await screenDetails();
+      if (!d) return;
+      m.textContent = '';
+      const saved = storedScreen();
+      d.screens.forEach((s, i) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'menu-item'; b.setAttribute('role', 'menuitemradio');
+        const label = s.label || ((lang === 'sv' ? 'Skärm ' : 'Display ') + (i + 1));
+        b.setAttribute('aria-checked', String(label === saved));
+        const name = document.createElement('span');
+        name.textContent = label + (s.isPrimary ? ' (' + t('primary') + ')' : '') + (s === d.currentScreen ? ' · ' + t('current') : '');
+        const k = document.createElement('span');
+        k.className = 'menu-key'; k.textContent = s.width + ' × ' + s.height;
+        b.append(name, k);
+        b.addEventListener('click', async () => {
+          try { localStorage.setItem(KEY, label); } catch (e) { /* this browser keeps nothing: still goes full screen */ }
+          closeMenu();
+          if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch (e) { /* ignore */ } }
+          await goFull(s);
+          paint();
+        });
+        m.append(b);
+      });
+      m.hidden = false;
+      $('barScreens').setAttribute('aria-expanded', 'true');
+      const first = m.querySelector('[aria-checked="true"]') || m.firstElementChild;
+      if (first) first.focus();
+    });
+    $('barMenu').addEventListener('keydown', (e) => {
+      const items = Array.from($('barMenu').children), i = items.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const n = items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length];
+        if (n) n.focus();
+      }
+    });
+    // a display permission given before: the list without asking (for the heartbeat's screen name)
+    if (navigator.permissions && SCREENS) {
+      navigator.permissions.query({ name: 'window-management' }).then((p) => { if (p.state === 'granted') screenDetails(); }).catch(() => {});
+    }
+
+    // ---- the data
+    async function getJSON(url) {
+      const res = await fetch(url, { cache: 'no-store' });
+      let d = null;
+      try { d = await res.json(); } catch (e) { d = null; }
+      if (!res.ok) { const err = new Error('HTTP ' + res.status); err.status = res.status; throw err; }
+      return d;
+    }
+    async function loadDoc() {
+      if (st.loading) { st.again = true; return; }
+      st.loading = true;
+      try {
+        const d = await getJSON(api(''));
+        st.missing = false;
+        st.doc = d && typeof d === 'object' ? (d.projection && typeof d.projection === 'object' ? d.projection : d) : null;
+        if (d && d.rev !== undefined) st.docRev = d.rev;
+        R.setup(st.doc);
+        whereFromDoc();
+        if (st.conn === 'down') setConn(ws && ws.readyState === 1 ? 'live' : 'polling');
+      } catch (e) {
+        if (e.status === 404) { st.missing = true; st.where = 'project'; R.setup(null); }
+        else if (!e.status) setConn('down');
+      } finally {
+        st.loading = false;
+        st.tried = true;
+        check();
+        if (st.again) { st.again = false; loadDoc(); }
+      }
+    }
+    function whereFromDoc() {
+      const has = st.doc && Array.isArray(st.doc.outputs) && st.doc.outputs.some((o) => o && String(o.id) === oid);
+      st.where = has ? null : 'output';
+    }
+    async function loadLive() {
+      if (st.missing || !st.tried) return;                  // (after the section: a missing project asks nothing more)
+      try {
+        const d = await getJSON(api('/live'));
+        // (the renderer ignores it if the socket already brought a newer rev)
+        R.live(d && d.live && typeof d.live === 'object' ? d.live : d);
+        if (st.conn === 'down') setConn(ws && ws.readyState === 1 ? 'live' : 'polling');
+        check();
+      } catch (e) {
+        if (!e.status) setConn('down');
+      }
+    }
+    function setConn(c) { if (st.conn !== c) { st.conn = c; check(); } }
+
+    // ---- /ws: {"type": "projection"} (what plays now), {"type": "projection_doc"} (the setup was saved)
+    let ws = null, wsTries = 0, wsTimer = 0, pollTimer = 0, polls = 0, lastMsg = 0;
+    function connect() {
+      clearTimeout(wsTimer);
+      if (ws && ws.readyState <= 1) return;
+      let sock;
+      // (only=projection: the projection messages and a ping every 2 s, no LED ticks)
+      try { sock = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws?only=projection'); }
+      catch (e) { retry(); return; }
+      ws = sock;
+      sock.onopen = () => {
+        wsTries = 0; lastMsg = Date.now(); setConn('live'); stopPolling();
+        // every (re)connect reads the setup and the state again: the server may have restarted, with its revs anew
+        R.resetRev();
+        R.mediaChanged();
+        loadDoc().then(loadLive);
+      };
+      sock.onmessage = (ev) => {
+        lastMsg = Date.now();
+        if (typeof ev.data !== 'string' || ev.data.length < 8) return;
+        const head = ev.data.slice(0, 40);
+        if (head.indexOf('"projection') < 0 && head.indexOf('"state"') < 0) return;   // (the LED "live" ticks: not ours)
+        let m;
+        try { m = JSON.parse(ev.data); } catch (e) { return; }
+        if (!m || typeof m !== 'object') return;
+        if (m.type === 'projection' && String(m.pid) === pid) { R.live(m.live); check(); }
+        else if (m.type === 'projection_doc' && String(m.pid) === pid) {
+          if (m.rev === st.docRev) return;
+          // a small edit on the doc this window has: apply it here (no GET); the renderer rebuilds only what changed
+          const next = m.set && m.base !== undefined && m.base === st.docRev && st.doc && !st.loading
+            ? window.Projection.applySet(st.doc, m.set) : null;
+          if (next) { st.doc = next; st.docRev = m.rev; R.setup(next); whereFromDoc(); check(); }
+          else { st.docRev = m.rev; loadDoc(); }
+        } else if (m.type === 'state' && m.state && typeof m.state === 'object') {
+          const revs = m.state.projection_rev, rev = revs && typeof revs === 'object' ? revs[pid] : undefined;
+          if (rev !== undefined && rev !== st.docRev) { st.docRev = rev; loadDoc(); }
+        }
+      };
+      // (an outage stays "Server unreachable" until an answer comes: no flapping with each failed reconnect)
+      sock.onclose = () => { if (ws !== sock) return; ws = null; if (st.conn !== 'down') setConn('polling'); startPolling(); retry(); };
+      sock.onerror = () => { try { sock.close(); } catch (e) { /* ignore */ } };
+    }
+    function retry() {
+      clearTimeout(wsTimer);
+      wsTimer = setTimeout(connect, Math.min(15000, 1000 * Math.pow(2, wsTries++)) * (0.75 + Math.random() * 0.5));
+    }
+    function startPolling() {
+      if (pollTimer) return;
+      // every 2 s; while the server is unreachable every 10 s (fewer failed requests in the console)
+      pollTimer = setInterval(() => {
+        ++polls;
+        if (st.conn === 'down' && polls % 5) return;
+        loadLive(); if (st.conn === 'down' || polls % 5 === 0) loadDoc();
+      }, 2000);
+    }
+    function stopPolling() { clearInterval(pollTimer); pollTimer = 0; }
+    setInterval(() => { if (ws && ws.readyState === 1 && Date.now() - lastMsg > 8000) { try { ws.close(); } catch (e) { /* ignore */ } } }, 4000);
+
+    // ---- the clock: at the start, every 30 s, and when a heartbeat reply shows it moved by more than 10 ms
+    async function measure() {
+      if (st.measuring || st.conn === 'down') return;
+      st.measuring = true;
+      try {
+        const ms = await window.Projection.clock();
+        if (ms != null) { st.offset = ms; R.clock(ms); st.measuredAt = Date.now(); }
+      } finally { st.measuring = false; }
+    }
+
+    // ---- the heartbeat, every 2 s
+    // where this window's display is, in CSS px (for the kiosk command's --window-position): the display's origin, else
+    // the window's own position; null when the browser doesn't say
+    function screenPos() {
+      const pick = (a, b) => { const v = Number.isFinite(a) ? a : b; return Number.isFinite(v) ? Math.max(-65536, Math.min(65536, Math.round(v))) : null; };
+      return { left: pick(screen.availLeft, window.screenX), top: pick(screen.availTop, window.screenY) };
+    }
+    let beats = 0;
+    async function beat() {
+      if (!pid || !oid || st.missing || st.where) return;   // (not found: the doc is read again on its next save)
+      if (st.conn === 'down' && (++beats % 5)) return;      // (unreachable: every 10 s)
+      const s = R.status(), dpr = window.devicePixelRatio || 1, hidden = document.visibilityState !== 'visible';
+      const body = { id: WID, output: oid, width: Math.round(innerWidth * dpr), height: Math.round(innerHeight * dpr),
+        screen: (st.details ? currentScreenLabel() : screen.width + '×' + screen.height).slice(0, 120),
+        fps: hidden ? 0 : st.fps, hidden, offset_ms: Math.round(st.offset), ...screenPos(),
+        errors: s.errors.slice(0, 16).map((e) => String(e).slice(0, 300)) };
+      try {
+        const t0 = window.Projection.localNow();
+        const res = await fetch(api('/windows'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const t1 = window.Projection.localNow();
+        if (res.status === 404) { loadDoc(); return; }      // (the project or the output is gone: the bar says which)
+        const d = res.ok ? await res.json().catch(() => null) : null;
+        if (d && isFinite(d.t)) {
+          const drift = d.t * 1000 - (t0 + t1) / 2 - st.offset;
+          if (Math.abs(drift) > 10 + (t1 - t0) / 2 && Date.now() - st.measuredAt > 5000) measure();
+        }
+        if (st.conn === 'down') setConn(ws && ws.readyState === 1 ? 'live' : 'polling');
+      } catch (e) { /* the server is away: the next one */ }
+      check();
+    }
+
+    // ---- the frame loop (projection.js draws only when something changed or moves)
+    let fpsAt = performance.now();
+    function frame(ts) {
+      R.draw();
+      st.frames++;
+      if (ts - fpsAt >= 1000) { st.fps = Math.round(st.frames * 1000 / (ts - fpsAt)); st.frames = 0; fpsAt = ts; }
+      requestAnimationFrame(frame);
+    }
+
+    requestAnimationFrame(frame);
+    if (!pid || !oid) {                                       // (a bad link: a neutral state and how to get a good one)
+      st.where = 'unset';
+      check();
+      return;
+    }
+    paint();
+    wake();
+    measure();
+    setInterval(measure, 30000);
+    loadDoc().then(loadLive);
+    connect();
+    setInterval(beat, 2000);
+    setInterval(() => { if (st.missing) loadDoc(); }, 10000);
+    setTimeout(beat, 500);
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,291 @@
+[
+ {
+  "id": "pars",
+  "name": "Pars",
+  "color": "#ff7a3d",
+  "members": [
+   {
+    "mac": "n-demopar1",
+    "output": 1
+   },
+   {
+    "mac": "n-demopar2",
+    "output": 1
+   },
+   {
+    "mac": "n-demopar3",
+    "output": 1
+   },
+   {
+    "mac": "n-demopar4",
+    "output": 1
+   }
+  ]
+ },
+ {
+  "id": "uplights",
+  "name": "Uplights",
+  "color": "#7a3dff",
+  "members": [
+   {
+    "mac": "n-demouplight1",
+    "output": 1
+   },
+   {
+    "mac": "n-demouplight2",
+    "output": 1
+   },
+   {
+    "mac": "n-demouplight3",
+    "output": 1
+   },
+   {
+    "mac": "n-demouplight4",
+    "output": 1
+   }
+  ]
+ },
+ {
+  "id": "ceiling",
+  "name": "Ceiling tubes",
+  "color": "#b6ff3d",
+  "members": [
+   {
+    "mac": "v-demo-ceiling-tubes",
+    "output": 1
+   },
+   {
+    "mac": "v-demo-ceiling-tubes",
+    "output": 2
+   },
+   {
+    "mac": "v-demo-ceiling-tubes",
+    "output": 3
+   },
+   {
+    "mac": "v-demo-ceiling-tubes",
+    "output": 4
+   },
+   {
+    "mac": "v-demo-ceiling-tubes",
+    "output": 5
+   },
+   {
+    "mac": "v-demo-ceiling-tubes",
+    "output": 6
+   },
+   {
+    "mac": "v-demo-ceiling-tubes",
+    "output": 7
+   },
+   {
+    "mac": "v-demo-ceiling-tubes",
+    "output": 8
+   }
+  ]
+ },
+ {
+  "id": "djwall",
+  "name": "DJ wall",
+  "color": "#ff3d8b",
+  "members": [
+   {
+    "mac": "v-demo-dj-wall",
+    "output": 1
+   },
+   {
+    "mac": "v-demo-dj-wall",
+    "output": 2
+   },
+   {
+    "mac": "v-demo-dj-wall",
+    "output": 3
+   },
+   {
+    "mac": "v-demo-dj-wall",
+    "output": 4
+   },
+   {
+    "mac": "v-demo-dj-wall",
+    "output": 5
+   },
+   {
+    "mac": "v-demo-dj-wall",
+    "output": 6
+   },
+   {
+    "mac": "v-demo-dj-wall",
+    "output": 7
+   },
+   {
+    "mac": "v-demo-dj-wall",
+    "output": 8
+   }
+  ]
+ },
+ {
+  "id": "booth",
+  "name": "Booth",
+  "color": "#3dc6ff",
+  "members": [
+   {
+    "mac": "v-demo-booth",
+    "output": 1
+   },
+   {
+    "mac": "v-demo-booth",
+    "output": 2
+   },
+   {
+    "mac": "v-demo-booth",
+    "output": 3
+   },
+   {
+    "mac": "v-demo-booth",
+    "output": 4
+   }
+  ]
+ },
+ {
+  "id": "bar",
+  "name": "Bar",
+  "color": "#ffb347",
+  "members": [
+   {
+    "mac": "n-demobar0",
+    "output": 1
+   }
+  ]
+ },
+ {
+  "id": "heads",
+  "name": "Moving heads",
+  "color": "#3d6bff",
+  "members": [
+   {
+    "mac": "n-demospot1",
+    "output": 1
+   },
+   {
+    "mac": "n-demospot2",
+    "output": 1
+   },
+   {
+    "mac": "n-demospot3",
+    "output": 1
+   },
+   {
+    "mac": "n-demospot4",
+    "output": 1
+   },
+   {
+    "mac": "n-demowash1",
+    "output": 1
+   },
+   {
+    "mac": "n-demowash2",
+    "output": 1
+   },
+   {
+    "mac": "n-demowash3",
+    "output": 1
+   },
+   {
+    "mac": "n-demowash4",
+    "output": 1
+   },
+   {
+    "mac": "n-demobeam1",
+    "output": 1
+   },
+   {
+    "mac": "n-demobeam2",
+    "output": 1
+   }
+  ]
+ },
+ {
+  "id": "hits",
+  "name": "Blinders and strobes",
+  "color": "#fff1c1",
+  "members": [
+   {
+    "mac": "n-demoblinder1",
+    "output": 1
+   },
+   {
+    "mac": "n-demoblinder2",
+    "output": 1
+   },
+   {
+    "mac": "n-demostrobe1",
+    "output": 1
+   },
+   {
+    "mac": "n-demostrobe2",
+    "output": 1
+   }
+  ]
+ },
+ {
+  "id": "spots",
+  "name": "Spots",
+  "color": "#6fa0ff",
+  "members": [
+   {
+    "mac": "n-demospot1",
+    "output": 1
+   },
+   {
+    "mac": "n-demospot2",
+    "output": 1
+   },
+   {
+    "mac": "n-demospot3",
+    "output": 1
+   },
+   {
+    "mac": "n-demospot4",
+    "output": 1
+   }
+  ]
+ },
+ {
+  "id": "washes",
+  "name": "Washes",
+  "color": "#9a7dff",
+  "members": [
+   {
+    "mac": "n-demowash1",
+    "output": 1
+   },
+   {
+    "mac": "n-demowash2",
+    "output": 1
+   },
+   {
+    "mac": "n-demowash3",
+    "output": 1
+   },
+   {
+    "mac": "n-demowash4",
+    "output": 1
+   }
+  ]
+ },
+ {
+  "id": "beams",
+  "name": "Beams",
+  "color": "#3dffd0",
+  "members": [
+   {
+    "mac": "n-demobeam1",
+    "output": 1
+   },
+   {
+    "mac": "n-demobeam2",
+    "output": 1
+   }
+  ]
+ }
+]

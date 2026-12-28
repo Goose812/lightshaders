@@ -1,0 +1,265 @@
+{
+ "version": 1,
+ "name": "Sweeping Beam",
+ "description": "A soft line of light sweeps back and forth across the room while its direction slowly turns, leaving a short glow behind; one album colour on each side of the room (world space, Linear Gradient, Trail).",
+ "nodes": [
+  {
+   "id": "time",
+   "type": "time",
+   "x": 40,
+   "y": 40,
+   "params": {}
+  },
+  {
+   "id": "turn",
+   "type": "multiply",
+   "x": 290,
+   "y": 40,
+   "params": {
+    "b": 0.01
+   }
+  },
+  {
+   "id": "lg",
+   "type": "linear_gradient",
+   "x": 540,
+   "y": 40,
+   "params": {}
+  },
+  {
+   "id": "wave",
+   "type": "sine",
+   "x": 290,
+   "y": 172,
+   "params": {
+    "period": 16.0,
+    "range": "0..1"
+   }
+  },
+  {
+   "id": "pos",
+   "type": "remap",
+   "x": 540,
+   "y": 172,
+   "params": {
+    "out_min": 0.12,
+    "out_max": 0.88
+   }
+  },
+  {
+   "id": "dx",
+   "type": "subtract",
+   "x": 790,
+   "y": 40,
+   "params": {}
+  },
+  {
+   "id": "ad",
+   "type": "abs",
+   "x": 1040,
+   "y": 40,
+   "params": {}
+  },
+  {
+   "id": "band",
+   "type": "smoothstep",
+   "x": 1290,
+   "y": 40,
+   "params": {
+    "min": 0.14,
+    "max": 0.04
+   }
+  },
+  {
+   "id": "tr",
+   "type": "trail",
+   "x": 1540,
+   "y": 40,
+   "params": {
+    "decay": 1.2
+   }
+  },
+  {
+   "id": "c0",
+   "type": "album_colour",
+   "x": 1290,
+   "y": 196,
+   "params": {
+    "index": 0
+   }
+  },
+  {
+   "id": "c1",
+   "type": "album_colour",
+   "x": 1290,
+   "y": 328,
+   "params": {
+    "index": 2
+   }
+  },
+  {
+   "id": "col",
+   "type": "lerp",
+   "x": 1540,
+   "y": 172,
+   "params": {}
+  },
+  {
+   "id": "out",
+   "type": "output",
+   "x": 1790,
+   "y": 40,
+   "params": {
+    "space": "world",
+    "origin": "room-centre",
+    "origin_xyz": [
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "time",
+    "time"
+   ],
+   "to": [
+    "turn",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "turn",
+    "result"
+   ],
+   "to": [
+    "lg",
+    "angle"
+   ]
+  },
+  {
+   "from": [
+    "time",
+    "time"
+   ],
+   "to": [
+    "wave",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "wave",
+    "result"
+   ],
+   "to": [
+    "pos",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "lg",
+    "gradient"
+   ],
+   "to": [
+    "dx",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "pos",
+    "result"
+   ],
+   "to": [
+    "dx",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "dx",
+    "result"
+   ],
+   "to": [
+    "ad",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "ad",
+    "result"
+   ],
+   "to": [
+    "band",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "band",
+    "result"
+   ],
+   "to": [
+    "tr",
+    "value"
+   ]
+  },
+  {
+   "from": [
+    "c0",
+    "color"
+   ],
+   "to": [
+    "col",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "c1",
+    "color"
+   ],
+   "to": [
+    "col",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "lg",
+    "gradient"
+   ],
+   "to": [
+    "col",
+    "alpha"
+   ]
+  },
+  {
+   "from": [
+    "col",
+    "result"
+   ],
+   "to": [
+    "out",
+    "color"
+   ]
+  },
+  {
+   "from": [
+    "tr",
+    "result"
+   ],
+   "to": [
+    "out",
+    "brightness"
+   ]
+  }
+ ]
+}

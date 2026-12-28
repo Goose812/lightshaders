@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 590" width="720" height="590" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="720" height="590" fill="#0b0c08"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b4b6a8"/></marker></defs>
+<path d="M80 62V510" stroke="#20221a"/>
+<path d="M192 62V510" stroke="#20221a"/>
+<path d="M304 62V510" stroke="#20221a"/>
+<path d="M416 62V510" stroke="#20221a"/>
+<path d="M528 62V510" stroke="#20221a"/>
+<path d="M640 62V510" stroke="#20221a"/>
+<path d="M80 62H640" stroke="#20221a"/>
+<path d="M80 174H640" stroke="#20221a"/>
+<path d="M80 286H640" stroke="#20221a"/>
+<path d="M80 398H640" stroke="#20221a"/>
+<path d="M80 510H640" stroke="#20221a"/>
+<text x="80" y="52" font-size="13" fill="#b4b6a8" text-anchor="middle" font-weight="400">0 m</text>
+<text x="192" y="52" font-size="13" fill="#b4b6a8" text-anchor="middle" font-weight="400">1 m</text>
+<text x="304" y="52" font-size="13" fill="#b4b6a8" text-anchor="middle" font-weight="400">2 m</text>
+<text x="416" y="52" font-size="13" fill="#b4b6a8" text-anchor="middle" font-weight="400">3 m</text>
+<text x="528" y="52" font-size="13" fill="#b4b6a8" text-anchor="middle" font-weight="400">4 m</text>
+<text x="640" y="52" font-size="13" fill="#b4b6a8" text-anchor="middle" font-weight="400">5 m</text>
+<text x="68" y="179" font-size="13" fill="#b4b6a8" text-anchor="end" font-weight="400">1 m</text>
+<text x="68" y="291" font-size="13" fill="#b4b6a8" text-anchor="end" font-weight="400">2 m</text>
+<text x="68" y="403" font-size="13" fill="#b4b6a8" text-anchor="end" font-weight="400">3 m</text>
+<text x="68" y="515" font-size="13" fill="#b4b6a8" text-anchor="end" font-weight="400">4 m</text>
+<polyline fill="none" stroke="#e8c48a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="119,96 124,104 128,111 132,119 136,127 140,135 143,143 146,151 148,159 149,167 150,175 151,183 150,191 149,199 148,207 145,215 143,223 139,230 136,238 132,246 127,254 123,262 118,270 114,278 110,286 105,294 101,302 98,310 95,318 92,326 90,334 89,342 88,349 88,357 88,365 90,373 91,381 94,389 96,397 100,405 104,413 108,421 112,429 116,437 121,445 125,453 130,461 134,468 138,476"/>
+<circle cx="119" cy="96" r="6" fill="#0b0c08" stroke="#c8ff00" stroke-width="2.5"/>
+<polyline fill="none" stroke="#e8c48a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="203,112 211,117 220,122 228,126 236,130 244,133 252,135 260,137 269,137 277,137 285,135 293,133 301,130 309,126 318,122 326,117 334,112 342,108 350,103 358,99 367,95 375,92 383,90 391,88 399,88 407,88 416,90 424,92 432,95 440,99 448,103 456,108 465,112 473,117 481,122 489,126 497,130 505,133 514,135 522,137 530,137 538,137 546,135 554,133 563,130 571,126 579,122 587,117 595,112"/>
+<circle cx="203" cy="112" r="6" fill="#0b0c08" stroke="#c8ff00" stroke-width="2.5"/>
+<polyline fill="none" stroke="#e8c48a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="254,286 256,273 262,261 270,249 280,239 292,231 306,224 320,219 335,216 351,215 366,216 381,219 394,223 407,229 417,236 426,245 433,254 437,264 440,274 440,284 438,294 434,303 428,311 420,319 411,325 402,330 391,334 380,336 369,337 358,336 347,334 338,331 329,327 322,322 316,316 311,309 308,302 307,295 307,289 308,282 311,276 315,270 320,266 326,262 333,259 340,257 346,255 353,255 360,256"/>
+<circle cx="254" cy="286" r="6" fill="#0b0c08" stroke="#c8ff00" stroke-width="2.5"/>
+<polyline fill="none" stroke="#e8c48a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="602,191 604,197 605,202 606,208 606,214 606,220 606,226 605,232 603,237 601,243 599,249 596,255 594,261 590,267 587,272 583,278 580,284 576,290 572,296 569,302 566,307 562,313 560,319 557,325 555,331 553,337 552,342 551,348 550,354 550,360 551,366 552,372 554,377 555,383 558,389 560,395 563,401 566,407 570,412 573,418 577,424 581,430 584,436 588,442 591,447 594,453 597,459 600,465 602,471"/>
+<circle cx="602" cy="191" r="6" fill="#0b0c08" stroke="#c8ff00" stroke-width="2.5"/>
+<polyline fill="none" stroke="#e8c48a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="209,467 215,464 221,460 228,457 234,453 240,449 247,446 253,443 259,439 266,436 272,433 278,431 284,428 291,425 297,423 303,421 310,419 316,417 322,416 328,414 335,413 341,413 347,412 354,412 360,411 366,412 373,412 379,413 385,413 392,414 398,416 404,417 410,419 417,421 423,423 429,425 436,428 442,431 448,433 454,436 461,439 467,443 473,446 480,449 486,453 492,457 499,460 505,464 511,467"/>
+<circle cx="209" cy="467" r="6" fill="#0b0c08" stroke="#c8ff00" stroke-width="2.5"/>
+<path d="M80 62H678" fill="none" stroke="#b4b6a8" stroke-width="2" marker-end="url(#a)"/>
+<text x="684" y="68" font-size="18" fill="#f1f1ea" text-anchor="start" font-weight="700">x</text>
+<path d="M80 62V544" fill="none" stroke="#b4b6a8" stroke-width="2" marker-end="url(#a)"/>
+<text x="75" y="566" font-size="18" fill="#f1f1ea" text-anchor="start" font-weight="700">y</text>
+<path d="M346 286h28M360 272v28" stroke="#c8ff00" stroke-width="3"/>
+<circle cx="190" cy="555" r="6" fill="#0b0c08" stroke="#c8ff00" stroke-width="2.5"/><text x="204" y="560" font-size="15" fill="#f1f1ea" text-anchor="start" font-weight="400">LED 0</text>
+<path d="M330 555h22M341 544v22" stroke="#c8ff00" stroke-width="3"/><text x="362" y="560" font-size="15" fill="#f1f1ea" text-anchor="start" font-weight="400">room centre: (0, 0) in a graph</text>
+</svg>

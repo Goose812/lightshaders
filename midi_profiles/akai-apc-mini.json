@@ -1,0 +1,44 @@
+{
+ "format": "roomlights.midi-profile", "version": 1,
+ "id": "akai-apc-mini", "name": "APC mini (mk1)", "maker": "Akai",
+ "verified": false,
+ "note": {
+  "en": "Akai has published no MIDI document for the first APC mini: the numbers and light values here come from third-party drivers and forum posts, not from Akai. The pads have three steady colours (green, red, yellow); the blinking values are never sent.",
+  "sv": "Akai har inte publicerat något MIDI-dokument för den första APC mini: nummer och ljusvärden här kommer från drivrutiner och forum, inte från Akai. Paddarna har tre fasta färger (grön, röd, gul); värdena för blinkande skickas aldrig."
+ },
+ "sources": [
+  {"title": "APC mini User Guide v1.0 (layout and labels only; no MIDI numbers)", "url": "https://www.la-bs.com/Objets/APC-MINI-MK2_me.pdf", "pages": "3-6"},
+  {"title": "agraef/apcmini Pd driver (not from Akai)", "url": "https://raw.githubusercontent.com/agraef/apcmini/master/lib/apcmini.pd_lua", "pages": "source comments"},
+  {"title": "APC mini notes, asus4 (not from Akai)", "url": "https://gist.github.com/asus4/bb4e14b1998814f27bc4c7905da650ce", "pages": ""}
+ ],
+ "ports": [
+  {"id": "main", "match": ["^APC MINI$"], "label": "APC mini"}
+ ],
+ "size": [226, 232],
+ "lights": {
+  "pad": {"kind": "palette", "colours": [[1, "#2bd62b"], [3, "#ff2a1a"], [5, "#ffc21a"]], "off": 0, "blink_values": [2, 4, 6]},
+  "red": {"kind": "single", "colour": "#ff2a1a", "on": 1, "off": 0, "blink_values": [2]},
+  "green": {"kind": "single", "colour": "#2bd62b", "on": 1, "off": 0, "blink_values": [2]}
+ },
+ "labels": [
+  {"text": "APC mini", "x": 10, "y": 6}
+ ],
+ "controls": [
+  {"kind": "pad", "type": "note", "channel": 1, "light": "pad", "label": "Pad {number}", "x": 10, "y": 12, "w": 20, "h": 14, "dx": 23, "numbers": [56, 57, 58, 59, 60, 61, 62, 63]},
+  {"kind": "pad", "type": "note", "channel": 1, "light": "pad", "label": "Pad {number}", "x": 10, "y": 29, "w": 20, "h": 14, "dx": 23, "numbers": [48, 49, 50, 51, 52, 53, 54, 55]},
+  {"kind": "pad", "type": "note", "channel": 1, "light": "pad", "label": "Pad {number}", "x": 10, "y": 46, "w": 20, "h": 14, "dx": 23, "numbers": [40, 41, 42, 43, 44, 45, 46, 47]},
+  {"kind": "pad", "type": "note", "channel": 1, "light": "pad", "label": "Pad {number}", "x": 10, "y": 63, "w": 20, "h": 14, "dx": 23, "numbers": [32, 33, 34, 35, 36, 37, 38, 39]},
+  {"kind": "pad", "type": "note", "channel": 1, "light": "pad", "label": "Pad {number}", "x": 10, "y": 80, "w": 20, "h": 14, "dx": 23, "numbers": [24, 25, 26, 27, 28, 29, 30, 31]},
+  {"kind": "pad", "type": "note", "channel": 1, "light": "pad", "label": "Pad {number}", "x": 10, "y": 97, "w": 20, "h": 14, "dx": 23, "numbers": [16, 17, 18, 19, 20, 21, 22, 23]},
+  {"kind": "pad", "type": "note", "channel": 1, "light": "pad", "label": "Pad {number}", "x": 10, "y": 114, "w": 20, "h": 14, "dx": 23, "numbers": [8, 9, 10, 11, 12, 13, 14, 15]},
+  {"kind": "pad", "type": "note", "channel": 1, "light": "pad", "label": "Pad {number}", "x": 10, "y": 131, "w": 20, "h": 14, "dx": 23, "numbers": [0, 1, 2, 3, 4, 5, 6, 7]},
+  {"kind": "button", "type": "note", "channel": 1, "light": "green", "x": 199, "y": 15, "w": 16, "h": 8, "dy": 17, "numbers": [82, 83, 84, 85, 86, 87, 88, 89],
+   "labels": ["Scene 1 (Clip Stop)", "Scene 2 (Solo)", "Scene 3 (Rec Arm)", "Scene 4 (Mute)", "Scene 5 (Select)", "Scene 6", "Scene 7", "Scene 8 (Stop All Clips)"]},
+  {"kind": "button", "type": "note", "channel": 1, "light": "red", "x": 12, "y": 152, "w": 16, "h": 8, "dx": 23, "numbers": [64, 65, 66, 67, 68, 69, 70, 71],
+   "labels": ["Track 1", "Track 2", "Track 3", "Track 4", "Track 5 (Volume)", "Track 6 (Pan)", "Track 7 (Send)", "Track 8 (Device)"]},
+  {"kind": "button", "type": "note", "channel": 1, "number": 98, "label": "Shift", "x": 199, "y": 152, "w": 16, "h": 8},
+  {"kind": "fader", "type": "cc", "channel": 1, "x": 16, "y": 170, "w": 8, "h": 54, "dx": 23, "numbers": [48, 49, 50, 51, 52, 53, 54, 55],
+   "labels": ["Fader 1", "Fader 2", "Fader 3", "Fader 4", "Fader 5", "Fader 6", "Fader 7", "Fader 8"]},
+  {"kind": "fader", "type": "cc", "channel": 1, "number": 56, "label": "Fader 9 (Master)", "x": 203, "y": 170, "w": 8, "h": 54}
+ ]
+}

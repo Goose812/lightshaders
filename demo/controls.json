@@ -1,0 +1,26 @@
+[
+ {
+  "id": "speed",
+  "name": "Speed",
+  "kind": "fader",
+  "bind": {
+   "source": "screen",
+   "type": "fader",
+   "number": 0
+  },
+  "action": null,
+  "default": 0.3
+ },
+ {
+  "id": "accent",
+  "name": "Accent",
+  "kind": "button",
+  "bind": {
+   "source": "screen",
+   "type": "pad",
+   "number": 0
+  },
+  "action": null,
+  "default": 0.0
+ }
+]

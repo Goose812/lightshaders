@@ -1,0 +1,25 @@
+__pycache__/
+*.pyc
+.venv/
+
+# Written while it runs, if it is run beside its source
+logs/
+/state.json
+/devices.json
+/fx.json
+/fx.json.tmp
+/fx.unreadable-*.json
+/history.jsonl
+/tunnel.json
+/midi.json
+/sound.json
+/projects/
+/media/
+/ledshaders/
+/assistant.json
+/assistant-key.json
+/assistant/
+
+# What tools/build_installer.py downloads and makes
+/installer/build/
+/installer/out/

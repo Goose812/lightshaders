@@ -1,0 +1,452 @@
+{
+ "version": 1,
+ "name": "Along the tubes (UV)",
+ "description": "The UV lesson: TexCoord's u runs 0..1 along every tube, so three comets with soft heads and long tails chase along each tube in its own album colour - no matter where it hangs (UV space).",
+ "nodes": [
+  {
+   "id": "tc",
+   "type": "texcoord",
+   "x": 40,
+   "y": 40,
+   "params": {}
+  },
+  {
+   "id": "time",
+   "type": "time",
+   "x": 40,
+   "y": 244,
+   "params": {}
+  },
+  {
+   "id": "u3",
+   "type": "multiply",
+   "x": 290,
+   "y": 40,
+   "params": {
+    "b": 3
+   }
+  },
+  {
+   "id": "mv",
+   "type": "multiply",
+   "x": 290,
+   "y": 172,
+   "params": {
+    "b": 0.24
+   }
+  },
+  {
+   "id": "off",
+   "type": "multiply",
+   "x": 540,
+   "y": 40,
+   "params": {
+    "b": 0.37
+   }
+  },
+  {
+   "id": "x0",
+   "type": "subtract",
+   "x": 540,
+   "y": 172,
+   "params": {}
+  },
+  {
+   "id": "x1",
+   "type": "add",
+   "x": 790,
+   "y": 40,
+   "params": {}
+  },
+  {
+   "id": "x",
+   "type": "frac",
+   "x": 1040,
+   "y": 40,
+   "params": {}
+  },
+  {
+   "id": "tail",
+   "type": "power",
+   "x": 290,
+   "y": 464,
+   "params": {
+    "exp": 3
+   }
+  },
+  {
+   "id": "ahead",
+   "type": "one_minus",
+   "x": 40,
+   "y": 464,
+   "params": {}
+  },
+  {
+   "id": "head",
+   "type": "smoothstep",
+   "x": 290,
+   "y": 596,
+   "params": {
+    "min": 0,
+    "max": 0.35
+   }
+  },
+  {
+   "id": "shape",
+   "type": "multiply",
+   "x": 540,
+   "y": 464,
+   "params": {}
+  },
+  {
+   "id": "bright",
+   "type": "multiply",
+   "x": 790,
+   "y": 464,
+   "params": {
+    "b": 2.6
+   }
+  },
+  {
+   "id": "col",
+   "type": "album_colour",
+   "x": 40,
+   "y": 816,
+   "params": {}
+  },
+  {
+   "id": "white",
+   "type": "colour",
+   "x": 40,
+   "y": 948,
+   "params": {
+    "color": "#ffffff"
+   }
+  },
+  {
+   "id": "hot",
+   "type": "power",
+   "x": 1040,
+   "y": 464,
+   "params": {
+    "exp": 6
+   }
+  },
+  {
+   "id": "hot2",
+   "type": "multiply",
+   "x": 40,
+   "y": 1056,
+   "params": {
+    "b": 0.45
+   }
+  },
+  {
+   "id": "tint",
+   "type": "lerp",
+   "x": 290,
+   "y": 816,
+   "params": {}
+  },
+  {
+   "id": "lit",
+   "type": "multiply",
+   "x": 540,
+   "y": 816,
+   "params": {}
+  },
+  {
+   "id": "bg",
+   "type": "multiply",
+   "x": 540,
+   "y": 948,
+   "params": {
+    "b": 0.05
+   }
+  },
+  {
+   "id": "sum",
+   "type": "add",
+   "x": 790,
+   "y": 816,
+   "params": {}
+  },
+  {
+   "id": "out",
+   "type": "output",
+   "x": 1040,
+   "y": 816,
+   "params": {
+    "space": "uv",
+    "origin": "room-centre",
+    "origin_xyz": [
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    "tc",
+    "u"
+   ],
+   "to": [
+    "u3",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "time",
+    "beats"
+   ],
+   "to": [
+    "mv",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "tc",
+    "tube"
+   ],
+   "to": [
+    "off",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "u3",
+    "result"
+   ],
+   "to": [
+    "x0",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "mv",
+    "result"
+   ],
+   "to": [
+    "x0",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "x0",
+    "result"
+   ],
+   "to": [
+    "x1",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "off",
+    "result"
+   ],
+   "to": [
+    "x1",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "x1",
+    "result"
+   ],
+   "to": [
+    "x",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "x",
+    "result"
+   ],
+   "to": [
+    "tail",
+    "base"
+   ]
+  },
+  {
+   "from": [
+    "x",
+    "result"
+   ],
+   "to": [
+    "ahead",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "ahead",
+    "result"
+   ],
+   "to": [
+    "head",
+    "x"
+   ]
+  },
+  {
+   "from": [
+    "tail",
+    "result"
+   ],
+   "to": [
+    "shape",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "head",
+    "result"
+   ],
+   "to": [
+    "shape",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "shape",
+    "result"
+   ],
+   "to": [
+    "bright",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "tc",
+    "tube"
+   ],
+   "to": [
+    "col",
+    "index"
+   ]
+  },
+  {
+   "from": [
+    "bright",
+    "result"
+   ],
+   "to": [
+    "hot",
+    "base"
+   ]
+  },
+  {
+   "from": [
+    "hot",
+    "result"
+   ],
+   "to": [
+    "hot2",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "col",
+    "color"
+   ],
+   "to": [
+    "tint",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "white",
+    "color"
+   ],
+   "to": [
+    "tint",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "hot2",
+    "result"
+   ],
+   "to": [
+    "tint",
+    "alpha"
+   ]
+  },
+  {
+   "from": [
+    "tint",
+    "result"
+   ],
+   "to": [
+    "lit",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "bright",
+    "result"
+   ],
+   "to": [
+    "lit",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "col",
+    "color"
+   ],
+   "to": [
+    "bg",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "lit",
+    "result"
+   ],
+   "to": [
+    "sum",
+    "a"
+   ]
+  },
+  {
+   "from": [
+    "bg",
+    "result"
+   ],
+   "to": [
+    "sum",
+    "b"
+   ]
+  },
+  {
+   "from": [
+    "sum",
+    "result"
+   ],
+   "to": [
+    "out",
+    "color"
+   ]
+  }
+ ]
+}

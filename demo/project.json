@@ -1,0 +1,9 @@
+{
+ "format": "roomlights.project",
+ "version": 1,
+ "name": "Demo room",
+ "created": "2026-12-28T00:00:00",
+ "example": true,
+ "about": "A made-up small club: a DJ stage, a dance floor and a bar, with LED tubes, moving heads, pars, blinders, strobes, smoke and CO2. Try effects, shows and outputs without any hardware: everything it sends goes to this computer.",
+ "about_sv": "En påhittad liten klubb: en scen för DJ:n, ett dansgolv och en bar, med LED-rör, rörliga strålkastare, parlampor, blinders, stroboskop, rök och CO2. Prova effekter, shower och utgångar utan någon hårdvara: allt den skickar går till den här datorn."
+}
