@@ -307,15 +307,21 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <div>
 <h2>Download</h2>
 <p class="lede" style="margin-top:16px">The installer contains the engine and the interface. The app runs the engine as a child process, restarts it if it stops or fails its health check, and serves the web UI on the local network.</p>
-<p style="margin-top:20px"><b>There is no public download yet.</b> The first public version is being prepared, and will be linked here. Its installer won't be signed, so Windows will show a warning the first time.</p>
+<div class="acts"><a class="btn red" href="https://github.com/Goose812/lightshaders/releases/latest"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Get the installer on GitHub</a></div>
+<ol class="get dim">
+<li>Download the file that ends in <code>-setup.exe</code> and run it.</li>
+<li>Windows says “Windows protected your PC”, because the installer isn’t signed. Press <b>More info</b>, then <b>Run anyway</b>.</li>
+<li>Press <b>Install</b>. It takes about a minute.</li>
+<li>Open the Demo room. It needs no lights.</li>
+</ol>
 <p class="note" style="margin-top:18px">This is a hobby project and a beta: free, and without any promise that it works for you. Try a show or a recording on your own lights well before an audience sees it. <a href="https://github.com/Goose812/lightshaders/issues">Report a problem</a></p>
 </div>
 <div class="box">
 <dl>
-<dt>Version</dt><dd>Beta, not released yet</dd>
+<dt>Version</dt><dd>0.19.0, beta</dd>
 <dt>Platform</dt><dd>Windows 10 or 11, x64</dd>
 <dt>Price</dt><dd>Free</dd>
-<dt>Licence</dt><dd>Not chosen yet. All rights reserved until then</dd>
+<dt>Licence</dt><dd>Open source, <a href="https://github.com/Goose812/lightshaders/blob/main/LICENSE">GNU GPL</a>, version 3 or later</dd>
 <dt>Installer</dt><dd>About 75 MB, not signed</dd>
 <dt>Clients</dt><dd>Chromium, Firefox or Safari on the same network</dd>
 <dt>Hand tracking</dt><dd>Webcam, HTTPS or localhost, WebGL</dd>
@@ -327,7 +333,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 </main>
 
 <footer>
-<div class="wrap mono"><span>Lightshaders</span><span>LED, DMX and projection control</span><a href="https://github.com/Goose812/lightshaders">GitHub</a></div>
+<div class="wrap mono"><span>Lightshaders</span><span>LED, DMX and projection control</span><a href="https://github.com/Goose812/lightshaders">Source code on GitHub</a></div>
 </footer>
 
 <script>
